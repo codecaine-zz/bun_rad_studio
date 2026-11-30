@@ -2,7 +2,7 @@
 /**
  * System Information & Package Workstation CLI
  * Complete Cross-Platform Hardware Intelligence & Subsystem Telemetry
- * Powered by systeminformation (all 76 APIs) + Native Bun & Node Subsystems
+ * Powered by systeminformation (all 80 APIs) + Native Bun & Node Subsystems
  */
 import { SimpleCLI, sys } from "../src/index.ts";
 import * as os from "node:os";

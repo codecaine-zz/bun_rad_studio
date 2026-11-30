@@ -20,18 +20,18 @@ import { startSystemStudioServer } from "../applications/system_studio_server.ts
 import { SYSINFO_PROBE_CATALOG } from "../src/features/filemanager/fmSysinfo.ts";
 import * as si from "systeminformation";
 
-describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)", () => {
-  it("1. Method registry and File Manager probe catalog contain all 76 systeminformation v6 public methods", () => {
+describe("⚡ System Information Studio Suite (All 80 systeminformation v6 APIs)", () => {
+  it("1. Method registry and File Manager probe catalog contain all 80 systeminformation v6 public methods", () => {
     const keys = Object.keys(SI_METHODS);
     const siExports = Object.keys(si).filter(
       (k) => typeof (si as Record<string, unknown>)[k] === "function",
     );
-    expect(siExports.length).toBe(76);
-    expect(keys.length).toBe(76);
+    expect(siExports.length).toBe(80);
+    expect(keys.length).toBe(80);
     expect(keys.sort()).toEqual([...siExports].sort());
 
     const catalogMethods = SYSINFO_PROBE_CATALOG.map((c) => c.method);
-    expect(catalogMethods.length).toBe(76);
+    expect(catalogMethods.length).toBe(80);
     expect([...catalogMethods].sort()).toEqual([...siExports].sort());
 
     // Verify all 10 domain areas exist
@@ -114,18 +114,31 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
   }, 30_000);
 
   it("4. Category 3: CPU, Load & Thermals methods execute successfully", async () => {
-    const [cpu, npu, flags, cache, speed, temp, fans, load, full] =
-      await Promise.all([
-        executeSiMethod("cpu"),
-        executeSiMethod("npu"),
-        executeSiMethod("cpuFlags"),
-        executeSiMethod("cpuCache"),
-        executeSiMethod("cpuCurrentSpeed"),
-        executeSiMethod("cpuTemperature"),
-        executeSiMethod("fans"),
-        executeSiMethod("currentLoad"),
-        executeSiMethod("fullLoad"),
-      ]);
+    const [
+      cpu,
+      npu,
+      flags,
+      cache,
+      speed,
+      temp,
+      fans,
+      cpuLoad,
+      cpuFull,
+      load,
+      full,
+    ] = await Promise.all([
+      executeSiMethod("cpu"),
+      executeSiMethod("npu"),
+      executeSiMethod("cpuFlags"),
+      executeSiMethod("cpuCache"),
+      executeSiMethod("cpuCurrentSpeed"),
+      executeSiMethod("cpuTemperature"),
+      executeSiMethod("fans"),
+      executeSiMethod("cpuCurrentLoad"),
+      executeSiMethod("cpuFullLoad"),
+      executeSiMethod("currentLoad"),
+      executeSiMethod("fullLoad"),
+    ]);
 
     expect(cpu.success).toBe(true);
     expect(cpu.data.cores).toBeGreaterThan(0);
@@ -137,6 +150,12 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
     expect(temp.success).toBe(true);
     expect(fans.success).toBe(true);
 
+    expect(cpuLoad.success).toBe(true);
+    expect(typeof cpuLoad.data.currentLoad).toBe("number");
+
+    expect(cpuFull.success).toBe(true);
+    expect(typeof cpuFull.data).toBe("number");
+
     expect(load.success).toBe(true);
     expect(typeof load.data.currentLoad).toBe("number");
 
@@ -144,13 +163,14 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
     expect(typeof full.data).toBe("number");
   }, 60_000);
 
-  it("5. Category 4 & 5: Memory, Battery, GPU & Displays execute successfully", async () => {
-    const [mem, layout, bat, gpu, displays] = await Promise.all([
+  it("5. Category 4 & 5: Memory, Battery, GPU, Displays & Graphics execute successfully", async () => {
+    const [mem, layout, bat, gpu, displays, graphics] = await Promise.all([
       executeSiMethod("mem"),
       executeSiMethod("memLayout"),
       executeSiMethod("battery"),
       executeSiMethod("gpu"),
       executeSiMethod("displays"),
+      executeSiMethod("graphics"),
     ]);
 
     expect(mem.success).toBe(true);
@@ -167,6 +187,10 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
 
     expect(displays.success).toBe(true);
     expect(Array.isArray(displays.data)).toBe(true);
+
+    expect(graphics.success).toBe(true);
+    expect(Array.isArray(graphics.data.controllers)).toBe(true);
+    expect(Array.isArray(graphics.data.displays)).toBe(true);
   }, 60_000);
 
   it("6. Category 6: Storage & Filesystems execute successfully", async () => {
@@ -449,7 +473,7 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
     }
   });
 
-  it("14. Generated HTML includes responsive layout CSS, light-theme overrides, ARIA attributes, 76-API demo payloads, and valid script syntax", () => {
+  it("14. Generated HTML includes responsive layout CSS, light-theme overrides, ARIA attributes, 80-API demo payloads, and valid script syntax", () => {
     const html = generateEnterpriseAppHtml();
     expect(html).toContain('id="sysLightAndResponsiveCss"');
     expect(html).toContain("@media (max-width: 960px)");
@@ -473,7 +497,7 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
     }
   });
 
-  it("15. Live Headless Chrome CDP QA verifies Desktop/Mobile layouts, Dark/Light themes, all 76 demo APIs, privacy masking, and zero runtime errors", async () => {
+  it("15. Live Headless Chrome CDP QA verifies Desktop/Mobile layouts, Dark/Light themes, all 80 demo APIs, privacy masking, and zero runtime errors", async () => {
     const chromeCandidates = [
       process.env.CHROME_BIN || "",
       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -644,12 +668,12 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
           expect(layout.quickOverlap).toBe(false);
           expect(layout.catListH).toBeGreaterThanOrEqual(100);
           expect(layout.missingAria).toBe(0);
-          expect(layout.methodCount).toBe(76);
+          expect(layout.methodCount).toBe(80);
           expect(layout.catCount).toBe(10);
         }
       }
 
-      // Reset to Desktop dark and execute all 76 APIs in ?demo=1 + category filters + snapshot diff
+      // Reset to Desktop dark and execute all 80 APIs in ?demo=1 + category filters + snapshot diff
       await send("Emulation.setDeviceMetricsOverride", {
         width: 1440,
         height: 900,
@@ -662,7 +686,7 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
         `if (document.documentElement.classList.contains("light")) toggleTheme();`,
       );
 
-      const all76 = await evalJs(`(async () => {
+      const all80 = await evalJs(`(async () => {
         const badUndef = [];
         const badNaN = [];
         const badEmpty = [];
@@ -679,7 +703,7 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
         const gpuCount = document.querySelectorAll(".method-btn").length;
         filterByCategory("ALL");
 
-        await selectMethod("currentLoad", true);
+        await selectMethod("cpuCurrentLoad", true);
         takeSnapshot();
         await compareSnapshot();
         const overlayShow = document.getElementById("overlay")?.classList.contains("show");
@@ -689,14 +713,14 @@ describe("⚡ System Information Studio Suite (All 76 systeminformation v6 APIs)
         return { total: ALL_METHODS.length, badUndef, badNaN, badEmpty, gpuActive, gpuCount, overlayShow, diffRows };
       })()`);
 
-      expect(all76.total).toBe(76);
-      expect(all76.badUndef).toEqual([]);
-      expect(all76.badNaN).toEqual([]);
-      expect(all76.badEmpty).toEqual([]);
-      expect(all76.gpuActive).toBe(true);
-      expect(all76.gpuCount).toBe(2);
-      expect(all76.overlayShow).toBe(true);
-      expect(all76.diffRows).toBeGreaterThan(0);
+      expect(all80.total).toBe(80);
+      expect(all80.badUndef).toEqual([]);
+      expect(all80.badNaN).toEqual([]);
+      expect(all80.badEmpty).toEqual([]);
+      expect(all80.gpuActive).toBe(true);
+      expect(all80.gpuCount).toBe(3);
+      expect(all80.overlayShow).toBe(true);
+      expect(all80.diffRows).toBeGreaterThan(0);
 
       // Verify live SCREENSHOT_MODE=1 page masks personal identifiers
       await send("Page.navigate", { url: `${baseUrl}/` });

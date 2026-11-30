@@ -36,7 +36,7 @@ import {
 } from "./system_studio_extras";
 
 // -------------------------------------------------------------------------------------------------
-// API Registry & Domain Metadata (All 76 Methods Across 10 Domain Categories)
+// API Registry & Domain Metadata (All 80 Methods Across 10 Domain Categories)
 // -------------------------------------------------------------------------------------------------
 
 /** Parse `diskSpeed` parameter (`"16"`, `"/tmp,64"`, or `"/tmp"`) into `[path, sizeMB]`. */
@@ -259,17 +259,31 @@ export const SI_METHODS: Record<string, SiMethodMeta> = {
     description: "Cooling fan RPM speeds, PWM levels & sensor labels",
     execute: async () => si.fans(),
   },
+  cpuCurrentLoad: {
+    name: "cpuCurrentLoad",
+    category: "CPU, Load & Thermals",
+    description:
+      "Current CPU utilization (User, System, Idle & per-core breakdown)",
+    execute: async () => si.cpuCurrentLoad(),
+  },
+  cpuFullLoad: {
+    name: "cpuFullLoad",
+    category: "CPU, Load & Thermals",
+    description: "Full raw CPU load saturation percentage",
+    execute: async () => si.cpuFullLoad(),
+  },
   currentLoad: {
     name: "currentLoad",
     category: "CPU, Load & Thermals",
     description:
-      "Current CPU utilization (User, System, Idle & per-core breakdown)",
+      "Current CPU utilization (v5 compatibility alias for cpuCurrentLoad)",
     execute: async () => si.currentLoad(),
   },
   fullLoad: {
     name: "fullLoad",
     category: "CPU, Load & Thermals",
-    description: "Full raw CPU load saturation percentage",
+    description:
+      "Full raw CPU load saturation percentage (v5 compatibility alias for cpuFullLoad)",
     execute: async () => si.fullLoad(),
   },
 
@@ -310,6 +324,13 @@ export const SI_METHODS: Record<string, SiMethodMeta> = {
     description:
       "Attached display monitors, native/current resolutions, refresh rates & connections",
     execute: async () => si.displays(),
+  },
+  graphics: {
+    name: "graphics",
+    category: "Graphics & Displays",
+    description:
+      "Combined graphics controllers (GPUs) and attached displays snapshot",
+    execute: async () => si.graphics(),
   },
 
   // 6. Disks & Filesystems
@@ -413,10 +434,20 @@ export const SI_METHODS: Record<string, SiMethodMeta> = {
       "Active TCP/UDP sockets, peer IPs, ports, states and owning PIDs",
     execute: async () => si.networkConnections(),
   },
+  inetCheckSite: {
+    name: "inetCheckSite",
+    category: "Network, Sockets & Wi-Fi",
+    description: "HTTP latency and reachability check for a remote host or URL",
+    acceptsParam: true,
+    paramPlaceholder: "URL to probe (e.g. https://google.com)",
+    defaultParam: "https://google.com",
+    execute: async (param) => si.inetCheckSite(param || "https://google.com"),
+  },
   inetChecksite: {
     name: "inetChecksite",
     category: "Network, Sockets & Wi-Fi",
-    description: "HTTP latency and reachability check for a remote host or URL",
+    description:
+      "HTTP latency and reachability check (v5 compatibility alias for inetCheckSite)",
     acceptsParam: true,
     paramPlaceholder: "URL to probe (e.g. https://google.com)",
     defaultParam: "https://google.com",
@@ -1111,7 +1142,7 @@ export async function fetchTelemetryKpis() {
       speed: 0,
       cores: os.cpus().length,
     })),
-    si.currentLoad().catch(() => ({ currentLoad: 0 })),
+    si.cpuCurrentLoad().catch(() => ({ currentLoad: 0 })),
     si.mem().catch(() => ({
       total: os.totalmem(),
       used: os.totalmem() - os.freemem(),
@@ -2647,7 +2678,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         thunderbolt: [{ name: "Thunderbolt USB4 Bus 0", uuid: "🔒 [Protected / Masked]", bus: 0, type: "hub", speed: 120 }],
         npu: [{ vendor: "Studio", name: "Neural Accelerator", model: "Studio NPU 16-Core", cores: 16, driver: "ane" }],
         wifiInterfaces: [{ id: "Wi-Fi", networkInterface: "en0", model: "AirPort AX", vendor: "Studio", mac: "🔒 [Protected / Masked]" }],
-        software: [{ name: "Bun RAD Studio", version: "1.6.5", installDate: "2026-11-24", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
+        software: [{ name: "Bun RAD Studio", version: "1.6.6", installDate: "2026-11-30", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
       };
 
       const dynamicSnap = {
@@ -2708,6 +2739,8 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         cpuCurrentSpeed: dynamicSnap.cpuCurrentSpeed,
         cpuTemperature: dynamicSnap.temp,
         fans: dynamicSnap.fans,
+        cpuCurrentLoad: dynamicSnap.currentLoad,
+        cpuFullLoad: loadVal,
         currentLoad: dynamicSnap.currentLoad,
         fullLoad: loadVal,
         mem: dynamicSnap.mem,
@@ -2715,6 +2748,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         battery: dynamicSnap.battery,
         gpu: staticSnap.gpu,
         displays: staticSnap.displays,
+        graphics: { controllers: staticSnap.gpu, displays: staticSnap.displays },
         fsSize: dynamicSnap.fsSize,
         fsOpenFiles: dynamicSnap.fsOpenFiles,
         blockDevices: dynamicSnap.blockDevices,
@@ -2728,6 +2762,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         networkStats: dynamicSnap.networkStats,
         networkRoutes: [{ destination: "0.0.0.0/0", gateway: "192.168.1.*** (Masked)", iface: "en0", metric: 100, family: "IPv4" }],
         networkConnections: dynamicSnap.networkConnections,
+        inetCheckSite: { url: param || "https://google.com", statusCode: 200, ok: true, message: "OK (Demo)", ms: 18 },
         inetChecksite: { url: param || "https://google.com", statusCode: 200, ok: true, message: "OK (Demo)", ms: 18 },
         inetLatency: dynamicSnap.inetLatency,
         inetPublicIp: { ip4: "203.0.113.*** (Masked)", ip6: "2001:db8::*** (Masked)", ms: 12 },

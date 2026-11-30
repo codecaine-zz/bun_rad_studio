@@ -6,7 +6,7 @@ require_relative "codecaine-utility-suite"
 class Codecaine < CodecaineUtilitySuite
   desc "Short alias formula for Codecaine Utility Suite"
   homepage "https://github.com/codecaine-zz/bun_rad_studio"
-  version "1.6.5"
+  version "1.6.6"
   license "MIT"
 
   head do
@@ -16,11 +16,11 @@ class Codecaine < CodecaineUtilitySuite
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.5/bun-rad-studio-v1.6.5-macos-arm64.tar.gz"
-      sha256 "b91dccf3370d4261006425a5e05492ec4c3f2d36e790a7a482244cc5b528aed8"
+      url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.6/bun-rad-studio-v1.6.6-macos-arm64.tar.gz"
+      sha256 "1ed9f6daca4f834a5c11c0fb438c64106e9aa7e53486f1c220756fb62abe1451"
     else
-      url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.5/bun-rad-studio-v1.6.5-macos-x64.tar.gz"
-      sha256 "ec1b3ac8a1db7009fe996a98f6b4c9d6a2369164d2675bde0a207818b6de92db"
+      url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.6/bun-rad-studio-v1.6.6-macos-x64.tar.gz"
+      sha256 "b5499524beaa8807a7f40150918eef02d1021ee989cd5e852336e634637af217"
     end
   end
 
@@ -29,11 +29,11 @@ class Codecaine < CodecaineUtilitySuite
     depends_on "gtk4"
 
     if Hardware::CPU.arm?
-      url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.5/bun-rad-studio-v1.6.5-linux-arm64.tar.gz"
-      sha256 "bc5aac82e63e873c8646fd06f827635332f4e296fbf6d1c080ce622094525bea"
+      url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.6/bun-rad-studio-v1.6.6-linux-arm64.tar.gz"
+      sha256 "fbe3cf458cc15ba5175206a1f72b4f8e12056e5adfef52eb9a6d5c1d24320ad9"
     else
-      url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.5/bun-rad-studio-v1.6.5-linux-x64.tar.gz"
-      sha256 "6a1bdd62231cf96b53457069b15bbd12c24faf9846fe5df9f3a280352a03fd34"
+      url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.6/bun-rad-studio-v1.6.6-linux-x64.tar.gz"
+      sha256 "6bacbbf6dde0d96108e13c6dd2e67e3ea2debda8c1b8db38124a4babba20a98c"
     end
   end
 

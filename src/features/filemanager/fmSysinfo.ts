@@ -39,7 +39,7 @@ export interface SysinfoProbeCatalogItem {
   defaultParam?: string;
 }
 
-/** Catalog of all 76 supported `systeminformation` v6 probes available in the System Info tool. */
+/** Catalog of all 80 supported `systeminformation` v6 probes available in the System Info tool. */
 export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
   // 1. System & Hardware (8)
   {
@@ -140,17 +140,31 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
       "System cooling fan RPM speeds, PWM levels, and sensor labels.",
   },
   {
-    method: "currentLoad",
+    method: "cpuCurrentLoad",
     category: "CPU",
     label: "CPU Load Breakdown",
     description:
       "Overall and per-core user, system, idle, and IRQ CPU load percentages.",
   },
   {
-    method: "fullLoad",
+    method: "cpuFullLoad",
     category: "CPU",
     label: "Cumulative Full CPU Load",
     description: "Cumulative CPU load percentage since boot.",
+  },
+  {
+    method: "currentLoad",
+    category: "CPU",
+    label: "CPU Load Breakdown (Legacy Alias)",
+    description:
+      "Overall and per-core CPU load percentages (v5 alias for cpuCurrentLoad).",
+  },
+  {
+    method: "fullLoad",
+    category: "CPU",
+    label: "Cumulative Full CPU Load (Legacy Alias)",
+    description:
+      "Cumulative CPU load percentage since boot (v5 alias for cpuFullLoad).",
   },
   // 3. Memory & Power (3)
   {
@@ -226,7 +240,7 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
     hasParam: true,
     defaultParam: "16",
   },
-  // 5. Graphics & Displays (2)
+  // 5. Graphics & Displays (3)
   {
     method: "gpu",
     category: "Graphics",
@@ -240,6 +254,13 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
     label: "Displays & Monitors",
     description:
       "Attached display monitors, native/current resolutions, refresh rates, and connections.",
+  },
+  {
+    method: "graphics",
+    category: "Graphics",
+    label: "Combined GPUs & Displays",
+    description:
+      "Combined graphics controllers and attached display monitors snapshot.",
   },
   // 6. Network, Sockets & Wi-Fi (13)
   {
@@ -287,10 +308,19 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
       "Open network sockets, local/peer addresses, ports, states, and owning PIDs.",
   },
   {
-    method: "inetChecksite",
+    method: "inetCheckSite",
     category: "Network",
     label: "HTTP Site Reachability Check",
     description: "HTTP status code and response time to a target URL.",
+    hasParam: true,
+    defaultParam: "https://google.com",
+  },
+  {
+    method: "inetChecksite",
+    category: "Network",
+    label: "HTTP Site Reachability Check (Legacy Alias)",
+    description:
+      "HTTP status code and response time to a target URL (v5 alias for inetCheckSite).",
     hasParam: true,
     defaultParam: "https://google.com",
   },
@@ -1014,7 +1044,7 @@ export async function collectSysinfoOverview(
   const [staticInfo, load, mem, temp, battery, fsSize, netIfaces] =
     await Promise.all([
       getStaticInfo(),
-      si.currentLoad().catch(() => null),
+      si.cpuCurrentLoad().catch(() => null),
       si.mem().catch(() => null),
       si.cpuTemperature().catch(() => null),
       si.battery().catch(() => null),
@@ -1531,7 +1561,7 @@ export async function collectSysinfoSection(
     const [rawCpu, speed, load, temp, npu, fans] = await Promise.all([
       si.cpu().catch(() => ({}) as any),
       si.cpuCurrentSpeed().catch(() => ({}) as any),
-      si.currentLoad().catch(() => ({}) as any),
+      si.cpuCurrentLoad().catch(() => ({}) as any),
       si.cpuTemperature().catch(() => ({}) as any),
       si.npu().catch(() => [] as any[]),
       si.fans().catch(() => [] as any[]),
@@ -2448,11 +2478,11 @@ export async function runSysinfoProbe(
       if (cleanParam.startsWith("-") || !/^[a-zA-Z0-9.:-]+$/.test(cleanParam)) {
         throw new Error("Invalid target host for inetLatency probe.");
       }
-    } else if (method === "inetChecksite") {
+    } else if (method === "inetCheckSite" || method === "inetChecksite") {
       if (
         !/^https?:\/\/[a-zA-Z0-9._~:/?#[\]@!$&'()*+,;=%-]+$/.test(cleanParam)
       ) {
-        throw new Error("Invalid target URL for inetChecksite probe.");
+        throw new Error(`Invalid target URL for ${method} probe.`);
       }
     } else if (method === "inetSpeed") {
       const parts = cleanParam.split(",").map((s) => s.trim());

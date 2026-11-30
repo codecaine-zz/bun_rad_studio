@@ -1,6 +1,6 @@
 {
   "name": "bun_rad_studio",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "module": "index.ts",
   "type": "module",
   "private": true,
@@ -287,7 +287,7 @@
   "dependencies": {
     "prettier": "^3.10.1",
     "sql-formatter": "^15.10.0",
-    "systeminformation": "^6.0.0-beta.29",
+    "systeminformation": "^6.0.0-rc.3",
     "webview-bun": "^2.4.0"
   },
   "patchedDependencies": {

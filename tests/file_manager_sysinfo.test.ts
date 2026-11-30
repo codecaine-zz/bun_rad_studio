@@ -282,7 +282,7 @@ describe("File Manager System Information API operations", () => {
     expect(res.status).toBe(200);
     expect(res.json.overview.os.hostname).toBe("RAD-WORKSTATION");
     expect(res.json.overview.cpu.brand).toBe("Ryzen 9 7950X");
-    expect(res.json.catalog.length).toBe(76);
+    expect(res.json.catalog.length).toBe(80);
     expect(res.json.catalog.length).toBe(SYSINFO_PROBE_CATALOG.length);
     const catalogMethods = new Set(
       res.json.catalog.map((c: { method: string }) => c.method),
