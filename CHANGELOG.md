@@ -1,6 +1,16 @@
 # Changelog
 
-All notable changes. Version 1.6.7 is the thirty-fourth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5 and 1.6.6 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.8 is the thirty-fifth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6 and 1.6.7 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.8 (6 December 2026)
+
+### Added
+
+- **Media Merge Studio & All-Scenario Audio/Video Merge Suite (`src/features/filemanager/fmConvMerge.ts`, `src/features/filemanager/fmConvTypes.ts`, `src/features/filemanager/fmConvCatalog.ts`, `src/features/filemanager/fmConvert.ts`, `src/features/filemanager/fmServer.ts`, `resources/file_manager/ui/mediaMerge.js`, `resources/file_manager/ui/studio.css`, `resources/file_manager/ui/main.js`, `resources/file_manager/ui/contextmenu.js`, `tests/file_manager_media_merge.test.ts`).**
+  - Added `probeMediaStreams` & `analyzeMergeCompatibility` (`POST /api/media/probe`) and `buildChaptersMetadata` (`;FFMETADATA1`) to automatically inspect codecs, resolutions, frame rates, sample rates, channel layouts, rotation metadata, and silent streams.
+  - Upgraded sequential video joining (`vid-concat`) and audio joining (`aud-join`) with Smart Auto lossless stream-copy vs. adaptive re-encoding, mixed silent + audio clips (`anullsrc`), all-silent video support, aspect-ratio fit modes (`pad`, `blur`, `crop`, `stretch`), `xfade`/`acrossfade` transitions, silence gaps, leading/trailing silence trimming, EBU R128 loudness matching, and embedded chapter markers.
+  - Added new media tools: `aud-mix` (audio layering & `sidechaincompress` auto-ducking), `aud-audiobook` (chaptered `.m4b` with cover art), `vid-layout` (side-by-side, top/bottom, 2×2 grid, and Picture-in-Picture), `vid-mux` (audio replace, mix, auto-duck, and multi-track selectable streams), `vid-slideshow` (photo slideshow with transitions & Ken Burns zoom), `vid-split`, `vid-target-mb` (target MB bitrate compression), and `vid-watermark` (logo overlay).
+  - Added the **🎞️ Media Merge** Power Tab (`mediamerge`) with 6 mode tabs, quick presets, drag-and-drop/keyboard queue reordering, per-clip metadata & `🔇 Silent` badges, per-track mix sliders, compatibility banner, and right-click context menu integration.
 
 ## 1.6.7 (5 December 2026)
 
