@@ -118,8 +118,8 @@ export const CODECAINE_GAMES = [
     title: "Codecaine Adventures of Caine Remaster",
     icon: "👾",
     category: "Puzzle & Logic",
-    note: "Cyberpunk remastered Adventures of Caine puzzle rooms with Snakey, Medusa, Alma, Emerald Framers, Egg mechanics & level editor.",
-    controls: "Arrows/WASD: Move • Space/Z: Shoot Magic Shot • R: Retry Room",
+    note: "100-stage cyberpunk puzzle remaster with 10-Floor Roguelike Cyber Gauntlet, Original Lolo 8-Bit audio & 16 tracks, Branching Timeline Scrubber, PB Shadow Ghost, Random Lab & Architect.",
+    controls: "Arrows/WASD: Move • Space: Egg Shot • Z: Undo • ,/.: Timeline Scrub • H: Ghost",
   },
   {
     id: "maze_generator",

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="gsBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d1e"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="gsGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#gsBg)" stroke="#00f3ff" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="21" fill="none" stroke="url(#gsGold)" stroke-width="3" stroke-dasharray="6 4"/>
+  <path d="M32 13 L36.5 25.5 L49.5 26 L39.2 34 L42.8 46.5 L32 39.2 L21.2 46.5 L24.8 34 L14.5 26 L27.5 25.5 Z" fill="url(#gsGold)" stroke="#fff" stroke-width="1.2"/>
+</svg>

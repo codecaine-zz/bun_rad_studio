@@ -53,7 +53,25 @@ describe("File Manager UI chrome & accessibility markup/CSS", () => {
       "Current date and time — open World Time Zones",
     );
 
-    // 4. Required viewbar & clock elements remain intact
+    // 4. Required viewbar & clock elements remain intact, with studios grouped and #viewbar-more present
+    const studiosGroup = doc.getElementById("viewbar-studios");
+    expect(studiosGroup).toBeTruthy();
+    expect(studiosGroup?.getAttribute("role")).toBe("group");
+    for (const id of [
+      "viewbar-ollama",
+      "viewbar-bionic",
+      "viewbar-phonon",
+      "viewbar-transcribe",
+    ]) {
+      expect(doc.getElementById(id)?.closest("#viewbar-studios")).toBe(
+        studiosGroup,
+      );
+    }
+    const vbMore = doc.getElementById("viewbar-more");
+    expect(vbMore).toBeTruthy();
+    expect(vbMore?.tagName).toBe("BUTTON");
+    expect(vbMore?.getAttribute("aria-haspopup")).toBe("menu");
+    expect(vbMore?.hasAttribute("hidden")).toBe(true);
     for (const id of [
       "viewbar-ollama",
       "viewbar-bionic",
@@ -66,6 +84,16 @@ describe("File Manager UI chrome & accessibility markup/CSS", () => {
     }
 
     dom.window.close();
+  });
+
+  test("views.css prevents horizontal scroll on #viewbar and defines .vb-group and progressive data-vb-tier rules", () => {
+    expect(viewsCss).toMatch(
+      /#viewbar\s*\{[^}]*overflow-x:\s*hidden;\s*overflow-x:\s*clip;/s,
+    );
+    expect(viewsCss).toContain(".vb-group {");
+    for (const tier of ["compact", "tight", "icons", "minimal"]) {
+      expect(viewsCss).toContain(`[data-vb-tier="${tier}"]`);
+    }
   });
 
   test("views.css hides .qb-more by default, shows it in @container files (max-width: 620px), and resets .status-clock button styles", () => {
@@ -114,6 +142,7 @@ describe("File Manager UI DOM behavior (quickbar #qb-more & toolbar roving tabin
 
   let toolbarMod: any;
   let quickbarMod: any;
+  let chromeMod: any;
   let stateMod: any;
   let menusMod: any;
   let paneMod: any;
@@ -133,6 +162,7 @@ describe("File Manager UI DOM behavior (quickbar #qb-more & toolbar roving tabin
     menusMod = await import("../resources/file_manager/ui/menus.js");
     toolbarMod = await import("../resources/file_manager/ui/toolbar.js");
     quickbarMod = await import("../resources/file_manager/ui/quickbar.js");
+    chromeMod = await import("../resources/file_manager/ui/chrome.js");
 
     stateMod.state.location = { kind: "folder", path: "/tmp/demo" };
     stateMod.state.entries = [
@@ -168,6 +198,7 @@ describe("File Manager UI DOM behavior (quickbar #qb-more & toolbar roving tabin
 
     toolbarMod.buildToolbar();
     quickbarMod.wireQuickbar();
+    chromeMod.wireChrome();
   });
 
   afterAll(async () => {
@@ -360,5 +391,111 @@ describe("File Manager UI DOM behavior (quickbar #qb-more & toolbar roving tabin
 
     more.hidden = true;
     toolbarMod.syncToolbarRovingTabindex();
+  });
+
+  test("fitViewbar adapts #viewbar across compact/tight/icons/minimal tiers, opens #viewbar-more when ultra-narrow, and restores cleanly", () => {
+    const viewbar = document.getElementById("viewbar") as HTMLElement;
+    const vbMore = document.getElementById("viewbar-more") as HTMLButtonElement;
+    expect(viewbar).toBeTruthy();
+    expect(vbMore).toBeTruthy();
+
+    let mockClientWidth = 1600;
+    const tierWidths: Record<string, number> = {
+      "": 1550,
+      compact: 1270,
+      tight: 1100,
+      icons: 820,
+      minimal: 640,
+    };
+
+    const origClientDesc = Object.getOwnPropertyDescriptor(
+      viewbar,
+      "clientWidth",
+    );
+    const origScrollDesc = Object.getOwnPropertyDescriptor(
+      viewbar,
+      "scrollWidth",
+    );
+
+    Object.defineProperty(viewbar, "clientWidth", {
+      get: () => mockClientWidth,
+      configurable: true,
+    });
+    Object.defineProperty(viewbar, "scrollWidth", {
+      get: () => {
+        const tier = viewbar.dataset.vbTier || "";
+        const base = tierWidths[tier] ?? 1550;
+        const hiddenCount = viewbar.querySelectorAll(
+          ".vb-btn.vb-overflowed",
+        ).length;
+        const moreExtra = vbMore.hidden ? 0 : 42;
+        return Math.max(240, base + moreExtra - hiddenCount * 45);
+      },
+      configurable: true,
+    });
+
+    try {
+      mockClientWidth = 1600;
+      chromeMod.fitViewbar();
+      expect(viewbar.dataset.vbManaged).toBe("1");
+      expect(viewbar.dataset.vbTier).toBeUndefined();
+      expect(vbMore.hidden).toBe(true);
+
+      mockClientWidth = 1400;
+      chromeMod.fitViewbar();
+      expect(viewbar.dataset.vbTier).toBe("compact");
+      expect(vbMore.hidden).toBe(true);
+
+      mockClientWidth = 1150;
+      chromeMod.fitViewbar();
+      expect(viewbar.dataset.vbTier).toBe("tight");
+      expect(vbMore.hidden).toBe(true);
+
+      mockClientWidth = 900;
+      chromeMod.fitViewbar();
+      expect(viewbar.dataset.vbTier).toBe("icons");
+      expect(vbMore.hidden).toBe(true);
+
+      mockClientWidth = 700;
+      chromeMod.fitViewbar();
+      expect(viewbar.dataset.vbTier).toBe("minimal");
+      expect(vbMore.hidden).toBe(true);
+
+      mockClientWidth = 480;
+      chromeMod.fitViewbar();
+      expect(viewbar.dataset.vbTier).toBe("minimal");
+      expect(vbMore.hidden).toBe(false);
+      const overflowed = viewbar.querySelectorAll(".vb-btn.vb-overflowed");
+      expect(overflowed.length).toBeGreaterThan(0);
+
+      vbMore.click();
+      const menu = document.querySelector(".menu[role='menu']") as HTMLElement;
+      expect(menu).toBeTruthy();
+      expect(menu.getAttribute("aria-label")).toBe("More top bar actions");
+      const labels = [...menu.querySelectorAll(".menu-item")].map((el) =>
+        el.textContent?.trim(),
+      );
+      expect(labels.some((t) => t?.includes("Command"))).toBe(true);
+      menusMod.closeMenu();
+
+      mockClientWidth = 1600;
+      chromeMod.fitViewbar();
+      expect(viewbar.dataset.vbTier).toBeUndefined();
+      expect(vbMore.hidden).toBe(true);
+      expect(viewbar.querySelectorAll(".vb-btn.vb-overflowed").length).toBe(0);
+    } finally {
+      if (origClientDesc)
+        Object.defineProperty(viewbar, "clientWidth", origClientDesc);
+      else delete (viewbar as any).clientWidth;
+      if (origScrollDesc)
+        Object.defineProperty(viewbar, "scrollWidth", origScrollDesc);
+      else delete (viewbar as any).scrollWidth;
+      delete viewbar.dataset.vbTier;
+      delete viewbar.dataset.vbManaged;
+      for (const b of viewbar.querySelectorAll(".vb-btn.vb-overflowed")) {
+        b.classList.remove("vb-overflowed");
+      }
+      vbMore.hidden = true;
+    }
   });
 });

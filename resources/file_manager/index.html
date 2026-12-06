@@ -76,46 +76,53 @@
           ><span class="vb-label">Themes</span
           ><span class="vb-caret" aria-hidden="true">▾</span>
         </button>
-        <button
-          id="viewbar-ollama"
-          type="button"
-          class="vb-btn"
-          aria-label="Ollama AI Assistant"
-          title="Open the Built-In Ollama AI Assistant & Full Capability Router"
+        <div
+          id="viewbar-studios"
+          class="vb-group"
+          role="group"
+          aria-label="AI and Voice Studios"
         >
-          <span class="vb-icon" aria-hidden="true">🤖</span
-          ><span class="vb-label">Ollama AI</span>
-        </button>
-        <button
-          id="viewbar-bionic"
-          type="button"
-          class="vb-btn"
-          aria-label="LM Studio Bionic AI Studio"
-          title="Open the Built-In LM Studio Bionic AI Studio: Apple Silicon MLX/oMLX/Splash LLMs, @Skill Agent Hub, Bionic Projects, Phonon 40M Multilingual 24kHz TTS, and ExecuTorch Whisper ASR"
-        >
-          <span class="vb-icon" aria-hidden="true">🧬</span
-          ><span class="vb-label">Bionic AI</span>
-        </button>
-        <button
-          id="viewbar-phonon"
-          type="button"
-          class="vb-btn"
-          aria-label="Ollama Text-to-Speech (Phonon Voice Reader)"
-          title="Open Ollama Text-to-Speech (Phonon Voice Reader): read text & documents out loud, convert to plain text, set default voice, and save as any audio file"
-        >
-          <span class="vb-icon" aria-hidden="true">🗣️</span
-          ><span class="vb-label">Ollama TTS</span>
-        </button>
-        <button
-          id="viewbar-transcribe"
-          type="button"
-          class="vb-btn"
-          aria-label="Audio to Text AI Studio"
-          title="Open Audio-to-Text AI Studio: transcribe audio & video files or live microphone speech to Markdown, TXT, SRT, VTT, LRC, or JSON with timestamps and AI summaries"
-        >
-          <span class="vb-icon" aria-hidden="true">🎙️</span
-          ><span class="vb-label">Audio to Text</span>
-        </button>
+          <button
+            id="viewbar-ollama"
+            type="button"
+            class="vb-btn"
+            aria-label="Ollama AI Assistant"
+            title="Open the Built-In Ollama AI Assistant & Full Capability Router"
+          >
+            <span class="vb-icon" aria-hidden="true">🤖</span
+            ><span class="vb-label">Ollama AI</span>
+          </button>
+          <button
+            id="viewbar-bionic"
+            type="button"
+            class="vb-btn"
+            aria-label="LM Studio Bionic AI Studio"
+            title="Open the Built-In LM Studio Bionic AI Studio: Apple Silicon MLX/oMLX/Splash LLMs, @Skill Agent Hub, Bionic Projects, Phonon 40M Multilingual 24kHz TTS, and ExecuTorch Whisper ASR"
+          >
+            <span class="vb-icon" aria-hidden="true">🧬</span
+            ><span class="vb-label">Bionic AI</span>
+          </button>
+          <button
+            id="viewbar-phonon"
+            type="button"
+            class="vb-btn"
+            aria-label="Ollama Text-to-Speech (Phonon Voice Reader)"
+            title="Open Ollama Text-to-Speech (Phonon Voice Reader): read text & documents out loud, convert to plain text, set default voice, and save as any audio file"
+          >
+            <span class="vb-icon" aria-hidden="true">🗣️</span
+            ><span class="vb-label">Ollama TTS</span>
+          </button>
+          <button
+            id="viewbar-transcribe"
+            type="button"
+            class="vb-btn"
+            aria-label="Audio to Text AI Studio"
+            title="Open Audio-to-Text AI Studio: transcribe audio & video files or live microphone speech to Markdown, TXT, SRT, VTT, LRC, or JSON with timestamps and AI summaries"
+          >
+            <span class="vb-icon" aria-hidden="true">🎙️</span
+            ><span class="vb-label">Audio to Text</span>
+          </button>
+        </div>
         <button
           id="viewbar-palette"
           type="button"
@@ -126,6 +133,17 @@
         >
           <span class="vb-icon" aria-hidden="true">⚡</span
           ><span class="vb-label">Command</span>
+        </button>
+        <button
+          id="viewbar-more"
+          type="button"
+          class="vb-btn vb-more"
+          aria-haspopup="menu"
+          aria-label="More top bar actions"
+          title="More tools and options that don't fit in this narrow window"
+          hidden
+        >
+          <span class="vb-icon" aria-hidden="true">⋯</span>
         </button>
         <div id="view-extras">
           <button

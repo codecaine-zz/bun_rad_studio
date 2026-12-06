@@ -9,7 +9,9 @@ import { $, buttonIconFor, debounce } from "./dom.js";
 import { showMenu } from "./menus.js";
 import { saveSettings } from "./nav.js";
 import { hintOf } from "./keymap.js";
+import { activePowerTab, powerIsOpen } from "./power.js";
 import { on, state } from "./state.js";
+import { themeMenuItems } from "./themeMenu.js";
 
 const VIEWS = [
   [
@@ -151,6 +153,123 @@ function overflowItems() {
   return items;
 }
 
+let isFittingViewbar = false;
+let viewbarObserver = null;
+let queueViewbarRef = null;
+
+const VIEWBAR_TIERS = ["compact", "tight", "icons", "minimal"];
+const VIEWBAR_OVERFLOW_ORDER = [
+  "viewbar-palette",
+  "viewbar-transcribe",
+  "viewbar-phonon",
+  "viewbar-bionic",
+  "viewbar-ollama",
+  "viewbar-themes",
+  "split-orient",
+  "focus-toggle",
+];
+const VIEWBAR_STUDIO_TABS = ["ollama", "bionic", "phonon", "transcribe"];
+
+/** Adapts `#viewbar` across progressive density tiers so it never scrolls horizontally, falling back to `#viewbar-more` only on ultra-narrow windows. */
+export function fitViewbar() {
+  if (typeof document === "undefined" || isFittingViewbar) return;
+  const bar = $("#viewbar");
+  const more = $("#viewbar-more");
+  if (!bar) return;
+  isFittingViewbar = true;
+  try {
+    delete bar.dataset.vbTier;
+    for (const btn of bar.querySelectorAll(".vb-btn.vb-overflowed")) {
+      btn.classList.remove("vb-overflowed");
+    }
+    if (more) more.hidden = true;
+
+    if (!bar.clientWidth) {
+      delete bar.dataset.vbManaged;
+      return;
+    }
+
+    bar.dataset.vbManaged = "1";
+    const fits = () => bar.scrollWidth <= bar.clientWidth + 1;
+    if (fits()) return;
+
+    for (const tier of VIEWBAR_TIERS) {
+      bar.dataset.vbTier = tier;
+      if (fits()) return;
+    }
+
+    if (!more) return;
+    more.hidden = false;
+    let overflowedCount = 0;
+    for (const id of VIEWBAR_OVERFLOW_ORDER) {
+      const btn = document.getElementById(id);
+      if (!btn || btn.hidden || !bar.contains(btn)) continue;
+      btn.classList.add("vb-overflowed");
+      overflowedCount++;
+      if (fits()) break;
+    }
+    if (!overflowedCount) more.hidden = true;
+  } finally {
+    viewbarObserver?.takeRecords?.();
+    isFittingViewbar = false;
+  }
+}
+
+/** Collects `#viewbar` buttons tucked into `#viewbar-more`, separated by their visual groups. */
+function viewbarOverflowItems() {
+  const bar = $("#viewbar");
+  const more = $("#viewbar-more");
+  if (!bar) return [];
+  const items = [];
+  let lastGroup = null;
+  for (const btn of bar.querySelectorAll(".vb-btn.vb-overflowed")) {
+    if (btn.hidden) continue;
+    const group = btn.closest("#viewbar-studios, #view-extras") ?? btn;
+    if (lastGroup && group !== lastGroup) items.push({ separator: true });
+    lastGroup = group;
+    const label =
+      btn.querySelector(".vb-label")?.textContent?.trim() ||
+      btn.getAttribute("aria-label") ||
+      "";
+    const icon =
+      btn.querySelector(".vb-icon")?.textContent ||
+      btn.querySelector('[aria-hidden="true"]')?.textContent ||
+      "";
+    const pressed = btn.getAttribute("aria-pressed");
+    items.push({
+      label,
+      icon,
+      checked:
+        pressed === "true" || btn.classList.contains("vb-active")
+          ? true
+          : pressed === "false"
+            ? false
+            : undefined,
+      action:
+        btn.id === "viewbar-themes"
+          ? async () =>
+              showMenu(await themeMenuItems(), {
+                anchor: more ?? btn,
+                label: "Themes",
+              })
+          : () => btn.click(),
+    });
+  }
+  return items;
+}
+
+/** Highlights whichever AI or Voice studio button matches the currently open studio tab. */
+export function syncViewbarStudios() {
+  if (typeof document === "undefined") return;
+  const open =
+    powerIsOpen() && (state.workspace === "tools" || state.workspace === "split");
+  const active = open ? activePowerTab() : "";
+  for (const id of VIEWBAR_STUDIO_TABS) {
+    const btn = document.getElementById(`viewbar-${id}`);
+    if (btn) btn.classList.toggle("vb-active", active === id);
+  }
+}
+
 function updateStatusViews() {
   const box = $("#status-views");
   if (!box) return;
@@ -233,6 +352,7 @@ export function setClock24h(val) {
   clock24hMem = Boolean(val);
   writeStorageBool(CLOCK_24H_KEY, clock24hMem);
   updateClock();
+  queueViewbarRef?.();
 }
 
 export const isClockSeconds = () => readStorageBool(CLOCK_SEC_KEY, clockSecMem);
@@ -240,6 +360,7 @@ export function setClockSeconds(val) {
   clockSecMem = Boolean(val);
   writeStorageBool(CLOCK_SEC_KEY, clockSecMem);
   updateClock();
+  queueViewbarRef?.();
 }
 
 export const isClockUtc = () => readStorageBool(CLOCK_UTC_KEY, clockUtcMem);
@@ -247,6 +368,7 @@ export function setClockUtc(val) {
   clockUtcMem = Boolean(val);
   writeStorageBool(CLOCK_UTC_KEY, clockUtcMem);
   updateClock();
+  queueViewbarRef?.();
 }
 
 export const clockPrefs = {
@@ -397,10 +519,22 @@ export function wireChrome() {
     const items = overflowItems();
     if (items.length) showMenu(items, { anchor: more, label: "More actions" });
   });
+  const vbMore = $("#viewbar-more");
+  if (vbMore) {
+    vbMore.addEventListener("click", () => {
+      const items = viewbarOverflowItems();
+      if (items.length)
+        showMenu(items, { anchor: vbMore, label: "More top bar actions" });
+    });
+  }
+  const queueViewbar = debounce(fitViewbar, 30);
+  queueViewbarRef = queueViewbar;
   // A short timer rather than an animation frame, so it also runs when the window is hidden or in the background.
   const queue = debounce(fitToolbar, 30);
-  if (typeof ResizeObserver === "function")
+  if (typeof ResizeObserver === "function") {
     new ResizeObserver(queue).observe($("#toolbar-row"));
+    if ($("#viewbar")) new ResizeObserver(queueViewbar).observe($("#viewbar"));
+  }
   if (typeof MutationObserver === "function") {
     toolbarObserver = new MutationObserver(() => {
       if (!isFitting) queue();
@@ -411,8 +545,27 @@ export function wireChrome() {
       attributes: true,
       attributeFilter: ["hidden"],
     });
+    if ($("#viewbar")) {
+      viewbarObserver = new MutationObserver(() => {
+        if (!isFittingViewbar) queueViewbar();
+      });
+      viewbarObserver.observe($("#viewbar"), {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["hidden"],
+      });
+    }
   }
   for (const ev of ["workspace", "settings", "power"]) on(ev, queue);
+  for (const ev of ["workspace", "settings", "power", "power-tab"])
+    on(ev, queueViewbar);
+  for (const ev of ["workspace", "power", "power-tab"])
+    on(ev, syncViewbarStudios);
   window.addEventListener("resize", queue);
+  window.addEventListener("resize", queueViewbar);
+  syncViewbarStudios();
+  fitViewbar();
+  queueViewbar();
   queue();
 }

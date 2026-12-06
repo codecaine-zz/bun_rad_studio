@@ -1,6 +1,16 @@
 # Changelog
 
-All notable changes. Version 1.6.6 is the thirty-third release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4 and 1.6.5 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.7 is the thirty-fourth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5 and 1.6.6 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.7 (5 December 2026)
+
+### Changed
+
+- **Ergonomic Zero-Scroll Codecaine File Manager Top Bar (`resources/file_manager/index.html`, `resources/file_manager/ui/views.css`, `resources/file_manager/ui/chrome.js`, `tests/file_manager_ui_a11y.test.ts`).** Grouped the AI & Voice studio controls (`Ollama AI`, `Bionic AI`, `Ollama TTS`, `Audio to Text`) inside a recessed `#viewbar-studios` pill track, eliminated horizontal scrolling and sticky right-edge overlap on `#viewbar` across macOS, Windows, and Linux, added dynamic `fitViewbar()` progressive density tiers (`compact`, `tight`, `icons`, `minimal`) with active studio highlighting and `#viewbar-more` overflow menu fallback for ultra-narrow windows.
+
+### Added
+
+- **Adventures of Caine Remaster Standalone Asset Inlining (`applications/lolo_studio.ts`, `resources/lolo/`, `resources/file_manager/ui/games.js`).** Inlined local CSS, JS, and modal chunk assets for self-contained Webview desktop launches and updated the 100-stage remaster catalog metadata.
 
 ## 1.6.6 (30 November 2026)
 

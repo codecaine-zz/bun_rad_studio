@@ -1,0 +1,637 @@
+            class="cyber-glass w-full max-w-4xl max-h-[92vh] rounded-3xl p-5 sm:p-6 flex flex-col gap-3.5 border border-cyan-500/40 shadow-2xl relative overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-cyan-500/30 pb-3">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 flex items-center justify-center text-white text-xl shadow-lg shadow-cyan-500/30 border border-cyan-300/40 shrink-0">
+                        <i class="fa-solid fa-book-open text-cyan-200 animate-pulse"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="orbitron-font text-sm sm:text-base text-cyan-300 font-bold tracking-wide">CYBER OPERATIVE FIELD MANUAL</h2>
+                            <span class="bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full orbitron-font">SYS_VER 4.8</span>
+                            <span class="hidden md:inline bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">PRESS F1 / ? ANYTIME</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-mono mt-0.5">Command Codes, Mission Directives &amp; Tactical Intelligence</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="manual.html" target="_blank" id="btn-open-full-manual-top"
+                        class="hidden sm:flex items-center gap-1.5 bg-cyan-950/80 hover:bg-cyan-900/90 text-cyan-300 hover:text-white border border-cyan-500/40 hover:border-cyan-400 text-[11px] font-bold px-2.5 py-1 rounded-xl transition-all orbitron-font shadow-sm shadow-cyan-500/20"
+                        title="Open Full Standalone Cyberpunk Game Manual in New Tab">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        <span>Full Manual</span>
+                    </a>
+                    <span class="hidden sm:inline text-[10px] font-mono text-slate-500 bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800">ESC to Close</span>
+                    <button id="btn-close-instructions"
+                        class="text-slate-400 hover:text-white text-xl p-1.5 rounded-xl hover:bg-slate-800 transition-all border border-transparent hover:border-slate-700">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top Navigation Tab Bar -->
+            <div class="flex gap-1.5 p-1 bg-slate-950/90 rounded-2xl border border-slate-800 text-xs font-bold orbitron-font overflow-x-auto select-none shrink-0">
+                <button id="btn-tab-man-keys"
+                    class="flex-1 py-2 px-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 text-white border border-cyan-400 shadow-md shadow-blue-500/30 flex items-center justify-center gap-1.5 transition-all text-xs font-bold orbitron-font shrink-0">
+                    <i class="fa-solid fa-keyboard text-cyan-300"></i>
+                    <span>Key Commands</span>
+                </button>
+                <button id="btn-tab-man-objectives"
+                    class="flex-1 py-2 px-2.5 rounded-xl bg-slate-900/90 text-slate-400 hover:text-cyan-300 hover:bg-slate-800 border border-slate-800 flex items-center justify-center gap-1.5 transition-all text-xs font-bold orbitron-font shrink-0">
+                    <i class="fa-solid fa-bullseye text-pink-400"></i>
+                    <span>Directives</span>
+                </button>
+                <button id="btn-tab-man-threats"
+                    class="flex-1 py-2 px-2.5 rounded-xl bg-slate-900/90 text-slate-400 hover:text-cyan-300 hover:bg-slate-800 border border-slate-800 flex items-center justify-center gap-1.5 transition-all text-xs font-bold orbitron-font shrink-0">
+                    <i class="fa-solid fa-skull text-red-400"></i>
+                    <span>Threat Intel</span>
+                </button>
+                <button id="btn-tab-man-terrain"
+                    class="flex-1 py-2 px-2.5 rounded-xl bg-slate-900/90 text-slate-400 hover:text-cyan-300 hover:bg-slate-800 border border-slate-800 flex items-center justify-center gap-1.5 transition-all text-xs font-bold orbitron-font shrink-0">
+                    <i class="fa-solid fa-water text-blue-400"></i>
+                    <span>Cyber Terrain</span>
+                </button>
+                <button id="btn-tab-man-secrets"
+                    class="flex-1 py-2 px-2.5 rounded-xl bg-slate-900/90 text-slate-400 hover:text-cyan-300 hover:bg-slate-800 border border-slate-800 flex items-center justify-center gap-1.5 transition-all text-xs font-bold orbitron-font shrink-0">
+                    <i class="fa-solid fa-lightbulb text-amber-400"></i>
+                    <span>Tactical Secrets</span>
+                </button>
+            </div>
+
+            <!-- Quick Live Filter Search Bar -->
+            <div class="relative shrink-0">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                <input type="text" id="input-manual-search"
+                    placeholder="Quick search commands, keybinds, enemies, physics, or secrets..."
+                    class="w-full bg-slate-950/80 border border-cyan-500/30 rounded-xl pl-9 pr-3.5 py-2 text-xs text-cyan-200 placeholder-slate-500 outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all font-mono">
+            </div>
+
+            <!-- Scrollable Tab Content Viewport -->
+            <div class="flex-1 overflow-y-auto pr-1 space-y-3.5 custom-scrollbar">
+
+                <!-- TAB 1: KEY COMMANDS & CONTROLS -->
+                <div id="view-tab-man-keys" class="space-y-4">
+                    <!-- Core Action & Combat Keys -->
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-cyan-300 font-bold orbitron-font text-xs">
+                            <i class="fa-solid fa-crosshairs text-pink-400"></i> CHAMBER ACTION &amp; COMBAT CONTROLS
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                            <div class="manual-card bg-slate-950/80 p-3 rounded-xl border border-cyan-500/30 flex items-start gap-3">
+                                <div class="bg-slate-900 border border-cyan-500/50 rounded-lg px-2.5 py-1 text-cyan-300 font-mono font-bold text-xs shrink-0 tracking-wider">
+                                    WASD / ↑↓←→
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Tactical Movement &amp; Push</h4>
+                                    <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                        Navigate Caine 1 tile in cardinal directions. Pushes obstacles (metal blocks, emerald prisms, and enemy egg shells) along unobstructed floors.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-3 rounded-xl border border-pink-500/30 flex items-start gap-3">
+                                <div class="bg-slate-900 border border-pink-500/50 rounded-lg px-2.5 py-1 text-pink-300 font-mono font-bold text-xs shrink-0 tracking-wider">
+                                    SPACE / X
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Plasma Stasis Blaster</h4>
+                                    <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                        Fires a high-energy plasma projectile. <strong class="text-pink-300">1st Shot:</strong> Encases hostile into a pushable crystalline egg. <strong class="text-pink-300">2nd Shot:</strong> Disintegrates egg into particles.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-3 rounded-xl border border-cyan-500/30 flex items-start gap-3">
+                                <div class="bg-slate-900 border border-cyan-500/50 rounded-lg px-2.5 py-1 text-cyan-300 font-mono font-bold text-xs shrink-0 tracking-wider">
+                                    Z
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Temporal Rewind (Undo)</h4>
+                                    <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                        Instantly rewinds time by 1 move. Restores Caine's position, enemy states, egg timers, and ammo cells with zero score penalty. Unlimited multi-step history!
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-3 rounded-xl border border-pink-500/30 flex items-start gap-3">
+                                <div class="bg-slate-900 border border-pink-500/50 rounded-lg px-2.5 py-1 text-pink-300 font-mono font-bold text-xs shrink-0 tracking-wider">
+                                    R
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Chamber Reset (Restart)</h4>
+                                    <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                        Reinitializes the current chamber from orbit with a vertical teleportation laser beam. Use when trapped or testing new puzzle trajectories.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-3 rounded-xl border border-purple-500/30 flex items-start gap-3 md:col-span-2">
+                                <div class="bg-slate-900 border border-purple-500/50 rounded-lg px-2.5 py-1 text-purple-300 font-mono font-bold text-xs shrink-0 tracking-wider">
+                                    H
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Holographic Ghost Guide &amp; Path Trace (AI Solver)</h4>
+                                    <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                                        Toggles the in-engine AI mathematical solver. Materializes an interconnected neon cyber-conduit breadcrumb path with directional chevrons and a translucent, chromatic-aberration ghost operative running the optimal solution in real time.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation & Hotkeys -->
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-cyan-300 font-bold orbitron-font text-xs">
+                            <i class="fa-solid fa-compass text-cyan-400"></i> NAVIGATION &amp; SUB-SYSTEM SHORTCUTS
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-cyan-500/40 text-cyan-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">F1 or ?</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Field Manual</span>
+                                <span class="block text-slate-400 text-[10px]">Toggle this manual</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-pink-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">ESC</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Close Overlay</span>
+                                <span class="block text-slate-400 text-[10px]">Dismiss active menus</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-cyan-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">ENTER / ]</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Next Stage</span>
+                                <span class="block text-slate-400 text-[10px]">Advance chamber</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-cyan-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">BKSP / [</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Prev Stage</span>
+                                <span class="block text-slate-400 text-[10px]">Step back a chamber</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-yellow-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">M</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Sector Map</span>
+                                <span class="block text-slate-400 text-[10px]">5 Cyber sectors</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-cyan-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">L</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Stages Matrix</span>
+                                <span class="block text-slate-400 text-[10px]">100 Campaign levels</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-purple-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">G</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Random Lab</span>
+                                <span class="block text-slate-400 text-[10px]">Infinite generator</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-amber-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">C</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Codex &amp; Skins</span>
+                                <span class="block text-slate-400 text-[10px]">28 Trophies &amp; wardrobe</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-pink-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">V</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">CRT Shaders</span>
+                                <span class="block text-slate-400 text-[10px]">Subtle / Heavy / Off</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-yellow-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">T</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Light Emissives</span>
+                                <span class="block text-slate-400 text-[10px]">Toggle point-lighting</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-blue-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">E</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Architect</span>
+                                <span class="block text-slate-400 text-[10px]">Level editor mode</span>
+                            </div>
+
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                                <span class="bg-slate-900 border border-slate-700 text-emerald-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">P</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Audio Music</span>
+                                <span class="block text-slate-400 text-[10px]">Play/Pause BGM</span>
+                            </div>
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-amber-500/40 text-center">
+                                <span class="bg-slate-900 border border-amber-500/40 text-amber-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">N</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Next Nudge</span>
+                                <span class="block text-slate-400 text-[10px]">Next 3 AI steps</span>
+                            </div>
+                            <div class="manual-card bg-slate-950/80 p-2.5 rounded-xl border border-pink-500/40 text-center">
+                                <span class="bg-slate-900 border border-pink-500/40 text-pink-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">SHIFT</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Threat Visor</span>
+                                <span class="block text-slate-400 text-[10px]">Sightlines &amp; wakes</span>
+                            </div>
+                            <div class="manual-card bg-slate-900/90 p-2.5 rounded-xl border border-orange-500/40 text-center">
+                                <span class="bg-slate-950 border border-orange-500/40 text-orange-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">D</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Daily Hack</span>
+                                <span class="block text-slate-400 text-[10px]">Daily seeded run</span>
+                            </div>
+                            <div class="manual-card bg-slate-900/90 p-2.5 rounded-xl border border-cyan-500/40 text-center">
+                                <span class="bg-slate-950 border border-cyan-500/40 text-cyan-300 font-mono font-bold text-xs px-2 py-0.5 rounded inline-block mb-1">TAP/SWIPE</span>
+                                <span class="block text-slate-200 font-bold text-[11px]">Stage Direct</span>
+                                <span class="block text-slate-400 text-[10px]">Tap tile or swipe</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: MISSION OBJECTIVES & RULES -->
+                <div id="view-tab-man-objectives" class="hidden space-y-4">
+                    <div class="bg-slate-950/90 p-4 rounded-2xl border border-cyan-500/30 space-y-3">
+                        <div class="flex items-center gap-2 text-cyan-300 font-bold orbitron-font text-sm border-b border-cyan-500/20 pb-2">
+                            <i class="fa-solid fa-list-check text-cyan-400"></i> THE 4 GOLDEN INFILTRATION DIRECTIVES
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="manual-card bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-1">
+                                <div class="flex items-center gap-2 text-pink-300 font-bold orbitron-font text-xs">
+                                    <span class="w-5 h-5 rounded-full bg-pink-500/20 border border-pink-400 flex items-center justify-center text-[10px]">1</span>
+                                    HARVEST QUANTUM HEART EMITTERS
+                                </div>
+                                <p class="text-slate-400 text-[11px] leading-relaxed">
+                                    Infiltrate the chamber and collect all glowing quantum power cells. Some emitters contain <strong class="text-cyan-300">+2 Stasis Blaster Ammo</strong> charges. Monitor your tactical ammo HUD!
+                                </p>
+                            </div>
+
+                            <div class="manual-card bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-1">
+                                <div class="flex items-center gap-2 text-yellow-300 font-bold orbitron-font text-xs">
+                                    <span class="w-5 h-5 rounded-full bg-yellow-500/20 border border-yellow-400 flex items-center justify-center text-[10px]">2</span>
+                                    EXTRACT THE JEWEL CYBER CORE
+                                </div>
+                                <p class="text-slate-400 text-[11px] leading-relaxed">
+                                    When the final Heart Emitter is harvested, the central Jewel Chest automatically unlocks. Touch the chest to retrieve the sector security key and deactivate chamber lockdown.
+                                </p>
+                            </div>
+
+                            <div class="manual-card bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-1">
+                                <div class="flex items-center gap-2 text-cyan-300 font-bold orbitron-font text-xs">
+                                    <span class="w-5 h-5 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-[10px]">3</span>
+                                    EXFILTRATE QUANTUM GATE
+                                </div>
+                                <p class="text-slate-400 text-[11px] leading-relaxed">
+                                    With the Cyber Core secured, the reinforced exit door at the north perimeter unseals and glows bright cyan. Step into the gate to warp to the next challenge!
+                                </p>
+                            </div>
+
+                            <div class="manual-card bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-1">
+                                <div class="flex items-center gap-2 text-emerald-300 font-bold orbitron-font text-xs">
+                                    <span class="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-[10px]">4</span>
+                                    MASTER ENEMY EGG MECHANICS
+                                </div>
+                                <p class="text-slate-400 text-[11px] leading-relaxed">
+                                    Shooting an enemy turns them into an egg. Push eggs to block laser sightlines, hold pressure plates, or push into water to form bridges or floating rafts!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Egg Physics Deep Dive -->
+                    <div class="manual-card bg-slate-950/80 p-4 rounded-2xl border border-purple-500/30 space-y-2 text-xs">
+                        <h4 class="font-bold text-purple-300 orbitron-font text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-egg text-pink-400"></i> ENEMY EGG PHYSICS &amp; RESPAWN LAWS
+                        </h4>
+                        <ul class="text-slate-400 text-[11px] space-y-1.5 list-disc list-inside leading-relaxed">
+                            <li><strong class="text-white">Egg Shell Duration:</strong> Encapsulated enemies remain in egg form for a set duration before cracking open.</li>
+                            <li><strong class="text-white">Double Shot Disintegration:</strong> Shooting an egg a 2nd time vaporizes it from the board. It will respawn at its starting coordinates after 5 seconds.</li>
+                            <li><strong class="text-white">Water Bridges:</strong> Pushing an egg into a 1-tile water canal sinks it to form a permanent crossing bridge.</li>
+                            <li><strong class="text-white">Deep Water Rafting:</strong> Pushing an egg into wide water creates a buoyant floating raft that follows water currents. Step aboard and ride it!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- TAB 3: THREAT INTEL (BESTIARY) -->
+                <div id="view-tab-man-threats" class="hidden space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        
+                        <!-- Serpent Drone -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-emerald-500/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs font-bold border border-emerald-400/40">
+                                        <i class="fa-solid fa-worm"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Serpent Drone (Snakey)</h4>
+                                </div>
+                                <span class="bg-emerald-950 text-emerald-300 border border-emerald-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">DOCILE</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Stationary bio-synthetic sentinel. Completely harmless upon contact. Prime candidate for egg encapsulation to construct shields, bridges, and mobile rafts.
+                            </p>
+                        </div>
+
+                        <!-- Golgotha Skull -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-red-500/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-red-500/20 text-red-300 flex items-center justify-center text-xs font-bold border border-red-400/40">
+                                        <i class="fa-solid fa-skull"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Golgotha Skull (Gol)</h4>
+                                </div>
+                                <span class="bg-red-950 text-red-300 border border-red-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">LETHAL FIRE</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Remains asleep while Heart Emitters exist on the grid. Once the final emitter is gathered, Gol awakens and launches lethal fireballs down straight sightlines!
+                            </p>
+                        </div>
+
+                        <!-- Medusa Sentry -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-pink-500/40 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-300 flex items-center justify-center text-xs font-bold border border-pink-400/40">
+                                        <i class="fa-solid fa-eye text-pink-300"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Medusa Sentry</h4>
+                                </div>
+                                <span class="bg-pink-950 text-pink-300 border border-pink-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">INSTANT KILL</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Fixed laser turret with continuous 4-way cardinal line-of-sight tracking (N/S/E/W). Stepping into view without a blocking wall or block results in instant annihilation!
+                            </p>
+                        </div>
+
+                        <!-- Diagonal Medusa -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-purple-500/40 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center text-xs font-bold border border-purple-400/40">
+                                        <i class="fa-solid fa-xmark text-purple-300"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Diagonal Medusa</h4>
+                                </div>
+                                <span class="bg-purple-950 text-purple-300 border border-purple-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">45° LASER</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Projects purple 45-degree angle lasers slicing diagonally across the chamber. Must be blocked by positioning obstacles diagonally or deflecting with prisms.
+                            </p>
+                        </div>
+
+                        <!-- Centaur Raider -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-amber-500/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center text-xs font-bold border border-amber-400/40">
+                                        <i class="fa-solid fa-horse"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Centaur Raider (Leeper)</h4>
+                                </div>
+                                <span class="bg-amber-950 text-amber-300 border border-amber-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">PURSUIT</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Aggressively charges toward Caine at double speed. When it reaches Caine, it falls asleep permanently, turning into an immovable solid stone obstacle!
+                            </p>
+                        </div>
+
+                        <!-- Apex Titan (Don Medusa) -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-rose-500/40 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center text-xs font-bold border border-rose-400/40">
+                                        <i class="fa-solid fa-crown text-yellow-300"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Apex Titan (Don Medusa)</h4>
+                                </div>
+                                <span class="bg-rose-950 text-rose-300 border border-rose-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">APEX BOSS</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Patrols along a fixed axis continuously while scanning for operative line-of-sight with instant-kill laser tracking. Time your crossings when shielded or when it turns away!
+                            </p>
+                        </div>
+
+                        <!-- Doppelgänger -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-purple-500/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center text-xs font-bold border border-purple-400/40">
+                                        <i class="fa-solid fa-user-ninja"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Doppelgänger (Mirror)</h4>
+                                </div>
+                                <span class="bg-purple-950 text-purple-300 border border-purple-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">MIRROR</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Mirrors Caine's exact movement vectors. Pushes alloy blocks and triggers remote pressure plates to unlock security doors.
+                            </p>
+                        </div>
+
+                        <!-- Tesla Sentinel -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-cyan-500/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-bold border border-cyan-400/40">
+                                        <i class="fa-solid fa-bolt-lightning"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Tesla Sentinel</h4>
+                                </div>
+                                <span class="bg-cyan-950 text-cyan-300 border border-cyan-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">EMP ARC</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Projects an electrical arc along its lane. Striking water electrifies the entire moat! Sever the beam with blocks or eggs.
+                            </p>
+                        </div>
+
+                        <!-- Magnetron -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-violet-500/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center text-xs font-bold border border-violet-400/40">
+                                        <i class="fa-solid fa-magnet"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Magnetron Drone</h4>
+                                </div>
+                                <span class="bg-violet-950 text-violet-300 border border-violet-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">GRAVITY</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Emits periodic magnetic tractor pulses that pull or push alloy blocks along its corridor, shifting puzzle layouts.
+                            </p>
+                        </div>
+
+                        <!-- Phase Weaver -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-pink-500/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-300 flex items-center justify-center text-xs font-bold border border-pink-400/40">
+                                        <i class="fa-solid fa-ghost"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Phase Weaver</h4>
+                                </div>
+                                <span class="bg-pink-950 text-pink-300 border border-pink-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">QUANTUM</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Quantum-teleports across open floor tiles every few moves. Functions as dynamic, moving cover against Medusa lasers.
+                            </p>
+                        </div>
+
+                        <!-- Stealth Specter -->
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-emerald-500/30 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs font-bold border border-emerald-400/40">
+                                        <i class="fa-solid fa-eye-slash"></i>
+                                    </span>
+                                    <h4 class="font-bold text-white orbitron-font text-xs">Stealth Specter</h4>
+                                </div>
+                                <span class="bg-emerald-950 text-emerald-300 border border-emerald-500/40 text-[9px] font-bold px-2 py-0.5 rounded-full font-mono">CLOAKED</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Cloaked predator (90% invisible). Track its ripples in water/lava, footprints in slime, or laser interruptions!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: CYBER TERRAIN & FLUID DYNAMICS -->
+                <div id="view-tab-man-terrain" class="hidden space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-blue-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-blue-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-water text-cyan-400"></i> FLUID WAVE DYNAMICS &amp; CURRENTS
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Liquid surfaces utilize a real-time discrete 2D wave propagation engine with caustic reflections. Pushing blocks or egg rafts into water creates expanding shockwaves. Floating rafts drift in the direction of the river flow.
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-orange-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-orange-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-volcano text-orange-400"></i> MOLTEN MAGMA &amp; BASALT CRUSTS
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                High-heat liquid lava emits orange-yellow point lighting and convection embers. Disturbing magma cracks the cooling crust to reveal glowing molten fissures. Pushing stone blocks into lava creates basalt bridges.
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-purple-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-purple-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-circle-nodes text-purple-400"></i> QUANTUM WARP PORTALS
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Stepping into Quantum Portal Alpha instantly materializes Caine at Portal Beta across the grid, allowing traversal through sealed security enclosures and isolated islands.
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-cyan-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-cyan-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-arrow-right-arrow-left text-cyan-400"></i> ONE-WAY DIRECTIONAL ARROWS
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Directional energy corridors that permit movement only in the arrow's orientation. Operative and pushed blocks cannot travel backwards against the energy field!
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-cyan-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-cyan-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-circle-dot text-cyan-400"></i> PRESSURE PLATES &amp; LASER GATES
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Dual-channel logic (Cyan &amp; Magenta). Weigh down a plate with Lolo, blocks, or encased eggs to disarm armed laser gates across the room!
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-purple-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-purple-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-cubes-stacked text-purple-400"></i> BLINK / PHASE RHYTHM FLOORS
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Alternates rhythmically between solid ground and empty abyss. Watch the perimeter countdown ring! De-phasing while standing on it disintegrates operative into the abyss.
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-teal-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-teal-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-gem text-teal-400"></i> SHATTER-GLASS CRACKING PANELS
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                High-tension glass floor tiles. Cracks on the 1st step; completely collapses into a water pit on the 2nd step, enforcing strict one-way puzzle routes.
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-amber-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-amber-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-crosshairs text-amber-400"></i> WEAPON TURRET SOCKETS
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Heavy titanium circular mounts. Pushing an encased enemy egg onto the socket locks it into place, converting it into an automated defense cannon firing plasma bolts down its lane!
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-orange-500/30 space-y-1.5 md:col-span-2">
+                            <div class="flex items-center gap-2 text-orange-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-atom text-orange-400"></i> CROSS-SYSTEM ELEMENTAL SYNERGIES
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                <strong>Thermal Slime:</strong> Explosions or plasma fire ignite Nanite Sludge, burning it away into clean floor! • <strong>Electrified Water:</strong> Tesla arcs striking liquid electrify connected pools until severed. • <strong>Raft Hijacking:</strong> Almas and Skulls can step onto floating egg rafts to traverse water moats!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: TACTICAL SECRETS & PRO TIPS -->
+                <div id="view-tab-man-secrets" class="hidden space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-amber-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-amber-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-user-ninja text-yellow-400"></i> HALF-TILE MEDUSA SLIP
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Medusa's instant-kill laser only triggers when Caine's center axis aligns directly with the Medusa's tile. By nudging half a tile behind an obstacle, you can slip past laser corridors safely!
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-cyan-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-cyan-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-ship text-cyan-400"></i> CURRENT SURFING ON EGG RAFTS
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                When you push an egg into wide rivers, it transforms into an egg raft that drifts downstream. Step aboard, ride the current across the lake, and step onto the shore before it sinks!
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-purple-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-purple-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-ghost text-purple-400"></i> AI GHOST SOLVER RUNNER (KEY H)
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Stuck on a diabolical puzzle? Press <kbd class="bg-slate-900 border border-purple-500/50 text-purple-300 px-1 py-0.5 rounded font-mono text-[10px]">H</kbd> to summon the Holographic AI Ghost Operative. It walks and demonstrates the mathematical shortest path in real time.
+                            </p>
+                        </div>
+
+                        <div class="manual-card bg-slate-950/80 p-3.5 rounded-xl border border-pink-500/30 space-y-1.5">
+                            <div class="flex items-center gap-2 text-pink-300 font-bold orbitron-font text-xs">
+                                <i class="fa-solid fa-clock-rotate-left text-pink-400"></i> ZERO-PENALTY REWIND (KEY Z)
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                Never fear testing dangerous moves! Press <kbd class="bg-slate-900 border border-pink-500/50 text-pink-300 px-1 py-0.5 rounded font-mono text-[10px]">Z</kbd> anytime to step back in time. Unlimited multi-step undo allows bold experimentation without resetting.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Action Controls -->
+            <div class="flex items-center justify-between border-t border-cyan-500/30 pt-3 text-xs">
+                <div class="flex items-center gap-2 text-slate-400 font-mono text-[11px]">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                    <span>NEURAL UPLINK SYNCHRONIZED</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="manual.html" target="_blank"
+                        class="bg-slate-900 hover:bg-slate-800 text-cyan-300 hover:text-white font-bold py-2.5 px-4 rounded-xl border border-cyan-500/40 orbitron-font text-xs flex items-center gap-2 transition-all shadow-sm shadow-cyan-500/10">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        <span>OPEN WEB MANUAL</span>
+                    </a>
+                    <button id="btn-close-instructions-bottom"
+                        class="btn-action bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold py-2.5 px-6 rounded-xl border border-cyan-400/50 shadow-lg shadow-cyan-600/30 orbitron-font text-xs flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i> RETURN TO CHAMBER
+                    </button>
+                </div>
+            </div>
+        </div>

@@ -1,0 +1,1611 @@
+        .pixel-font {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .orbitron-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .rajdhani-font {
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #05070e;
+            background-image:
+                radial-gradient(circle at 50% 10%, rgba(0, 240, 255, 0.12) 0%, transparent 60%),
+                radial-gradient(circle at 80% 90%, rgba(255, 0, 127, 0.08) 0%, transparent 50%),
+                linear-gradient(to bottom, #05070e, #0a0e1a);
+            color: #f3f4f6;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+
+        .cyber-glass {
+            background: rgba(10, 16, 30, 0.75);
+            backdrop-filter: blur(20px);
+            background: linear-gradient(135deg, rgba(8, 13, 26, 0.88), rgba(15, 23, 42, 0.78));
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 240, 255, 0.08);
+        }
+        :where(.cyber-glass) {
+            position: relative;
+        }
+
+        .cyber-glass::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.6), transparent);
+            pointer-events: none;
+        }
+
+        .cyber-card-pink {
+            border: 1px solid rgba(255, 0, 127, 0.35);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 0, 127, 0.08);
+        }
+
+        .cyber-card-pink::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 127, 0.6), transparent);
+            pointer-events: none;
+        }
+
+        /* ==========================================
+           SCREEN SHADER FILTERS & VFX SUITE (10 MODES)
+           ========================================== */
+        /* 1. CRT: Subtle (Default) */
+        .filter-crt-subtle canvas#gameCanvas,
+        .crt-subtle canvas#gameCanvas {
+            filter: contrast(1.06) brightness(1.02);
+        }
+        .filter-crt-subtle::after,
+        .crt-subtle::after,
+        .crt-overlay::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.025), rgba(0, 255, 0, 0.015), rgba(0, 0, 255, 0.025));
+            z-index: 20;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.6);
+        }
+        .filter-crt-subtle,
+        .crt-subtle {
+            filter: drop-shadow(0 0 16px rgba(0, 240, 255, 0.35)) drop-shadow(0 0 30px rgba(255, 0, 127, 0.18));
+        }
+
+        /* 2. CRT: Heavy */
+        .filter-crt-heavy canvas#gameCanvas,
+        .crt-heavy canvas#gameCanvas {
+            filter: contrast(1.18) brightness(1.06) saturate(1.12);
+        }
+        .filter-crt-heavy::after,
+        .crt-heavy::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.03), rgba(0, 0, 255, 0.06));
+            z-index: 20;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.85);
+        }
+        .filter-crt-heavy,
+        .crt-heavy {
+            filter: drop-shadow(0 0 24px rgba(0, 240, 255, 0.45)) drop-shadow(0 0 42px rgba(255, 0, 127, 0.28));
+        }
+
+        /* 3. Synthwave / 80s Outrun */
+        .filter-synthwave canvas#gameCanvas {
+            filter: contrast(1.22) saturate(1.5) hue-rotate(-12deg) brightness(1.06);
+        }
+        .filter-synthwave::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(255, 0, 128, 0.04) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 128, 0.04), rgba(0, 240, 255, 0.04));
+            z-index: 20;
+            background-size: 100% 5px, 100% 100%;
+            pointer-events: none;
+            box-shadow: inset 0 0 40px rgba(121, 40, 202, 0.55);
+        }
+        .filter-synthwave {
+            filter: drop-shadow(0 0 22px rgba(217, 70, 239, 0.55)) drop-shadow(0 0 40px rgba(0, 240, 255, 0.35));
+        }
+
+        /* 4. Game Boy DMG 1989 Dot-Matrix */
+        .filter-gameboy canvas#gameCanvas {
+            filter: grayscale(1) sepia(100%) hue-rotate(50deg) saturate(3.8) brightness(0.88) contrast(1.45);
+        }
+        .filter-gameboy::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: radial-gradient(circle, transparent 60%, rgba(15, 56, 15, 0.4) 100%), linear-gradient(rgba(155, 188, 15, 0.08) 50%, rgba(15, 56, 15, 0.25) 50%), linear-gradient(90deg, rgba(15, 56, 15, 0.15) 1px, transparent 1px);
+            z-index: 20;
+            background-size: 100% 100%, 100% 3px, 3px 100%;
+            pointer-events: none;
+            box-shadow: inset 0 0 35px rgba(15, 56, 15, 0.75);
+        }
+        .filter-gameboy {
+            filter: drop-shadow(0 0 18px rgba(132, 204, 22, 0.45));
+        }
+
+        /* 5. Cyber Amber VT220 Mainframe Phosphor */
+        .filter-amber canvas#gameCanvas {
+            filter: grayscale(1) sepia(100%) hue-rotate(345deg) saturate(6.5) brightness(1.1) contrast(1.5);
+        }
+        .filter-amber::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(245, 158, 11, 0.05) 50%, rgba(0, 0, 0, 0.32) 50%), radial-gradient(circle, transparent 50%, rgba(120, 53, 15, 0.5) 100%);
+            z-index: 20;
+            background-size: 100% 3px, 100% 100%;
+            pointer-events: none;
+            box-shadow: inset 0 0 45px rgba(180, 83, 9, 0.65);
+        }
+        .filter-amber {
+            filter: drop-shadow(0 0 22px rgba(245, 158, 11, 0.55));
+        }
+
+        /* 6. Matrix Hacker Terminal Green */
+        .filter-matrix canvas#gameCanvas {
+            filter: grayscale(1) sepia(100%) hue-rotate(85deg) saturate(5.2) brightness(1.15) contrast(1.6);
+        }
+        .filter-matrix::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(34, 197, 94, 0.06) 50%, rgba(0, 0, 0, 0.35) 50%), radial-gradient(circle, transparent 55%, rgba(6, 78, 59, 0.6) 100%);
+            z-index: 20;
+            background-size: 100% 3px, 100% 100%;
+            pointer-events: none;
+            box-shadow: inset 0 0 40px rgba(5, 46, 22, 0.8);
+        }
+        .filter-matrix {
+            filter: drop-shadow(0 0 22px rgba(34, 197, 94, 0.6));
+        }
+
+        /* 7. VHS Camcorder Analog Tape Glitch */
+        .filter-vhs canvas#gameCanvas {
+            filter: contrast(1.2) saturate(1.35) brightness(1.08);
+        }
+        .filter-vhs::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(255, 255, 255, 0.03) 50%, rgba(0, 0, 0, 0.28) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.08), rgba(0, 255, 255, 0.08));
+            z-index: 20;
+            background-size: 100% 6px, 100% 100%;
+            pointer-events: none;
+            box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.75);
+        }
+        .filter-vhs {
+            filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.45)) drop-shadow(0 0 30px rgba(0, 240, 255, 0.25));
+        }
+
+        /* 8. Tactical Military NVG Night Vision */
+        .filter-nightvision canvas#gameCanvas {
+            filter: grayscale(0.85) sepia(100%) hue-rotate(80deg) saturate(4.2) brightness(1.32) contrast(1.45);
+        }
+        .filter-nightvision::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: radial-gradient(circle, transparent 40%, rgba(2, 44, 34, 0.5) 75%, rgba(0, 15, 10, 0.95) 100%), linear-gradient(rgba(16, 185, 129, 0.06) 50%, rgba(0, 0, 0, 0.25) 50%);
+            z-index: 20;
+            background-size: 100% 100%, 100% 3px;
+            pointer-events: none;
+            box-shadow: inset 0 0 60px rgba(0, 20, 10, 0.9);
+        }
+        .filter-nightvision {
+            filter: drop-shadow(0 0 24px rgba(16, 185, 129, 0.5));
+        }
+
+        /* 9. Arcade Cyber Neon Bloom */
+        .filter-arcade-neon canvas#gameCanvas {
+            filter: contrast(1.28) saturate(1.65) brightness(1.12);
+        }
+        .filter-arcade-neon::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(0, 240, 255, 0.03) 50%, rgba(0, 0, 0, 0.18) 50%);
+            z-index: 20;
+            background-size: 100% 4px;
+            pointer-events: none;
+            box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.55);
+        }
+        .filter-arcade-neon {
+            filter: drop-shadow(0 0 28px rgba(0, 240, 255, 0.6)) drop-shadow(0 0 45px rgba(236, 72, 153, 0.4));
+        }
+
+        /* 10. Clean HD / Off */
+        .filter-off canvas#gameCanvas {
+            filter: none;
+        }
+        .filter-off::after {
+            display: none !important;
+        }
+        .filter-off {
+            filter: none !important;
+        }
+
+        .crt-glow {
+            filter: drop-shadow(0 0 16px rgba(0, 240, 255, 0.35)) drop-shadow(0 0 32px rgba(255, 0, 127, 0.22));
+        }
+
+        .btn-action {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        :where(.btn-action) {
+            position: relative;
+        }
+
+        #touch-controls button,
+        dialog.caine-dialog button {
+            touch-action: manipulation;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .btn-action:hover {
+                transform: translateY(-1.5px);
+                box-shadow: 0 4px 18px currentColor;
+                filter: brightness(1.15);
+            }
+        }
+
+        .btn-action:active {
+            transform: translateY(0.5px) scale(0.98);
+            filter: brightness(0.92);
+        }
+
+        .hud-pill {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(8, 13, 26, 0.95));
+            border-radius: 0.75rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .hud-pill:hover {
+            transform: translateY(-1px);
+        }
+
+        canvas {
+            image-rendering: auto;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #080d1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00f0ff, #ff007f);
+            border-radius: 4px;
+        }
+
+        /* Achievement Toast Notification Animations */
+        @keyframes toastSlideIn {
+            0% {
+                transform: translateX(120%) scale(0.9);
+                opacity: 0;
+            }
+
+            70% {
+                transform: translateX(-8px) scale(1.02);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes toastSlideOut {
+            0% {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateX(120%) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        .toast-animate-in {
+            animation: toastSlideIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .toast-animate-out {
+            animation: toastSlideOut 0.4s ease-in forwards;
+        }
+
+        /* Typewriter Terminal Scanlines */
+        .terminal-scanline {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%,
+                    rgba(0, 240, 255, 0.08) 50%), linear-gradient(90deg,
+                    rgba(0, 255, 128, 0.03),
+                    rgba(0, 240, 255, 0.02),
+                    rgba(0, 255, 128, 0.03));
+            background-size: 100% 3px, 4px 100%;
+        }
+
+        /* Speedrun Timer Pulse */
+        @keyframes timerPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+            }
+
+            50% {
+                opacity: 0.85;
+                text-shadow: 0 0 16px rgba(168, 85, 247, 0.9);
+            }
+        }
+
+        .modal-active {
+            display: flex !important;
+        }
+
+        .modal-hidden {
+            display: none !important;
+        }
+
+        /* High-Fidelity Cyberpunk Floating Tooltip */
+        #cyber-tooltip {
+            transition: opacity 0.14s cubic-bezier(0.16, 1, 0.3, 1), transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #cyber-tooltip.tooltip-visible {
+            opacity: 1 !important;
+            transform: translate(-50%, -100%) scale(1) !important;
+        }
+        #cyber-tooltip.tooltip-bottom.tooltip-visible {
+            transform: translate(-50%, 0) scale(1) !important;
+        }
+        .manual-card {
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .manual-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0, 240, 255, 0.6) !important;
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.15);
+        }
+
+
+        .speedrun-active {
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+            border-color: rgba(0, 240, 255, 0.85) !important;
+            animation: speedrunPulse 1.8s infinite ease-in-out;
+        }
+
+  :root {
+    --in-oklab: ;
+    --in-oklch: ;
+    --gm-accent: #00f3ff;
+    --gm-magenta: #ff007f;
+    --gm-gold: #ffd700;
+    --gm-emerald: #00ff88;
+  }
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+      --in-oklab: in oklab;
+      --in-oklch: in oklch;
+    }
+  }
+
+  /* Screen-Space Post-Process Overlay Layer */
+  #gm-fx-postprocess {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    pointer-events: none !important;
+    z-index: 99990 !important;
+    isolation: isolate;
+    overflow: hidden;
+    transition: opacity 0.25s ease;
+  }
+
+  html[data-gm-shader="clean"] #gm-fx-postprocess {
+    opacity: 0;
+    backdrop-filter: none;
+  }
+
+  html[data-gm-shader="cyber_bloom"] #gm-fx-postprocess {
+    background:
+      radial-gradient(var(--in-oklab) circle at 50% 0%, rgba(0, 243, 255, 0.08) 0%, transparent 62%),
+      radial-gradient(var(--in-oklab) circle at 50% 100%, rgba(255, 0, 127, 0.07) 0%, transparent 60%);
+    box-shadow: inset 0 0 65px rgba(0, 243, 255, 0.08), inset 0 0 120px rgba(3, 5, 14, 0.42);
+  }
+
+  html[data-gm-shader="crt_arcade"] #gm-fx-postprocess {
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 0, 85, 0.03) 0px,
+        rgba(0, 255, 136, 0.03) 1px,
+        rgba(0, 243, 255, 0.03) 2px,
+        transparent 3px
+      );
+    box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.62), inset 0 0 28px rgba(0, 243, 255, 0.16);
+  }
+
+  html[data-gm-shader="synthwave"] #gm-fx-postprocess {
+    background:
+      linear-gradient(var(--in-oklab) 180deg, rgba(255, 0, 128, 0.09) 0%, transparent 45%, rgba(0, 243, 255, 0.11) 100%);
+    box-shadow: inset 0 0 75px rgba(255, 0, 128, 0.14);
+  }
+
+  html[data-gm-shader="matrix"] #gm-fx-postprocess {
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 255, 102, 0.04) 0px,
+        rgba(0, 255, 102, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 20, 8, 0.48) 100%);
+  }
+
+  html[data-gm-shader="golden_vip"] #gm-fx-postprocess {
+    background:
+      radial-gradient(var(--in-oklab) circle at 50% 10%, rgba(255, 215, 0, 0.10) 0%, transparent 65%),
+      radial-gradient(var(--in-oklab) circle at 50% 90%, rgba(255, 140, 0, 0.08) 0%, transparent 65%);
+    box-shadow: inset 0 0 70px rgba(255, 200, 0, 0.12);
+  }
+
+  /* Interactive Particle & Shockwave Canvas */
+  #gm-fx-canvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+    z-index: 99991 !important;
+  }
+
+  /* Floating Score / Combo Callout Layer */
+  #gm-fx-callouts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99992;
+    overflow: hidden;
+  }
+
+  .gm-floating-callout {
+    position: fixed;
+    pointer-events: none;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #00f3ff;
+    filter: drop-shadow(0 0 10px rgba(0, 243, 255, 0.85));
+    translate: -50% 0px;
+    rotate: 0deg;
+    scale: 1;
+    animation: gmCalloutFloat 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    white-space: nowrap;
+  }
+
+  @keyframes gmCalloutFloat {
+    0% {
+      opacity: 0;
+      translate: -50% 8px;
+      scale: 0.65;
+    }
+    18% {
+      opacity: 1;
+      translate: -50% -6px;
+      scale: 1.12;
+    }
+    100% {
+      opacity: 0;
+      translate: -50% -48px;
+      scale: 0.94;
+    }
+  }
+
+  /* Game Master Floating Dock & Pill */
+  #gm-fx-dock {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 99995;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  #gm-fx-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(8, 12, 26, 0.86);
+    border: 1px solid rgba(0, 243, 255, 0.42);
+    color: #e8faff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(0, 243, 255, 0.22);
+    translate: 0px 0px;
+    rotate: 0deg;
+    scale: 1;
+    transition: scale 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #gm-fx-pill:hover {
+    scale: 1.05;
+    border-color: #00f3ff;
+    box-shadow: 0 6px 24px rgba(0, 243, 255, 0.38);
+  }
+
+  #gm-fx-fps-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(0, 255, 136, 0.16);
+    border: 1px solid rgba(0, 255, 136, 0.45);
+    color: #00ff88;
+  }
+
+  #gm-fx-panel {
+    width: 280px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(7, 10, 22, 0.94);
+    border: 1px solid rgba(0, 243, 255, 0.45);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.78), 0 0 26px rgba(0, 243, 255, 0.2);
+    backdrop-filter: blur(16px);
+    color: #eef8ff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #gm-fx-panel[hidden] {
+    display: none;
+  }
+
+  .gm-fx-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(0, 243, 255, 0.18);
+    padding-bottom: 7px;
+  }
+
+  .gm-fx-title {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #00f3ff;
+    filter: drop-shadow(0 0 6px rgba(0, 243, 255, 0.45));
+  }
+
+  .gm-fx-close {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #94a3b8;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .gm-fx-shader-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .gm-fx-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(18, 25, 48, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #dbeafe;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    translate: 0px 0px;
+    rotate: 0deg;
+    scale: 1;
+    transition: scale 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .gm-fx-btn:hover {
+    scale: 1.03;
+    border-color: rgba(0, 243, 255, 0.65);
+  }
+
+  .gm-fx-btn.active {
+    background: rgba(0, 243, 255, 0.18);
+    border-color: #00f3ff;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.32);
+  }
+
+  .gm-fx-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .gm-fx-action-btn {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255, 0, 127, 0.16);
+    border: 1px solid rgba(255, 0, 127, 0.45);
+    color: #ffd6eb;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    translate: 0px 0px;
+    rotate: 0deg;
+    scale: 1;
+    transition: scale 0.14s ease, background 0.16s ease;
+  }
+
+  .gm-fx-action-btn:hover {
+    scale: 1.04;
+    background: rgba(255, 0, 127, 0.28);
+  }
+
+  .gm-fx-action-btn.active {
+    background: rgba(0, 255, 136, 0.18);
+    border-color: rgba(0, 255, 136, 0.55);
+    color: #d1fae5;
+  }
+
+  #gm-fx-pill-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #gm-fx-pause-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(12, 18, 38, 0.9);
+    border: 1px solid rgba(255, 215, 0, 0.55);
+    color: #ffd700;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 12px rgba(255, 215, 0, 0.2);
+    transition: scale 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #gm-fx-pause-btn:hover {
+    scale: 1.05;
+    border-color: #ffd700;
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.38);
+  }
+
+  /* Universal Arcade Start Menu & Ready Gate Overlay */
+  #gm-start-gate-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 99994 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: radial-gradient(circle at 50% 42%, rgba(6, 10, 26, 0.78) 0%, rgba(2, 4, 12, 0.92) 100%) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    user-select: none;
+  }
+
+  #gm-start-gate-overlay[hidden] {
+    display: none !important;
+  }
+
+  html[data-gm-start-open="true"] #overlay,
+  html[data-gm-start-open="true"] #startOverlay,
+  html[data-gm-start-open="true"] #start-screen,
+  html[data-gm-start-open="true"] #start-overlay,
+  html[data-gm-start-open="true"] #overlayMenu,
+  html[data-gm-start-open="true"] #gameOverlay {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .gm-start-card {
+    width: min(540px, 94vw);
+    padding: 24px 26px !important;
+    border-radius: 20px !important;
+    background: linear-gradient(160deg, #0b132e 0%, #050816 100%) !important;
+    border: 2px solid #00f3ff !important;
+    box-shadow:
+      0 28px 72px rgba(0, 0, 0, 0.95),
+      0 0 42px rgba(0, 243, 255, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    color: #f8fafc !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gm-start-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(0, 243, 255, 0.14);
+    border: 1px solid rgba(0, 243, 255, 0.45);
+    color: #00f3ff;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .gm-start-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffd700;
+    box-shadow: 0 0 10px #ffd700;
+  }
+
+  .gm-start-title {
+    margin: 0;
+    font-size: clamp(18px, 3vw, 24px);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 0 16px rgba(0, 243, 255, 0.55);
+    line-height: 1.2;
+  }
+
+  .gm-start-sub {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 12px;
+    color: #94a3b8;
+    max-width: 440px;
+    line-height: 1.45;
+  }
+
+  .gm-start-modes-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.68);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+    padding: 9px 10px;
+  }
+
+  .gm-start-modes-wrap[hidden] {
+    display: none !important;
+  }
+
+  .gm-start-modes-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #ffd700;
+    text-transform: uppercase;
+  }
+
+  .gm-start-modes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .gm-start-mode-chip {
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(20, 30, 58, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #cbd5e1;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .gm-start-mode-chip:hover {
+    border-color: #00f3ff;
+    color: #ffffff;
+  }
+
+  .gm-start-mode-chip.active {
+    background: rgba(0, 243, 255, 0.22);
+    border-color: #00f3ff;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.35);
+  }
+
+  .gm-start-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .gm-start-ctrl-pill {
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(0, 243, 255, 0.24);
+    color: #bae6fd;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+  }
+
+  .gm-start-actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  #gm-start-play-btn {
+    flex: 1;
+    padding: 13px 18px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%);
+    border: none;
+    color: #030b17;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 26px rgba(0, 255, 136, 0.42), 0 0 18px rgba(0, 212, 255, 0.35);
+    transition: scale 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  #gm-start-play-btn:hover {
+    scale: 1.025;
+    box-shadow: 0 10px 32px rgba(0, 255, 136, 0.62), 0 0 24px rgba(0, 212, 255, 0.55);
+  }
+
+  #gm-start-restart-btn {
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: rgba(255, 0, 127, 0.16);
+    border: 1px solid rgba(255, 0, 127, 0.55);
+    color: #ffd6eb;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: scale 0.15s ease, background 0.15s ease;
+  }
+
+  #gm-start-restart-btn:hover {
+    scale: 1.03;
+    background: rgba(255, 0, 127, 0.3);
+  }
+
+  #gm-start-home-btn {
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: rgba(0, 243, 255, 0.14);
+    border: 1px solid rgba(0, 243, 255, 0.55);
+    color: #e0f2fe;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: scale 0.15s ease, background 0.15s ease;
+  }
+  #gm-start-home-btn:hover {
+    scale: 1.03;
+    background: rgba(0, 243, 255, 0.28);
+    color: #ffffff;
+  }
+  #gm-fx-home-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(12, 18, 38, 0.9);
+    border: 1px solid rgba(0, 243, 255, 0.5);
+    color: #00f3ff;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-decoration: none;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 12px rgba(0, 243, 255, 0.2);
+    transition: scale 0.16s ease, border-color 0.2s ease;
+  }
+  #gm-fx-home-pill:hover {
+    scale: 1.05;
+    border-color: #00f3ff;
+    color: #ffffff;
+  }
+
+  /* === Codecaine Website Sync: Back to Home Button & Universal Mobile/Desktop Responsiveness === */
+  .codecaine-home-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.16) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border: 1px solid rgba(0, 243, 255, 0.55) !important;
+    color: #00f3ff !important;
+    font-family: 'Orbitron', 'Inter', system-ui, -apple-system, sans-serif !important;
+    font-size: clamp(10px, 1.1vw, 12px) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    box-shadow: 0 2px 12px rgba(0, 243, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease !important;
+    flex-shrink: 0 !important;
+    z-index: 50 !important;
+    line-height: 1.2 !important;
+  }
+
+  .codecaine-home-btn:hover,
+  .codecaine-home-btn:focus-visible {
+    transform: translateY(-1px) scale(1.02) !important;
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.3) 0%, rgba(15, 23, 42, 0.96) 100%) !important;
+    border-color: #00f3ff !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 18px rgba(0, 243, 255, 0.38) !important;
+  }
+
+  .codecaine-home-btn:active {
+    transform: translateY(0) scale(0.98) !important;
+  }
+
+  .codecaine-home-btn .chb-arrow {
+    font-size: 1.1em;
+    line-height: 1;
+  }
+
+  .codecaine-home-btn .chb-icon {
+    font-size: 1.05em;
+    line-height: 1;
+  }
+
+  /* Ensure game canvases don't trigger accidental browser gestures on mobile */
+  canvas:not(#gm-fx-canvas) {
+    touch-action: none;
+  }
+
+  /* === Mobile Virtual Arcade Controller (#codecaine-mobile-pad) === */
+  #codecaine-mobile-pad {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99985;
+    pointer-events: none;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    padding: 0 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #codecaine-mobile-pad[data-collapsed="true"] .cmp-body {
+    display: none !important;
+  }
+
+  /* Desktop (>1024px): keep virtual pad collapsed unless user explicitly opens it */
+  @media (min-width: 1025px) {
+    #codecaine-mobile-pad:not([data-user-toggled="true"]) .cmp-body {
+      display: none !important;
+    }
+    #codecaine-mobile-pad:not([data-user-toggled="true"]) .cmp-top-strip {
+      display: none !important;
+    }
+  }
+
+  .cmp-top-strip {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-end;
+    margin-right: 170px;
+  }
+
+  .cmp-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(8, 12, 26, 0.9);
+    border: 1px solid rgba(0, 243, 255, 0.45);
+    color: #e0f2fe;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    touch-action: manipulation;
+  }
+
+  .cmp-pill-btn.active {
+    background: rgba(255, 0, 127, 0.25);
+    border-color: #ff007f;
+    color: #ffffff;
+  }
+
+  .cmp-body {
+    pointer-events: auto;
+    width: min(560px, 100%);
+    background: rgba(6, 10, 22, 0.88);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    border-radius: 18px;
+    padding: 8px 12px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75), 0 0 18px rgba(0, 243, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* 4-Way Cross D-Pad */
+  .cmp-dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 42px);
+    grid-template-rows: repeat(3, 38px);
+    gap: 3px;
+    align-items: center;
+    justify-items: center;
+    flex-shrink: 0;
+  }
+
+  .cmp-dpad-btn {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(0, 243, 255, 0.45);
+    color: #00f3ff;
+    font-size: 15px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.08s ease, background 0.08s ease;
+  }
+
+  .cmp-dpad-btn.pressed,
+  .cmp-dpad-btn:active {
+    background: rgba(0, 243, 255, 0.32);
+    color: #ffffff;
+    border-color: #ffffff;
+    transform: scale(0.93);
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.6);
+  }
+
+  .cmp-dpad-center {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(0, 243, 255, 0.18);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+  }
+
+  /* Action Buttons Cluster */
+  .cmp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 7px;
+    flex: 1;
+  }
+
+  .cmp-act-btn {
+    min-width: 68px;
+    height: 46px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-family: 'Orbitron', 'Inter', system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: transform 0.08s ease, filter 0.08s ease;
+  }
+
+  .cmp-act-btn.act-cyan {
+    background: linear-gradient(145deg, rgba(0, 243, 255, 0.24), rgba(0, 140, 255, 0.16));
+    border: 1.5px solid #00f3ff;
+    color: #e0f2fe;
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.24);
+  }
+
+  .cmp-act-btn.act-pink {
+    background: linear-gradient(145deg, rgba(255, 0, 127, 0.26), rgba(180, 0, 90, 0.16));
+    border: 1.5px solid #ff007f;
+    color: #ffe4f1;
+    box-shadow: 0 0 14px rgba(255, 0, 127, 0.24);
+  }
+
+  .cmp-act-btn.act-gold {
+    background: linear-gradient(145deg, rgba(255, 215, 0, 0.22), rgba(217, 119, 6, 0.14));
+    border: 1.5px solid #ffd700;
+    color: #fef9c3;
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.2);
+  }
+
+  .cmp-act-btn.act-emerald {
+    background: linear-gradient(145deg, rgba(0, 255, 136, 0.24), rgba(5, 150, 105, 0.16));
+    border: 1.5px solid #00ff88;
+    color: #d1fae5;
+    box-shadow: 0 0 14px rgba(0, 255, 136, 0.24);
+  }
+
+  .cmp-act-btn.pressed,
+  .cmp-act-btn:active {
+    transform: scale(0.92);
+    filter: brightness(1.35);
+  }
+
+  .cmp-typing-input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid #00f3ff;
+    color: #ffffff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    outline: none;
+  }
+
+  /* === Responsive Tablet & Mobile Layout Adaptation (<= 1024px) === */
+  @media (max-width: 1024px) {
+    html, body {
+      height: auto !important;
+      min-height: 100dvh !important;
+      max-height: none !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      justify-content: flex-start !important;
+      align-items: stretch !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #app-container,
+    #app,
+    .app-container {
+      max-height: none !important;
+      height: auto !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+    }
+
+    .brand-group,
+    .brand-cluster,
+    .brand-block,
+    .brand-wrap,
+    .brand {
+      flex-wrap: wrap !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    .title,
+    .brand-title,
+    header h1 {
+      white-space: normal !important;
+      font-size: clamp(13px, 4vw, 18px) !important;
+    }
+
+    .pro-toolbar,
+    .pro-btn-group {
+      flex-wrap: wrap !important;
+      height: auto !important;
+    }
+
+    /* Flexible Wrapping Header & Mode Ribbons */
+    header,
+    .header-bar,
+    .top-bar,
+    .top-hud,
+    .hud-header,
+    .hud-bar,
+    .app-header,
+    .game-header,
+    .arcade-nav,
+    .game-nav {
+      height: auto !important;
+      min-height: 48px !important;
+      flex-wrap: wrap !important;
+      padding: 8px 10px !important;
+      gap: 6px !important;
+    }
+
+    .mode-bar,
+    .mode-strip,
+    .mode-ribbon,
+    .mode-tabs,
+    .mode-selector,
+    .mode-switcher,
+    .world-selector,
+    .mode-pill-bar {
+      overflow-x: auto !important;
+      max-width: 100vw !important;
+      flex-wrap: nowrap !important;
+      justify-content: flex-start !important;
+      padding-bottom: 4px !important;
+      scrollbar-width: thin;
+    }
+
+    /* Stack Multi-Column Desktop Grids into Mobile-Friendly Single Column */
+    main,
+    main.arena-grid,
+    main.arena-workspace,
+    main.mansion-workspace,
+    main.stage-grid,
+    main.workspace,
+    .workspace,
+    .workspace-grid,
+    .main-grid,
+    .arena-grid,
+    .game-layout,
+    .studio-grid,
+    .layout-grid,
+    .cabinet-grid,
+    .main-layout,
+    .app-grid,
+    .studio-layout,
+    .arena-layout,
+    .app-shell,
+    .cabinet-shell,
+    .arcade-cabinet,
+    #game-container {
+      display: flex !important;
+      flex-direction: column !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+      padding: 8px !important;
+      padding-bottom: 165px !important;
+      gap: 12px !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Promote Canvas Stage to Top on Mobile so Game Board is Immediately Visible */
+    #board-container,
+    #board-stage,
+    #board-wrapper,
+    #boardFrame,
+    #boardStage,
+    #canvas-container,
+    #canvas-container-wrapper,
+    #canvas-stage,
+    #canvas-wrap,
+    #canvas-wrapper,
+    #canvasContainer,
+    #canvasShell,
+    #canvasWrapper,
+    #stage-container,
+    #viewportFrame,
+    .arena-container,
+    .arena-stage,
+    .arena-wrap,
+    .board-frame,
+    .board-stage,
+    .cabinet,
+    .canvas-box,
+    .canvas-cabinet,
+    .canvas-col,
+    .canvas-container,
+    .canvas-frame,
+    .canvas-shell,
+    .canvas-stage,
+    .canvas-viewport,
+    .canvas-wrap,
+    .canvas-wrapper,
+    .center-stage,
+    .lane-viewport,
+    .main-stage,
+    .mansion-frame,
+    .reel-stage-wrap,
+    .table-stage,
+    .vector-cabinet,
+    .viewport-frame,
+    .stage-panel,
+    .stage-col,
+    .stage-wrap,
+    .stage-wrapper,
+    .playfield-wrap,
+    .viewport-card,
+    .game-stage {
+      order: -1 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 260px !important;
+      height: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Fluidly Scale Any Game Canvas Inside Mobile Viewport */
+    canvas:not(#gm-fx-canvas) {
+      max-width: min(100%, calc(100vw - 20px)) !important;
+      max-height: 60dvh !important;
+      width: auto !important;
+      height: auto !important;
+      object-fit: contain !important;
+      margin-inline: auto !important;
+    }
+
+    /* Make Sidebars & Telemetry Panels Full-Width Cards Below the Stage */
+    aside,
+    .sidebar,
+    .side-panel,
+    .panel,
+    .left-panel,
+    .right-panel,
+    .telemetry-panel,
+    .hud-panel {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .codecaine-home-btn {
+      padding: 5px 9px !important;
+      font-size: 10px !important;
+      gap: 4px !important;
+    }
+
+    .cmp-top-strip {
+      margin-right: 0;
+      align-self: flex-start;
+    }
+
+    #gm-fx-dock {
+      right: 8px !important;
+      bottom: 8px !important;
+    }
+
+    #gm-fx-pill, #gm-fx-pause-btn, #gm-fx-home-pill {
+      padding: 5px 9px !important;
+      font-size: 9px !important;
+    }
+
+    .gm-start-card {
+      padding: 18px 16px !important;
+      gap: 10px !important;
+    }
+
+    .gm-start-actions {
+      flex-wrap: wrap !important;
+    }
+  }
+
+
+/* === Upgraded Native <dialog> Modals & AV Popover Styles === */
+dialog.caine-dialog {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    max-width: min(96vw, 72rem);
+    max-height: 96dvh;
+    width: 100%;
+    margin: auto;
+    overflow: visible;
+}
+dialog.caine-dialog > div {
+    max-height: calc(96dvh - 1.5rem) !important;
+}
+#panel-editor:not(.hidden) {
+    position: fixed !important;
+    right: 1rem;
+    top: 5rem;
+    z-index: 9995;
+    width: min(24rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 6rem);
+}
+dialog.caine-dialog[open] {
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+}
+dialog.caine-dialog:modal {
+    overscroll-behavior: contain;
+}
+dialog.caine-dialog::backdrop {
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+/* Header AV & FX Popover */
+#popover-av-settings {
+    position: fixed;
+    inset: unset;
+    top: 4.5rem;
+    right: 1rem;
+    margin: 0;
+    z-index: 9990;
+    width: min(360px, calc(100vw - 2rem));
+    border-radius: 1.25rem;
+    padding: 1rem;
+    color: #f3f4f6;
+}
+@media (max-width: 640px) {
+    #popover-av-settings {
+        top: 4rem;
+        right: 0.75rem;
+        left: 0.75rem;
+        width: auto;
+    }
+}
+@supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) {
+        display: none;
+    }
+}
+[popover]:is(:popover-open, .\:popover-open) {
+    display: block;
+}
+
+/* Remove floating duplicate #gm-fx-dock if ever present */
+#gm-fx-dock {
+    display: none !important;
+}
+
+/* Single-Gamepad Discipline: hide desktop sidebar pad on mobile/tablet where floating #codecaine-mobile-pad handles touch */
+@media (max-width: 1024px) {
+    #touch-controls {
+        display: none !important;
+    }
+}
+@media (min-width: 1025px) {
+    #codecaine-mobile-pad {
+        display: none !important;
+    }
+}
+@media (max-width: 1024px) {
+    header, #game-hud {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    #game-hud {
+        order: -2 !important;
+    }
+}
