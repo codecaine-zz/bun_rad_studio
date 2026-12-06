@@ -1,6 +1,7 @@
 // Right-click menus and the View menu items (shared by the toolbar, the menus and the keyboard).
 import { isStudioPicture } from "./imageStudio.js";
 import { isStudioMedia } from "./mediaStudio.js";
+import { detectMergeMode, isMergeableMedia } from "./mediaMerge.js";
 import { canReadWithPhonon } from "./phonon.js";
 import { canTranscribeWithAi } from "./transcribe.js";
 import { isPlayableOrPlaylist } from "./mediacore.js";
@@ -1163,6 +1164,9 @@ function studioMenuItems(entries) {
   const playable = entries.filter(
     (x) => !x.isDir && isPlayableOrPlaylist(x.name),
   );
+  const mergeable = entries.filter(
+    (x) => !x.isDir && isMergeableMedia(x.name),
+  );
   return [
     playable.length
       ? {
@@ -1220,6 +1224,18 @@ function studioMenuItems(entries) {
               ? "Choose the settings (or a saved preset) once and apply them to every selected song or video; each gets its own new copy."
               : "Trim, speed up, fade and clean up this song, recording or video, then save a copy.",
           action: () => openPower("mediastudio", { paths: media }),
+        }
+      : null,
+    mergeable.length >= 2
+      ? {
+          label: `Merge ${mergeable.length} files in Media Merge…`,
+          icon: "🎞️",
+          tip: "Open Media Merge Studio to join, crossfade, mix, auto-duck, build a collage/PiP, mux audio, or create a slideshow.",
+          action: () =>
+            openPower("mediamerge", {
+              paths: mergeable.map((x) => x.path),
+              mode: detectMergeMode(mergeable.map((x) => x.name)),
+            }),
         }
       : null,
   ];

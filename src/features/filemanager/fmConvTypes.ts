@@ -37,6 +37,28 @@ export const CONV_GROUPS: ConvGroup[] = [
   "Other",
 ];
 
+/** Probed stream and container metadata for a media input file. */
+export interface MediaStreamProbe {
+  path: string;
+  ext: string;
+  kind: "video" | "audio" | "image" | "subtitle" | "unknown";
+  duration: number | null;
+  hasVideo: boolean;
+  hasAudio: boolean;
+  videoCodec: string | null;
+  width: number | null;
+  height: number | null;
+  fps: number | null;
+  pixFmt: string | null;
+  sar: string | null;
+  rotation: number;
+  audioCodec: string | null;
+  sampleRate: number | null;
+  channels: number | null;
+  channelLayout: string | null;
+  sizeBytes: number;
+}
+
 /** Context passed to an engine's `argv` builder containing resolved executable, staged input/output paths, and validated options. */
 export interface BuildContext {
   /** The program to start (the first element of the command). */
@@ -65,6 +87,8 @@ export interface BuildContext {
   caps: string[];
   /** Optional pre-probed media duration in seconds (populated asynchronously before `argv(c)` runs). */
   probedDurationSeconds?: number | null;
+  /** Optional pre-probed stream metadata per input (populated asynchronously before `argv(c)` runs). */
+  probedStreams?: MediaStreamProbe[];
 }
 
 /** Command-line argument array passed directly to a spawned conversion tool. */

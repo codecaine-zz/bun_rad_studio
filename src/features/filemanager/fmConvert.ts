@@ -12,6 +12,7 @@ import { CATALOG, CATALOG_BY_ID } from "./fmConvCatalog";
 import { formatEpubDocumentOutput, type BuiltinJob } from "./fmConvBuiltin";
 import { normalizePlainTextDocument } from "./fmConvText";
 import { probeSecondsAsync } from "./fmConvMediaMore";
+import { probeMediaStreams } from "./fmConvMerge";
 import {
   EXTRACT_LIMITS,
   Stage,
@@ -868,6 +869,25 @@ function stepFor(
           inputs[0]!,
         );
       }
+      const PROBE_MULTI_IDS = new Set([
+        "vid-concat",
+        "aud-join",
+        "aud-mix",
+        "aud-audiobook",
+        "vid-layout",
+        "vid-mux",
+        "vid-slideshow",
+        "vid-target-mb",
+        "vid-watermark",
+        "studio-media-merge",
+      ]);
+      const probedStreams =
+        inputs.length > 0 && PROBE_MULTI_IDS.has(def.id)
+          ? await probeMediaStreams(
+              resolveTool(ctx, "ffmpeg", "ffprobe"),
+              inputs,
+            )
+          : undefined;
       const bc: BuildContext = {
         exe,
         inputs,
@@ -881,6 +901,7 @@ function stepFor(
         ...(probedDurationSeconds !== undefined
           ? { probedDurationSeconds }
           : {}),
+        ...(probedStreams !== undefined ? { probedStreams } : {}),
         program: (tool, name) => resolveTool(ctx, tool, name),
         tmpFile: (name, content) => stage.file(name, content),
         tmpDir: (name) => stage.subDir(name),

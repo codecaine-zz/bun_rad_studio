@@ -41,6 +41,7 @@ import "./qr.js";
 import "./imageStudio.js";
 import "./paint.js";
 import "./mediaStudio.js";
+import "./mediaMerge.js";
 import "./playerDeck.js";
 import "./compare.js";
 import "./projects.js";

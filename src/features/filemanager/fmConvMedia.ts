@@ -982,7 +982,7 @@ export const AUDIO_FORMATS: Array<[string, string, string?]> = [
   ["opus", "Opus (best at low sizes)", "opus"],
   ["aiff", "AIFF (uncompressed, Apple)"],
 ];
-const AUDIO_NEED: Record<string, string | undefined> = {
+export const AUDIO_NEED: Record<string, string | undefined> = {
   mp3: "mp3",
   ogg: "vorbis",
   opus: "opus",
@@ -1091,7 +1091,7 @@ const mp4Move = (
     ],
   );
 
-const ORDER_OPTION = choiceOpt(
+export const ORDER_OPTION = choiceOpt(
   "order",
   "Order",
   "Which one comes first.",
@@ -2018,103 +2018,6 @@ export const VIDEO_DEFS: ConvDef[] = [
     },
   ),
   vid(
-    "vid-concat",
-    "Join videos into one",
-    "Put the selected videos one after the other, in the order you choose.",
-    "",
-    "joined",
-    [
-      ffEngine(
-        (c) => {
-          for (const p of c.inputs) {
-            if (/[\r\n\0]/.test(p)) {
-              throw new Error(
-                "Video file paths cannot contain line breaks or NUL bytes when joining videos.",
-              );
-            }
-          }
-          const list = c.tmpFile(
-            "list.txt",
-            c.inputs
-              .map(
-                (p) =>
-                  `file '${p.replace(/[\\']/g, (ch) => (ch === "\\" ? "'\\\\'" : "'\\''"))}'`,
-              )
-              .join("\n"),
-          );
-          if (optStr(c.opts, "method") !== "reencode")
-            return [
-              ...BASE,
-              "-f",
-              "concat",
-              "-safe",
-              "0",
-              "-i",
-              list,
-              "-c",
-              "copy",
-              `file:${c.output}`,
-            ];
-          const [w, h] = optStr(c.opts, "size").split("x");
-          const filters = c.inputs
-            .map(
-              (_p, i) =>
-                `[${i}:v]scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30[v${i}];[${i}:a]aresample=48000[a${i}]`,
-            )
-            .join(";");
-          const maps = c.inputs.map((_p, i) => `[v${i}][a${i}]`).join("");
-          return [
-            ...BASE,
-            ...c.inputs.flatMap((p) => ["-i", `file:${p}`]),
-            "-filter_complex",
-            `${filters};${maps}concat=n=${c.inputs.length}:v=1:a=1[v][a]`,
-            "-map",
-            "[v]",
-            "-map",
-            "[a]",
-            ...H264,
-            "-crf",
-            "23",
-            "-c:a",
-            "aac",
-            `file:${c.output}`,
-          ];
-        },
-        (_e, o) => (o.method === "reencode" ? "x264" : undefined),
-      ),
-    ],
-    {
-      mode: "all",
-      allName: "Joined video",
-      minFiles: 2,
-      options: [
-        choiceOpt(
-          "method",
-          "How",
-          "Fast works when all the videos are the same kind (same size and format); otherwise re-encode.",
-          [
-            ["same", "Fast: no re-encoding (videos must match)"],
-            ["reencode", "Re-encode (every video needs sound)"],
-          ],
-          "same",
-        ),
-        choiceOpt(
-          "size",
-          "Size, when re-encoding",
-          "",
-          [
-            ["1280x720", "1280 × 720"],
-            ["1920x1080", "1920 × 1080"],
-            ["854x480", "854 × 480"],
-          ],
-          "1280x720",
-        ),
-        ORDER_OPTION,
-      ],
-      keywords: "merge concatenate combine",
-    },
-  ),
-  vid(
     "vid-burn-subs",
     "Burn subtitles into the video",
     "Select a video and a subtitle file (.srt, .ass, .vtt). The words become part of the picture.",
@@ -2476,32 +2379,6 @@ export const SOUND_DEFS: ConvDef[] = [
         ),
       ],
       keywords: "tempo podcast audiobook",
-    },
-  ),
-  snd(
-    "aud-join",
-    "Join sounds into one file",
-    "Put the selected files one after the other.",
-    "",
-    "joined",
-    [
-      ffEngine((c) => [
-        ...BASE,
-        ...c.inputs.flatMap((p) => ["-i", `file:${p}`]),
-        "-filter_complex",
-        `${c.inputs.map((_p, i) => `[${i}:a]`).join("")}concat=n=${c.inputs.length}:v=0:a=1[a]`,
-        "-map",
-        "[a]",
-        ...sameCodec(extOfPath(c.inputs[0]!)),
-        `file:${c.output}`,
-      ]),
-    ],
-    {
-      mode: "all",
-      allName: "Joined sound",
-      minFiles: 2,
-      options: [ORDER_OPTION],
-      keywords: "merge concatenate combine",
     },
   ),
   snd(

@@ -19,6 +19,11 @@ import {
   MORE_SOUND_DEFS,
   MORE_VIDEO_DEFS,
 } from "./fmConvMediaMore";
+import {
+  MERGE_SOUND_DEFS,
+  MERGE_STUDIO_DEFS,
+  MERGE_VIDEO_DEFS,
+} from "./fmConvMerge";
 import { STUDIO_DEFS } from "./fmConvStudio";
 import type { ConvDef } from "./fmConvTypes";
 
@@ -28,8 +33,10 @@ export const CATALOG: ConvDef[] = [
   ...MORE_PICTURE_DEFS,
   ...VIDEO_DEFS,
   ...MORE_VIDEO_DEFS,
+  ...MERGE_VIDEO_DEFS,
   ...SOUND_DEFS,
   ...MORE_SOUND_DEFS,
+  ...MERGE_SOUND_DEFS,
   ...DOC_DEFS,
   ...DATA_DEFS,
   ...TEXT_DEFS,
@@ -40,6 +47,7 @@ export const CATALOG: ConvDef[] = [
   ...FONT_DEFS,
   ...META_DEFS,
   ...STUDIO_DEFS,
+  ...MERGE_STUDIO_DEFS,
 ];
 
 /** Lookup map indexing every conversion definition in `CATALOG` by its unique `id`. */

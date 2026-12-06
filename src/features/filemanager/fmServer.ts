@@ -130,6 +130,11 @@ import {
   startInstall,
   openToolWebsite,
 } from "./fmBatch";
+import {
+  analyzeMergeCompatibility,
+  probeMediaStreams,
+} from "./fmConvMerge";
+import { resolveTool } from "./fmToolDetect";
 import { openItem, revealItem } from "./fmOpen";
 import { openViaAssociation, openWithOperations } from "./fmOpenWith";
 import {
@@ -678,6 +683,29 @@ const operations: Record<string, Handler> = {
   },
   async "tools/overview"(ctx, b) {
     return await overview(ctx, b.paths);
+  },
+  async "media/probe"(ctx, b) {
+    if (!Array.isArray(b.paths)) {
+      throw new FmError("BAD_REQUEST", "Provide a list of media file paths.");
+    }
+    if (b.paths.length > 100) {
+      throw new FmError("TOO_MANY", "Probe at most 100 media files at once.");
+    }
+    const resolved: string[] = [];
+    for (const raw of b.paths) {
+      if (typeof raw !== "string" || !raw.trim()) continue;
+      const p = absolutePath(ctx, raw);
+      const st = await fsp.stat(p).catch(() => null);
+      if (st?.isFile()) resolved.push(p);
+    }
+    const clips = await probeMediaStreams(
+      resolveTool(ctx, "ffmpeg", "ffprobe"),
+      resolved,
+    );
+    return {
+      clips,
+      compatibility: analyzeMergeCompatibility(clips),
+    };
   },
   async "tools/website"(ctx, b) {
     return await openToolWebsite(ctx, b.tool, b.manager === true);
