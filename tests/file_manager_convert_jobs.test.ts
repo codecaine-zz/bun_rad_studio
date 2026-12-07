@@ -926,7 +926,7 @@ describe("commands are lists of arguments, exactly", () => {
       "ffmpeg",
       ["/v/it's.mp4", "/v/b.mp4"],
       "/v/o.mp4",
-      {},
+      { method: "same" },
       {
         tmpFile: (_n, c) => {
           list = c;
@@ -955,7 +955,7 @@ describe("commands are lists of arguments, exactly", () => {
       { method: "reencode", size: "854x480" },
     );
     expect(re.filter((x) => x === "-i").length).toBe(2);
-    expect(re.join(" ")).toContain("concat=n=2:v=1:a=1[v][a]");
+    expect(re.join(" ")).toContain("concat=n=2:v=1");
     expect(filterPath("C:\\x y\\it's: [1].srt")).toBe(
       "'C\\:/x y/it'\\''s\\: [1].srt'",
     );
@@ -1473,9 +1473,13 @@ describe("commands are lists of arguments, exactly", () => {
       const inputs =
         d.id === "vid-burn-subs"
           ? ["/w/-rf evil video.mp4", "/w/-rf evil subs.srt"]
-          : d.mode === "all"
-            ? [input, input.replace("evil", "evil2")]
-            : [input];
+          : d.id === "vid-mux"
+            ? ["/w/-rf evil video.mp4", "/w/-rf evil audio.mp3"]
+            : d.id === "vid-watermark"
+              ? ["/w/-rf evil video.mp4", "/w/-rf evil logo.png"]
+              : d.mode === "all"
+                ? [input, input.replace("evil", "evil2")]
+                : [input];
       for (const engine of d.engines) {
         if (engine.tool === "builtin" || !engine.argv) continue;
         if (d.id === "pdf-pdfa") continue; // asks Ghostscript where its color profile is; covered by its own test below

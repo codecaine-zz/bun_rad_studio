@@ -33,6 +33,7 @@ import {
   pasteClipboardImageToFile,
 } from "../src/features/filemanager/fmClipboardOps";
 import { cliUtilsOperations } from "../src/features/filemanager/fmCliUtils";
+import { MERGE_VIDEO_DEFS } from "../src/features/filemanager/fmConvMerge";
 import { compareOperations } from "../src/features/filemanager/fmCompare";
 import { Notes } from "../src/features/filemanager/fmConvCommon";
 import { DOC_DEFS } from "../src/features/filemanager/fmConvDocs";
@@ -796,16 +797,18 @@ describe("File Manager Security Regressions (Slice 2)", () => {
     expect(args.indexOf("-flag-injection.md")).toBeGreaterThan(dashDashIdx);
 
     // 2. FFmpeg vid-concat rejects newline injection and escapes backslashes & quotes
-    const vidConcat = VIDEO_DEFS.find((d) => d.id === "vid-concat")!;
+    const vidConcat = MERGE_VIDEO_DEFS.find((d) => d.id === "vid-concat")!;
     expect(() =>
       vidConcat.engines[0]!.argv!({
         ...mockBuildCtx,
+        opts: { method: "same" },
         inputs: ["/tmp/good.mp4", "/tmp/bad\nfile '/etc/passwd'.mp4"],
       }),
     ).toThrow();
     writtenFiles.length = 0;
     vidConcat.engines[0]!.argv!({
       ...mockBuildCtx,
+      opts: { method: "same" },
       inputs: ["C:\\clips\\part'1.mp4", "C:\\clips\\part2.mp4"],
     });
     expect(writtenFiles[0]!.content).toContain(

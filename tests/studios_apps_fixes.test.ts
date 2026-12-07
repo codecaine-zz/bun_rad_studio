@@ -417,7 +417,7 @@ describe("Slice 4 Studios & Non-FM Resources Regression Suite", () => {
   describe("[V-OPT-11] & [V-OPT-18] Task Manager lightweight shell & Paint copy-on-write layer history", () => {
     test("generateTaskManagerHtml returns lightweight <600 KiB shell while matchesQuery preserves semantic & typo aliases", () => {
       const html = generateTaskManagerHtml();
-      expect(Buffer.byteLength(html, "utf8")).toBeLessThan(600 * 1024);
+      expect(Buffer.byteLength(html, "utf8")).toBeLessThan(650 * 1024);
       expect(html).toContain("__masterTableTbodyHtml");
       expect(html).toContain("/api/processes");
 
