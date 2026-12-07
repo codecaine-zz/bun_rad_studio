@@ -1245,6 +1245,9 @@
 				<span class="template-chip" onclick="loadTemplate('media')" title="Load Hi-Fi Audio Media Player Controls preset form layout">Media Player</span>
 				<span class="template-chip" onclick="loadTemplate('settings')" title="Load System Settings & Preferences preset form layout">Settings</span>
 				<span class="template-chip" onclick="loadTemplate('checkout')" title="Load E-Commerce Order Checkout & Payment preset form layout">Checkout</span>
+				<button type="button" class="template-chip" onclick="loadTemplate('ai_studio')" title="Load AI Studio Workspace Layout">AI Studio</button>
+				<button type="button" class="template-chip" onclick="loadTemplate('devops_console')" title="Load DevOps &amp; Log Triage Console Layout">DevOps Console</button>
+				<button type="button" class="template-chip" onclick="loadTemplate('analytics_grid')" title="Load Analytics &amp; Spreadsheet Grid Layout">Analytics &amp; Grid</button>
 			</div>
 
 			<hr style="border: 0; border-top: 1px solid var(--border-color); margin: 4px 0;">
@@ -1732,6 +1735,80 @@
 					<div class="palette-item" draggable="true" onclick="spawnControl('slideshow')" ondragstart="onDragStart(event, 'slideshow')" title="Slideshow Carousel: Interactive content carousel with arrows and dot indicators">
 						<span class="palette-icon">🎠</span>
 						<span>Slideshow</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Category 10: 🤖 AI & Developer Power -->
+			<div class="palette-category">
+				<div class="palette-cat-header">🤖 AI &amp; Developer Power</div>
+				<div class="palette-grid">
+					<div class="palette-item" draggable="true" onclick="spawnControl('chat_thread')" ondragstart="onDragStart(event, 'chat_thread')" title="Chat Thread: Streaming AI &amp; User Chat Thread">
+						<span class="palette-icon">💬</span>
+						<span>Chat Thread</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('prompt_composer')" ondragstart="onDragStart(event, 'prompt_composer')" title="Prompt Composer: Slash-Command &amp; Attachment Prompt Input">
+						<span class="palette-icon">✨</span>
+						<span>Prompt Composer</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('log_viewer')" ondragstart="onDragStart(event, 'log_viewer')" title="Log Viewer: Filterable ANSI &amp; Severity Log Stream">
+						<span class="palette-icon">📜</span>
+						<span>Log Viewer</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('query_builder')" ondragstart="onDragStart(event, 'query_builder')" title="Query Builder: Visual AND/OR Rule &amp; SQL Filter Builder">
+						<span class="palette-icon">🔎</span>
+						<span>Query Builder</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('node_graph')" ondragstart="onDragStart(event, 'node_graph')" title="Node Graph: Interactive Bezier Port DAG Canvas">
+						<span class="palette-icon">🕸️</span>
+						<span>Node Graph</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('cron_builder')" ondragstart="onDragStart(event, 'cron_builder')" title="Cron Builder: 5-Field Cron Schedule Picker &amp; Run Preview">
+						<span class="palette-icon">⏱️</span>
+						<span>Cron Builder</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('hex_viewer')" ondragstart="onDragStart(event, 'hex_viewer')" title="Hex Viewer: Binary Offset, Hex &amp; ASCII Byte Inspector">
+						<span class="palette-icon">🧬</span>
+						<span>Hex Viewer</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('health_pill')" ondragstart="onDragStart(event, 'health_pill')" title="Health Pill: Live Latency &amp; Heartbeat Status Pill">
+						<span class="palette-icon">🩺</span>
+						<span>Health Pill</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Category 11: 📐 Grids, Charts & Smart Media -->
+			<div class="palette-category">
+				<div class="palette-cat-header">📐 Grids, Charts &amp; Smart Media</div>
+				<div class="palette-grid">
+					<div class="palette-item" draggable="true" onclick="spawnControl('spreadsheet_grid')" ondragstart="onDragStart(event, 'spreadsheet_grid')" title="Spreadsheet Grid: Editable Formula &amp; Pinned-Column Data Grid">
+						<span class="palette-icon">🧮</span>
+						<span>Spreadsheet Grid</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('multi_series_chart')" ondragstart="onDragStart(event, 'multi_series_chart')" title="Multi-Series Chart: Multi-Series Line, Area &amp; Bar Chart with Threshold">
+						<span class="palette-icon">📈</span>
+						<span>Multi-Series Chart</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('gantt_timeline')" ondragstart="onDragStart(event, 'gantt_timeline')" title="Gantt Timeline: Dependency-Linked Project Milestone Timeline">
+						<span class="palette-icon">📅</span>
+						<span>Gantt Timeline</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('qr_code')" ondragstart="onDragStart(event, 'qr_code')" title="QR Code: Zero-Dependency ISO 18004 SVG QR Matrix">
+						<span class="palette-icon">🔳</span>
+						<span>QR Code</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('unit_input')" ondragstart="onDragStart(event, 'unit_input')" title="Unit Input: Auto-Converting Physical &amp; Digital Unit Input">
+						<span class="palette-icon">📏</span>
+						<span>Unit Input</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('image_cropper')" ondragstart="onDragStart(event, 'image_cropper')" title="Image Cropper: Aspect-Locked Crop &amp; Redaction Box Canvas">
+						<span class="palette-icon">✂️</span>
+						<span>Image Cropper</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('mic_recorder')" ondragstart="onDragStart(event, 'mic_recorder')" title="Mic Recorder: Live Waveform Level Meter &amp; Audio Recorder">
+						<span class="palette-icon">🎙️</span>
+						<span>Mic Recorder</span>
 					</div>
 				</div>
 			</div>
@@ -4387,6 +4464,19 @@
 			updatePaletteCollapseButtonLabel();
 		}
 
+		function toggleCategory(headerOrCat) {
+			const cat = headerOrCat && headerOrCat.closest ? headerOrCat.closest(".palette-category") : null;
+			if (!cat) return;
+			cat.classList.toggle("collapsed");
+			const header = cat.querySelector(".palette-cat-header");
+			if (header) header.setAttribute("aria-expanded", cat.classList.contains("collapsed") ? "false" : "true");
+			updatePaletteCollapseButtonLabel();
+		}
+
+		function quickAddControl(type) {
+			spawnControl(type);
+		}
+
 		function toggleAllPaletteCategories() {
 			const categories = Array.from(document.querySelectorAll(".palette-category"));
 			if (categories.length === 0) return;
@@ -4574,12 +4664,27 @@
 			if (type === "count_badge" || type === "circular_badge" || type === "w3_badge") { defaultW = 32; defaultH = 32; }
 			if (type === "button_group" || type === "button_bar" || type === "w3_button_group") { defaultW = 240; defaultH = 36; }
 			if (type === "slideshow" || type === "carousel" || type === "w3_slideshow") { defaultW = 300; defaultH = 180; }
+			if (type === "chat_thread") { defaultW = 420; defaultH = 260; }
+			if (type === "prompt_composer") { defaultW = 420; defaultH = 116; }
+			if (type === "log_viewer") { defaultW = 480; defaultH = 220; }
+			if (type === "query_builder") { defaultW = 460; defaultH = 190; }
+			if (type === "node_graph") { defaultW = 480; defaultH = 250; }
+			if (type === "cron_builder") { defaultW = 400; defaultH = 195; }
+			if (type === "hex_viewer") { defaultW = 460; defaultH = 195; }
+			if (type === "health_pill") { defaultW = 210; defaultH = 36; }
+			if (type === "spreadsheet_grid") { defaultW = 480; defaultH = 220; }
+			if (type === "multi_series_chart") { defaultW = 440; defaultH = 230; }
+			if (type === "gantt_timeline") { defaultW = 480; defaultH = 210; }
+			if (type === "qr_code") { defaultW = 180; defaultH = 205; }
+			if (type === "unit_input") { defaultW = 240; defaultH = 44; }
+			if (type === "image_cropper") { defaultW = 340; defaultH = 220; }
+			if (type === "mic_recorder") { defaultW = 340; defaultH = 110; }
 
 			const themeSelect = document.getElementById("propFormTheme");
 			const activeTheme = themeSelect ? themeSelect.value : "Dark";
 			const themeColors = getThemeColors(activeTheme);
 
-			const transparentTypes = ["label", "checkbox", "switch", "radio", "rating", "status_indicator", "circular_progress", "slider", "mode", "divider", "badge", "form_link", "alert_banner", "path", "form_field", "form_textarea", "form_password", "form_number", "form_slider", "form_dropdown", "form_date", "form_progress", "form_switch", "form_checkbox", "form_radio", "form_search", "form_color", "form_time", "form_stepper", "form_code", "form_drop_zone", "tabs", "tool_bar", "status_bar", "split_pane", "pagination", "command_palette", "toggle_button", "stepper", "tag", "metric_meter", "progress", "number", "date", "search", "segmented_control", "tree_view", "avatar_group", "breadcrumb", "timeline", "time_picker", "rich_select", "color_swatch", "file_path_bar", "kanban_board", "shortcut_recorder", "split_button", "sparkline_table", "metric_comparison", "activity_feed", "file_tree_tabs", "dropdown_menu", "tooltip_box", "animated_input", "count_badge", "button_group", "w3_dropdown", "w3_tooltip", "w3_animated_input", "w3_badge", "w3_button_group"];
+			const transparentTypes = ["label", "checkbox", "switch", "radio", "rating", "status_indicator", "circular_progress", "slider", "mode", "divider", "badge", "form_link", "alert_banner", "path", "form_field", "form_textarea", "form_password", "form_number", "form_slider", "form_dropdown", "form_date", "form_progress", "form_switch", "form_checkbox", "form_radio", "form_search", "form_color", "form_time", "form_stepper", "form_code", "form_drop_zone", "tabs", "tool_bar", "status_bar", "split_pane", "pagination", "command_palette", "toggle_button", "stepper", "tag", "metric_meter", "progress", "number", "date", "search", "segmented_control", "tree_view", "avatar_group", "breadcrumb", "timeline", "time_picker", "rich_select", "color_swatch", "file_path_bar", "kanban_board", "shortcut_recorder", "split_button", "sparkline_table", "metric_comparison", "activity_feed", "file_tree_tabs", "dropdown_menu", "tooltip_box", "animated_input", "count_badge", "button_group", "w3_dropdown", "w3_tooltip", "w3_animated_input", "w3_badge", "w3_button_group", "health_pill", "unit_input"];
 			let defaultBg = themeColors.ctrlBg;
 			if (transparentTypes.includes(type)) {
 				defaultBg = "transparent";
@@ -4587,7 +4692,33 @@
 				defaultBg = themeColors.btnBg;
 			} else if (type === "panel") {
 				defaultBg = themeColors.panelBg;
+			} else if (type === "log_viewer" || type === "hex_viewer") {
+				defaultBg = "#0d1117";
 			}
+
+			const presetTexts = {
+				chat_thread: "Assistant: Ready to inspect your pipeline! | User: Summarize P99 latency",
+				prompt_composer: "/explain,/sql,/fix",
+				log_viewer: "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout",
+				query_builder: "status = active AND latency_ms < 250",
+				node_graph: "Ingest Stream -> Schema Guard -> SQLite WAL Sink",
+				cron_builder: "*/15 * * * *",
+				hex_viewer: "CAFEBABE 00000034 42554E5F 52414400",
+				health_pill: "API Healthy · 14ms",
+				spreadsheet_grid: "Service,RPS,Errors,Budget | Auth API,1420,2,=B1*0.05 | Billing,890,0,=B2*0.05",
+				multi_series_chart: "P50 Latency: 18,21,19,24,20 | P99 Latency: 42,58,49,64,51",
+				gantt_timeline: "Schema Freeze (100%) -> API Canary (65%) -> GA Cutover (20%)",
+				qr_code: "https://rad.example.com/pair",
+				unit_input: "512 MB",
+				image_cropper: "16:9 Crop + Redact",
+				mic_recorder: "00:14 · Ready to record"
+			};
+			const presetPlaceholders = {
+				prompt_composer: "Ask assistant or type / for commands...",
+				log_viewer: "Filter logs by severity or keyword...",
+				query_builder: "Enter SQL filter condition...",
+				unit_input: "Enter value + unit..."
+			};
 
 			let defaultTooltip = "";
 			const allPaletteItems = document.querySelectorAll ? document.querySelectorAll(".palette-item") : [];
@@ -4605,7 +4736,7 @@
 				y: y,
 				width: defaultW,
 				height: defaultH,
-				text: capitalize(type) + " " + count,
+				text: Object.prototype.hasOwnProperty.call(presetTexts, type) ? presetTexts[type] : (capitalize(type) + " " + count),
 				font_size: 13,
 				font_color: type === "button" ? themeColors.btnFg : (type === "label" ? themeColors.formFg : themeColors.ctrlFg),
 				background_color: defaultBg,
@@ -4617,6 +4748,9 @@
 					"onClick": "on_" + id + "_click"
 				}
 			};
+			if (Object.prototype.hasOwnProperty.call(presetPlaceholders, type)) {
+				newControl.placeholder = presetPlaceholders[type];
+			}
 
 			formSpec.controls.push(newControl);
 			selectedIndices = [formSpec.controls.length - 1];
@@ -5185,6 +5319,42 @@
 					{ id: "inp_address", control_type: "input", x: 40, y: 200, width: 408, height: 36, text: "100 Innovation Way, Suite 400" },
 					{ id: "btn_place_order", control_type: "button", x: 506, y: 216, width: 408, height: 44, text: "💳 Complete Payment & Order", background_color: "#0284c7", event_handlers: { "onClick": "on_pay_click" } }
 				];
+			} else if (name === "ai_studio") {
+				formSpec.title = "AI Workflow Studio";
+				formSpec.width = 960;
+				formSpec.height = 600;
+				formSpec.controls = [
+					{ id: "lbl_ai_header", control_type: "label", x: 24, y: 18, width: 460, height: 32, text: "🤖 AI Workflow Studio", font_size: 20, font_color: "#38bdf8" },
+					{ id: "pill_llm_health", control_type: "health_pill", x: 726, y: 16, width: 210, height: 36, text: "LLM Gateway · 18ms" },
+					{ id: "chat_main", control_type: "chat_thread", x: 24, y: 64, width: 430, height: 370, text: "Assistant: Ready to inspect your pipeline! | User: Summarize P99 latency" },
+					{ id: "composer_main", control_type: "prompt_composer", x: 24, y: 448, width: 430, height: 124, text: "/explain,/sql,/fix", placeholder: "Ask assistant or type / for commands...", event_handlers: { "onClick": "on_prompt_submit" } },
+					{ id: "dag_pipeline", control_type: "node_graph", x: 474, y: 64, width: 462, height: 270, text: "Ingest Stream -> Schema Guard -> SQLite WAL Sink" },
+					{ id: "logs_runtime", control_type: "log_viewer", x: 474, y: 348, width: 462, height: 224, text: "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout" }
+				];
+			} else if (name === "devops_console") {
+				formSpec.title = "DevOps & Schedule Triage";
+				formSpec.width = 960;
+				formSpec.height = 600;
+				formSpec.controls = [
+					{ id: "lbl_devops_header", control_type: "label", x: 24, y: 18, width: 460, height: 32, text: "🛠️ DevOps & Schedule Triage", font_size: 20, font_color: "#10b981" },
+					{ id: "pill_quorum", control_type: "health_pill", x: 726, y: 16, width: 210, height: 36, text: "Cluster Quorum · 9ms" },
+					{ id: "qb_triage", control_type: "query_builder", x: 24, y: 64, width: 450, height: 210, text: "status = active AND latency_ms < 250" },
+					{ id: "cron_job", control_type: "cron_builder", x: 490, y: 64, width: 446, height: 210, text: "*/15 * * * *" },
+					{ id: "logs_cluster", control_type: "log_viewer", x: 24, y: 290, width: 450, height: 280, text: "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout" },
+					{ id: "hex_packet", control_type: "hex_viewer", x: 490, y: 290, width: 446, height: 280, text: "CAFEBABE 00000034 42554E5F 52414400" }
+				];
+			} else if (name === "analytics_grid") {
+				formSpec.title = "Analytics & Release Matrix";
+				formSpec.width = 960;
+				formSpec.height = 600;
+				formSpec.controls = [
+					{ id: "lbl_analytics_header", control_type: "label", x: 24, y: 18, width: 460, height: 32, text: "📐 Analytics & Release Matrix", font_size: 20, font_color: "#38bdf8" },
+					{ id: "unit_mem_cap", control_type: "unit_input", x: 696, y: 12, width: 240, height: 44, text: "256 MB" },
+					{ id: "sheet_slo", control_type: "spreadsheet_grid", x: 24, y: 64, width: 480, height: 245, text: "Service,RPS,Errors,Budget | Auth API,1420,2,=B1*0.05 | Billing,890,0,=B2*0.05" },
+					{ id: "chart_latency", control_type: "multi_series_chart", x: 520, y: 64, width: 416, height: 245, text: "P50 Latency: 18,21,19,24,20 | P99 Latency: 42,58,49,64,51" },
+					{ id: "gantt_release", control_type: "gantt_timeline", x: 24, y: 325, width: 680, height: 245, text: "Schema Freeze (100%) -> API Canary (65%) -> GA Cutover (20%)" },
+					{ id: "qr_pairing", control_type: "qr_code", x: 720, y: 325, width: 216, height: 245, text: "https://rad.example.com/pair" }
+				];
 			} else {
 				formSpec.title = "Delphi/VB RAD Enterprise Portal";
 				formSpec.width = 940;
@@ -5421,6 +5591,7 @@
 		function renderControlContent(ctrl, div) {
 			div.innerHTML = "";
 			const esc = (v) => String(v === undefined || v === null ? "" : v).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+			const escHtml = esc;
 			const safeCss = (v, fb) => {
 				if (v === undefined || v === null || v === "") return fb;
 				const s = String(v).trim();
@@ -6041,6 +6212,305 @@
 				div.style.alignItems = "stretch";
 				div.style.overflow = "hidden";
 				div.innerHTML = "<div style='flex:1; display:flex; align-items:center; justify-content:space-between; padding:0 8px;'><span style='font-size:12px; cursor:pointer;'>❮</span><div style='text-align:center;'><span style='font-weight:bold; font-size:11px; color:var(--accent);'>" + (text || "Slide 1") + "</span><div style='font-size:9px; opacity:0.7;'>Carousel View</div></div><span style='font-size:12px; cursor:pointer;'>❯</span></div><div style='padding:2px 8px; background:rgba(0,0,0,0.2); display:flex; justify-content:space-between; font-size:9px; opacity:0.8;'><span>1 / 3</span><span>● ○ ○</span></div>";
+			} else if (type === "chat_thread") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.overflow = "hidden";
+				const rawMsgs = (rawText || "Assistant: Ready to inspect your pipeline! | User: Summarize P99 latency").split("|").map(s => s.trim()).filter(Boolean);
+				const bubbles = rawMsgs.slice(0, 4).map((m, idx) => {
+					const isUser = /^user\s*:/i.test(m) || (!/^assistant\s*:/i.test(m) && idx % 2 === 1);
+					const cleanMsg = m.replace(/^(assistant|user|system)\s*:\s*/i, "");
+					const roleLbl = isUser ? "You" : "AI Assistant";
+					return "<div style='display:flex; flex-direction:column; align-items:" + (isUser ? "flex-end" : "flex-start") + "; gap:2px;'>" +
+						"<span style='font-size:8px; opacity:0.6; font-weight:700;'>" + roleLbl + "</span>" +
+						"<div style='max-width:86%; padding:5px 9px; border-radius:" + (isUser ? "10px 10px 2px 10px" : "10px 10px 10px 2px") + "; background:" + (isUser ? "var(--accent)" : "rgba(255,255,255,0.07)") + "; color:" + (isUser ? "#ffffff" : "inherit") + "; border:1px solid " + (isUser ? "transparent" : "rgba(255,255,255,0.1)") + "; font-size:10px; line-height:1.35;'>" + escHtml(cleanMsg) + "</div>" +
+						"</div>";
+				}).join("");
+				div.innerHTML = "<div style='padding:5px 10px; background:rgba(0,0,0,0.22); border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; font-size:10px;'><span style='font-weight:700; color:var(--accent);'>💬 Chat Thread</span><span style='font-size:9px; color:#10b981; font-weight:700;'>● Streaming</span></div>" +
+					"<div style='flex:1; padding:8px 10px; display:flex; flex-direction:column; gap:6px; overflow:hidden;'>" + bubbles + "</div>";
+			} else if (type === "prompt_composer") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "6px 8px";
+				div.style.overflow = "hidden";
+				const chips = (rawText || "/explain,/sql,/fix").split(",").map(s => s.trim()).filter(Boolean).slice(0, 4);
+				const chipHtml = chips.map(ch => "<span style='background:rgba(56,189,248,0.16); color:var(--accent); border:1px solid rgba(56,189,248,0.3); padding:1px 6px; border-radius:999px; font-family:monospace; font-size:9px; font-weight:700;'>" + escHtml(ch) + "</span>").join("");
+				const phText = escHtml(ctrl.placeholder || "Ask assistant or type / for commands...");
+				div.innerHTML = "<div style='display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap;'><div style='display:flex; gap:4px; align-items:center;'>" + chipHtml + "</div><span style='font-size:9px; opacity:0.65;'>📎 Context</span></div>" +
+					"<div style='flex:1; padding:5px 2px; font-size:10px; opacity:0.75; display:flex; align-items:center;'>" + phText + "</div>" +
+					"<div style='display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.08); padding-top:4px;'><span style='font-size:9px; opacity:0.55; font-family:monospace;'>⌘ + Enter</span><span style='background:var(--accent); color:#ffffff; padding:2px 9px; border-radius:5px; font-size:9px; font-weight:700;'>✨ Send ↵</span></div>";
+			} else if (type === "log_viewer") {
+				div.style.backgroundColor = ctrl.background_color && ctrl.background_color !== "transparent" ? safeCss(ctrl.background_color, "#0d1117") : "#0d1117";
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.overflow = "hidden";
+				const logLines = (rawText || "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout").split("|").map(s => s.trim()).filter(Boolean);
+				const rowsHtml = logLines.slice(0, 5).map((ln, idx) => {
+					const isErr = /\[ERROR\]|\bERR\b/i.test(ln);
+					const isWarn = !isErr && /\[WARN\]|\bWARN\b/i.test(ln);
+					const col = isErr ? "#f87171" : (isWarn ? "#fbbf24" : "#38bdf8");
+					const ts = "12:04:0" + (idx + 1) + ".14" + idx;
+					return "<div style='display:flex; gap:6px; font-family:monospace; font-size:9.5px; padding:2px 8px; border-bottom:1px solid rgba(255,255,255,0.04); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>" +
+						"<span style='opacity:0.45; color:#94a3b8;'>" + ts + "</span>" +
+						"<span style='color:" + col + "; font-weight:600;'>" + escHtml(ln) + "</span></div>";
+				}).join("");
+				div.innerHTML = "<div style='padding:4px 8px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; font-size:9px;'>" +
+					"<span style='font-weight:700; color:#e2e8f0;'>📜 Log Stream</span>" +
+					"<div style='display:flex; gap:3px;'><span style='background:rgba(56,189,248,0.2); color:#38bdf8; padding:1px 5px; border-radius:3px; font-weight:700;'>INFO</span><span style='background:rgba(251,191,36,0.2); color:#fbbf24; padding:1px 5px; border-radius:3px; font-weight:700;'>WARN</span><span style='background:rgba(248,113,113,0.2); color:#f87171; padding:1px 5px; border-radius:3px; font-weight:700;'>ERR</span></div></div>" +
+					"<div style='flex:1; padding:4px 0; overflow:hidden;'>" + rowsHtml + "</div>";
+			} else if (type === "query_builder") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "6px 8px";
+				div.style.overflow = "hidden";
+				const expr = rawText || "status = active AND latency_ms < 250";
+				const clauses = expr.split(/\b(?:AND|OR)\b/i).map(s => s.trim()).filter(Boolean).slice(0, 3);
+				const joiner = /\bOR\b/i.test(expr) ? "OR" : "AND";
+				const rulesHtml = clauses.map((cl) => "<div style='display:flex; align-items:center; gap:4px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:5px; padding:3px 6px; font-size:9.5px; font-family:monospace;'><span style='color:var(--accent); font-weight:700;'>●</span><span style='flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'>" + escHtml(cl) + "</span><span style='opacity:0.45;'>✕</span></div>").join("");
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; align-items:center; font-size:9px;'><div style='display:flex; gap:3px; align-items:center;'><span style='background:var(--accent); color:#fff; padding:1px 6px; border-radius:4px; font-weight:700;'>" + joiner + "</span><span style='background:rgba(255,255,255,0.08); padding:1px 6px; border-radius:4px; opacity:0.7;'>" + (joiner === "AND" ? "OR" : "AND") + "</span></div><span style='color:var(--accent); font-weight:700;'>+ Rule</span></div>" +
+					"<div style='display:flex; flex-direction:column; gap:4px; margin:4px 0; overflow:hidden;'>" + rulesHtml + "</div>" +
+					"<div style='background:#0d1117; color:#a7f3d0; border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:3px 6px; font-family:monospace; font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>SQL: WHERE " + escHtml(expr) + "</div>";
+			} else if (type === "node_graph") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#0f172a");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.position = "relative";
+				div.style.overflow = "hidden";
+				const nodes = (rawText || "Ingest Stream -> Schema Guard -> SQLite WAL Sink").split("->").map(s => s.trim()).filter(Boolean);
+				const n0 = escHtml(nodes[0] || "Source");
+				const n1 = escHtml(nodes[1] || "Transform");
+				const n2 = escHtml(nodes[2] || "Sink");
+				div.innerHTML = "<div style='width:100%; height:100%; position:relative; background-image:radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px); background-size:14px 14px;'>" +
+					"<div style='position:absolute; top:5px; left:8px; font-size:9px; font-weight:700; color:var(--accent); opacity:0.9;'>🕸️ DAG Pipeline</div>" +
+					"<svg viewBox='0 0 300 140' preserveAspectRatio='none' style='position:absolute; inset:0; width:100%; height:100%; pointer-events:none;'>" +
+					"<path d='M 92 46 C 120 46, 108 74, 132 74' fill='none' stroke='#38bdf8' stroke-width='2'/>" +
+					"<polygon points='134,74 127,70 127,78' fill='#38bdf8'/>" +
+					"<path d='M 206 74 C 226 74, 214 104, 234 104' fill='none' stroke='#10b981' stroke-width='2'/>" +
+					"<polygon points='236,104 229,100 229,108' fill='#10b981'/>" +
+					"</svg>" +
+					"<div style='position:absolute; left:4%; top:24%; width:27%; background:#1e293b; border:1px solid #38bdf8; border-radius:6px; padding:4px 6px; font-size:9px; font-weight:700; box-shadow:0 4px 10px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:space-between;'><span style='overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'>" + n0 + "</span><span style='width:6px; height:6px; border-radius:50%; background:#38bdf8; flex-shrink:0;'></span></div>" +
+					"<div style='position:absolute; left:38%; top:43%; width:28%; background:#1e293b; border:1px solid #a855f7; border-radius:6px; padding:4px 6px; font-size:9px; font-weight:700; box-shadow:0 4px 10px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:space-between;'><span style='width:6px; height:6px; border-radius:50%; background:#38bdf8; flex-shrink:0;'></span><span style='overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 3px;'>" + n1 + "</span><span style='width:6px; height:6px; border-radius:50%; background:#10b981; flex-shrink:0;'></span></div>" +
+					"<div style='position:absolute; right:4%; top:63%; width:26%; background:#1e293b; border:1px solid #10b981; border-radius:6px; padding:4px 6px; font-size:9px; font-weight:700; box-shadow:0 4px 10px rgba(0,0,0,0.35); display:flex; align-items:center; gap:4px;'><span style='width:6px; height:6px; border-radius:50%; background:#10b981; flex-shrink:0;'></span><span style='overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'>" + n2 + "</span></div>" +
+					"</div>";
+			} else if (type === "cron_builder") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "7px 9px";
+				div.style.overflow = "hidden";
+				const parts = (rawText || "*/15 * * * *").trim().split(/\s+/);
+				const labels = ["MIN", "HOUR", "DOM", "MON", "DOW"];
+				const boxes = labels.map((lb, idx) => {
+					const v = escHtml(parts[idx] || "*");
+					return "<div style='flex:1; background:rgba(0,0,0,0.28); border:1px solid rgba(56,189,248,0.3); border-radius:5px; padding:4px 2px; text-align:center;'><div style='font-family:monospace; font-size:11px; font-weight:800; color:var(--accent);'>" + v + "</div><div style='font-size:8px; opacity:0.6; font-weight:700;'>" + lb + "</div></div>";
+				}).join("");
+				const humanDesc = parts[0] && parts[0].indexOf("*/") === 0 ? ("Every " + escHtml(parts[0].slice(2)) + " min") : "Scheduled Cron";
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; align-items:center; font-size:10px;'><span style='font-weight:700;'>⏱️ Cron Schedule</span><span style='background:rgba(16,185,129,0.18); color:#10b981; padding:1px 7px; border-radius:999px; font-size:9px; font-weight:700;'>" + humanDesc + "</span></div>" +
+					"<div style='display:flex; gap:5px; margin:5px 0;'>" + boxes + "</div>" +
+					"<div style='font-size:9px; font-family:monospace; opacity:0.75; display:flex; justify-content:space-between;'><span>Next: 2026-07-22 12:15 UTC</span><span>UTC ✓</span></div>";
+			} else if (type === "hex_viewer") {
+				div.style.backgroundColor = ctrl.background_color && ctrl.background_color !== "transparent" ? safeCss(ctrl.background_color, "#0d1117") : "#0d1117";
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.overflow = "hidden";
+				const cleanHex = (rawText || "CAFEBABE0000003442554E5F52414400").replace(/[^0-9a-fA-F]/g, "").toUpperCase() || "CAFEBABE00000034";
+				const bytes = [];
+				for (let bi = 0; bi < Math.min(cleanHex.length, 32); bi += 2) {
+					bytes.push(cleanHex.slice(bi, bi + 2).padEnd(2, "0"));
+				}
+				while (bytes.length < 16) bytes.push("00");
+				const fmtRow = (arr, off) => {
+					const hexStr = arr.map((b, i) => "<span style='" + (off === 0 && i < 4 ? "color:#38bdf8; font-weight:700;" : "color:#e2e8f0;") + "'>" + escHtml(b) + "</span>").join(" ");
+					const ascStr = arr.map(b => {
+						const code = parseInt(b, 16);
+						return (code >= 32 && code <= 126) ? escHtml(String.fromCharCode(code)) : ".";
+					}).join("");
+					return "<div style='display:flex; justify-content:space-between; gap:8px; padding:2px 8px; font-family:monospace; font-size:9.5px; border-bottom:1px solid rgba(255,255,255,0.04);'>" +
+						"<span style='color:#64748b;'>" + String(off).padStart(8, "0") + "</span>" +
+						"<span style='flex:1; white-space:nowrap; overflow:hidden;'>" + hexStr + "</span>" +
+						"<span style='color:#10b981; letter-spacing:1px;'>" + ascStr + "</span></div>";
+				};
+				div.innerHTML = "<div style='padding:4px 8px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; font-family:monospace; font-size:9px; color:#94a3b8;'><span>🧬 OFFSET</span><span>00 01 02 03 04 05 06 07</span><span>ASCII</span></div>" +
+					"<div style='flex:1; padding:3px 0; overflow:hidden;'>" + fmtRow(bytes.slice(0, 8), 0) + fmtRow(bytes.slice(8, 16), 8) + "</div>";
+			} else if (type === "health_pill") {
+				div.style.backgroundColor = "transparent";
+				div.style.border = "none";
+				const segs = (rawText || "API Healthy · 14ms").split(/·|\|/);
+				const mainLbl = escHtml((segs[0] || "Healthy").trim());
+				const latLbl = escHtml((segs[1] || "14ms").trim());
+				div.innerHTML = "<div style='display:inline-flex; align-items:center; justify-content:space-between; gap:8px; width:100%; height:100%; padding:0 10px; border-radius:999px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.38); font-size:10.5px;'>" +
+					"<div style='display:flex; align-items:center; gap:6px; overflow:hidden;'><span style='width:8px; height:8px; border-radius:50%; background:#10b981; box-shadow:0 0 8px #10b981; flex-shrink:0;'></span><span style='font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>" + mainLbl + "</span></div>" +
+					"<span style='font-family:monospace; font-size:9.5px; font-weight:700; color:#10b981; background:rgba(16,185,129,0.18); padding:1px 6px; border-radius:999px; flex-shrink:0;'>" + latLbl + "</span></div>";
+			} else if (type === "spreadsheet_grid") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.overflow = "hidden";
+				const rawLines = (rawText || "Service,RPS,Errors,Budget | Auth API,1420,2,=B1*0.05 | Billing,890,0,=B2*0.05").split("|").map(s => s.trim()).filter(Boolean);
+				const parsedRows = rawLines.map(r => r.split(",").map(c => c.trim()));
+				const colCount = Math.max(4, (parsedRows[0] || []).length);
+				const colLetters = Array.from({ length: Math.min(colCount, 6) }, (_, i) => String.fromCharCode(65 + i));
+				let activeFormula = "=B1*0.05";
+				parsedRows.forEach(r => r.forEach(cell => { if (cell.startsWith("=")) activeFormula = cell; }));
+				const hdrCells = "<th style='width:22px; background:rgba(0,0,0,0.3); border-right:1px solid rgba(255,255,255,0.1);'>#</th>" + colLetters.map(L => "<th style='padding:3px 6px; background:rgba(255,255,255,0.06); border-right:1px solid rgba(255,255,255,0.08); text-align:center; font-weight:700; color:var(--accent);'>" + L + "</th>").join("");
+				const bodyRows = parsedRows.slice(0, 4).map((r, rIdx) => {
+					const tds = colLetters.map((_, cIdx) => {
+						const cellVal = r[cIdx] !== undefined ? r[cIdx] : "";
+						const isFormula = cellVal.startsWith("=");
+						return "<td style='padding:3px 6px; border-right:1px solid rgba(255,255,255,0.06); border-top:1px solid rgba(255,255,255,0.06); font-family:" + (isFormula ? "monospace" : "inherit") + "; color:" + (isFormula ? "#10b981" : "inherit") + "; font-weight:" + (rIdx === 0 || isFormula ? "700" : "400") + "; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>" + escHtml(cellVal) + "</td>";
+					}).join("");
+					return "<tr><td style='text-align:center; background:rgba(0,0,0,0.22); opacity:0.65; font-size:8.5px; border-top:1px solid rgba(255,255,255,0.06); border-right:1px solid rgba(255,255,255,0.1);'>" + (rIdx + 1) + "</td>" + tds + "</tr>";
+				}).join("");
+				div.innerHTML = "<div style='padding:3px 8px; background:rgba(0,0,0,0.25); border-bottom:1px solid var(--border-color); display:flex; align-items:center; gap:6px; font-size:9.5px;'><span style='background:rgba(56,189,248,0.2); color:var(--accent); padding:0 5px; border-radius:3px; font-family:monospace; font-weight:800;'>fx</span><span style='font-family:monospace; color:#10b981;'>" + escHtml(activeFormula) + "</span></div>" +
+					"<table style='width:100%; border-collapse:collapse; font-size:9.5px; table-layout:fixed;'><thead><tr>" + hdrCells + "</tr></thead><tbody>" + bodyRows + "</tbody></table>";
+			} else if (type === "multi_series_chart") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "7px 9px";
+				div.style.overflow = "hidden";
+				const seriesParts = (rawText || "P50 Latency: 18,21,19,24,20 | P99 Latency: 42,58,49,64,51").split("|").map(s => s.trim()).filter(Boolean);
+				const s1Name = escHtml(((seriesParts[0] || "Series A").split(":")[0] || "P50").trim());
+				const s2Name = escHtml(((seriesParts[1] || "Series B").split(":")[0] || "P99").trim());
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; align-items:center; font-size:9.5px;'>" +
+					"<div style='display:flex; gap:8px; align-items:center;'><span style='font-weight:700; color:#38bdf8;'>● " + s1Name + "</span><span style='font-weight:700; color:#f59e0b;'>● " + s2Name + "</span></div>" +
+					"<span style='background:rgba(248,113,113,0.16); color:#f87171; border:1px dashed rgba(248,113,113,0.5); padding:0 5px; border-radius:4px; font-size:8.5px; font-weight:700;'>SLA 50ms</span></div>" +
+					"<svg viewBox='0 0 240 90' preserveAspectRatio='none' style='width:100%; flex:1; margin-top:4px;'>" +
+					"<line x1='0' y1='26' x2='240' y2='26' stroke='#f87171' stroke-width='1' stroke-dasharray='4 3'/>" +
+					"<polygon points='0,90 0,68 60,62 120,66 180,56 240,63 240,90' fill='rgba(56,189,248,0.16)'/>" +
+					"<polyline points='0,68 60,62 120,66 180,56 240,63' fill='none' stroke='#38bdf8' stroke-width='2.2'/>" +
+					"<polygon points='0,90 0,42 60,20 120,34 180,14 240,30 240,90' fill='rgba(245,158,11,0.12)'/>" +
+					"<polyline points='0,42 60,20 120,34 180,14 240,30' fill='none' stroke='#f59e0b' stroke-width='2.2'/>" +
+					"</svg>";
+			} else if (type === "gantt_timeline") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.padding = "7px 9px";
+				div.style.gap = "5px";
+				div.style.overflow = "hidden";
+				const tasks = (rawText || "Schema Freeze (100%) -> API Canary (65%) -> GA Cutover (20%)").split("->").map(s => s.trim()).filter(Boolean).slice(0, 4);
+				const barColors = ["#10b981", "#38bdf8", "#a855f7", "#f59e0b"];
+				const rows = tasks.map((t, idx) => {
+					const pctMatch = t.match(/(\d+)\s*%/);
+					const pct = pctMatch ? Math.min(100, Math.max(5, parseInt(pctMatch[1], 10))) : Math.max(20, 100 - idx * 35);
+					const offsetLeft = Math.min(55, idx * 24);
+					const barWidth = Math.max(28, 82 - offsetLeft);
+					const col = barColors[idx % barColors.length];
+					return "<div style='display:flex; align-items:center; gap:6px; font-size:9.5px;'>" +
+						"<span style='width:34%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;'>" + (idx > 0 ? "↳ " : "") + escHtml(t) + "</span>" +
+						"<div style='flex:1; height:14px; background:rgba(255,255,255,0.06); border-radius:4px; position:relative; overflow:hidden;'>" +
+						"<div style='position:absolute; left:" + offsetLeft + "%; width:" + barWidth + "%; height:100%; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden;'><div style='width:" + pct + "%; height:100%; background:" + col + "; border-radius:4px;'></div></div>" +
+						"</div></div>";
+				}).join("");
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; font-size:9.5px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:3px;'><span style='font-weight:700; color:var(--accent);'>📅 Gantt Milestones</span><span style='opacity:0.6; font-family:monospace;'>W1 · W2 · W3 · W4</span></div>" +
+					"<div style='display:flex; flex-direction:column; gap:5px; justify-content:center; flex:1;'>" + rows + "</div>";
+			} else if (type === "qr_code") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "center";
+				div.style.justifyContent = "center";
+				div.style.padding = "6px";
+				div.style.gap = "5px";
+				div.style.overflow = "hidden";
+				const seedStr = rawText || "https://rad.example.com/pair";
+				let seed = 2166136261;
+				for (let si = 0; si < seedStr.length; si++) {
+					seed ^= seedStr.charCodeAt(si);
+					seed = Math.imul(seed, 16777619) >>> 0;
+				}
+				let cellsSvg = "";
+				const isFinder = (r, c, fr, fc) => {
+					const dr = r - fr, dc = c - fc;
+					if (dr < 0 || dr > 6 || dc < 0 || dc > 6) return -1;
+					if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return 1;
+					if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return 1;
+					return 0;
+				};
+				for (let qr = 0; qr < 21; qr++) {
+					for (let qc = 0; qc < 21; qc++) {
+						const f1 = isFinder(qr, qc, 0, 0);
+						const f2 = isFinder(qr, qc, 0, 14);
+						const f3 = isFinder(qr, qc, 14, 0);
+						let on = false;
+						if (f1 !== -1) on = f1 === 1;
+						else if (f2 !== -1) on = f2 === 1;
+						else if (f3 !== -1) on = f3 === 1;
+						else if ((qr === 7 && (qc < 8 || qc > 12)) || (qc === 7 && (qr < 8 || qr > 12))) on = false;
+						else if (qr === 6 || qc === 6) on = ((qr + qc) % 2 === 0);
+						else on = (((seed >> ((qr * 7 + qc * 13) % 24)) ^ (qr * 31 + qc * 17)) & 1) === 1;
+						if (on) cellsSvg += "<rect x='" + (qc + 1) + "' y='" + (qr + 1) + "' width='1' height='1' fill='#0f172a'/>";
+					}
+				}
+				div.innerHTML = "<svg viewBox='0 0 23 23' style='width:min(100%, 132px); height:min(calc(100% - 20px), 132px); background:#ffffff; border-radius:6px; padding:3px; flex-shrink:1;'>" + cellsSvg + "</svg>" +
+					"<div style='font-size:8.5px; font-family:monospace; opacity:0.85; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>" + escHtml(seedStr) + "</div>";
+			} else if (type === "unit_input") {
+				div.style.backgroundColor = "transparent";
+				div.style.border = "none";
+				const bg = safeCss(ctrl.background_color, "#1e293b");
+				const uMatch = (rawText || "512 MB").trim().match(/^([+-]?\d+(?:\.\d+)?)\s*(.*)$/);
+				const numPart = escHtml(uMatch ? uMatch[1] : (rawText || "512"));
+				const unitPart = escHtml((uMatch && uMatch[2] ? uMatch[2].trim() : "MB") || "MB");
+				div.innerHTML = "<div style='display:flex; align-items:stretch; width:100%; height:100%; background:" + bg + "; border:1px solid var(--border-color); border-radius:6px; overflow:hidden;'>" +
+					"<div style='flex:1; display:flex; align-items:center; gap:6px; padding:0 8px; font-size:11px;'><span style='opacity:0.65;'>📏</span><span style='font-family:monospace; font-weight:700;'>" + numPart + "</span></div>" +
+					"<div style='display:flex; align-items:center; gap:3px; padding:0 9px; background:rgba(56,189,248,0.16); border-left:1px solid var(--border-color); color:var(--accent); font-size:10px; font-weight:800;'><span>" + unitPart + "</span><span style='font-size:8px;'>▾</span></div></div>";
+			} else if (type === "image_cropper") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#0f172a");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.position = "relative";
+				div.style.overflow = "hidden";
+				div.innerHTML = "<div style='width:100%; height:100%; position:relative; background:linear-gradient(135deg, #1e293b 0%, #0f172a 100%); display:flex; align-items:center; justify-content:center;'>" +
+					"<div style='position:absolute; top:5px; left:8px; font-size:9px; font-weight:700; color:var(--accent);'>✂️ " + escHtml(rawText || "16:9 Crop + Redact") + "</div>" +
+					"<div style='width:74%; height:64%; margin-top:10px; border:1.5px dashed #38bdf8; box-shadow:0 0 0 999px rgba(0,0,0,0.38); position:relative; background-image:linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px); background-size:33.33% 33.33%;'>" +
+					"<span style='position:absolute; top:-3px; left:-3px; width:8px; height:8px; border-top:2px solid #fff; border-left:2px solid #fff;'></span>" +
+					"<span style='position:absolute; top:-3px; right:-3px; width:8px; height:8px; border-top:2px solid #fff; border-right:2px solid #fff;'></span>" +
+					"<span style='position:absolute; bottom:-3px; left:-3px; width:8px; height:8px; border-bottom:2px solid #fff; border-left:2px solid #fff;'></span>" +
+					"<span style='position:absolute; bottom:-3px; right:-3px; width:8px; height:8px; border-bottom:2px solid #fff; border-right:2px solid #fff;'></span>" +
+					"<div style='position:absolute; right:10%; bottom:16%; background:#090d16; border:1px solid #f87171; color:#f87171; font-size:8px; font-weight:700; padding:1px 5px; border-radius:3px;'>██ REDACT</div>" +
+					"</div></div>";
+			} else if (type === "mic_recorder") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "7px 10px";
+				div.style.overflow = "hidden";
+				const heights = [28, 55, 82, 44, 92, 68, 36, 76, 88, 50, 62, 32, 74, 46];
+				const barsHtml = heights.map((h, i) => "<span style='flex:1; height:" + h + "%; background:" + (h > 80 ? "#f59e0b" : (i % 2 === 0 ? "#38bdf8" : "#10b981")) + "; border-radius:2px;'></span>").join("");
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; align-items:center; font-size:10px;'>" +
+					"<div style='display:flex; align-items:center; gap:6px;'><span style='width:9px; height:9px; border-radius:50%; background:#ef4444; box-shadow:0 0 8px #ef4444;'></span><span style='font-weight:700; font-family:monospace;'>" + escHtml(rawText || "00:14 · Ready to record") + "</span></div>" +
+					"<span style='font-size:9px; background:rgba(239,68,68,0.18); color:#f87171; padding:1px 6px; border-radius:4px; font-weight:700;'>🎙️ PCM</span></div>" +
+					"<div style='flex:1; display:flex; align-items:flex-end; gap:3px; padding:6px 2px; min-height:24px;'>" + barsHtml + "</div>";
 			} else {
 				if (ctrl.background_color) div.style.backgroundColor = safeCss(ctrl.background_color, "");
 				const fg = safeCss(ctrl.font_color, "#ffffff");
@@ -7466,6 +7936,7 @@
 
 		function generateHTMLCode() {
 			const esc = (v) => String(v === undefined || v === null ? "" : v).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+			const escHtml = esc;
 			const safeCss = (v, fb) => {
 				if (v === undefined || v === null || v === "") return fb;
 				const s = String(v).trim();
@@ -7784,6 +8255,95 @@
 					html += "    <div style=\"flex:1; display:flex; align-items:center; justify-content:space-between; padding:0 12px;\"><span style=\"font-size:14px; cursor:pointer; opacity:0.7;\">❮</span><div style=\"text-align:center;\"><div style=\"font-size:13px; font-weight:700; color:#38bdf8;\">" + (text || "Slide 1") + "</div><div style=\"font-size:9px; opacity:0.65;\">Carousel Container</div></div><span style=\"font-size:14px; cursor:pointer; opacity:0.7;\">❯</span></div>\n";
 					html += "    <div style=\"padding:4px 10px; background:rgba(0,0,0,0.2); border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; font-size:9px; opacity:0.8;\"><span>1 / 3</span><span>● ○ ○</span></div>\n";
 					html += "  </div>\n";
+				} else if (c.control_type === "chat_thread") {
+					const msgs = (rawText || "Assistant: Ready to inspect your pipeline! | User: Summarize P99 latency").split("|").map(s => s.trim()).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; overflow:hidden;\">\n";
+					html += "    <header style=\"padding:6px 12px; background:rgba(0,0,0,0.25); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; font-size:11px;\"><strong style=\"color:#38bdf8;\">💬 Chat Thread</strong><span style=\"color:#10b981; font-size:10px;\">● Streaming</span></header>\n";
+					html += "    <div style=\"flex:1; padding:10px; display:flex; flex-direction:column; gap:8px; overflow-y:auto;\">" + msgs.map((m, idx) => {
+						const isUser = /^user\s*:/i.test(m) || (!/^assistant\s*:/i.test(m) && idx % 2 === 1);
+						const bodyTxt = escHtml(m.replace(/^(assistant|user|system)\s*:\s*/i, ""));
+						return "<article style=\"align-self:" + (isUser ? "flex-end" : "flex-start") + "; max-width:85%; padding:6px 10px; border-radius:10px; background:" + (isUser ? "#0284c7" : "rgba(255,255,255,0.07)") + "; color:" + (isUser ? "#fff" : "inherit") + "; font-size:11px;\">" + bodyTxt + "</article>";
+					}).join("") + "</div>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "prompt_composer") {
+					const slashChips = (rawText || "/explain,/sql,/fix").split(",").map(s => escHtml(s.trim())).filter(Boolean);
+					html += "  <div id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; padding:8px 10px; gap:6px;\">\n";
+					html += "    <div style=\"display:flex; gap:4px; flex-wrap:wrap;\">" + slashChips.map(ch => "<span style=\"background:rgba(56,189,248,0.16); color:#38bdf8; padding:1px 7px; border-radius:999px; font-family:monospace; font-size:10px;\">" + ch + "</span>").join("") + "</div>\n";
+					html += "    <div style=\"display:flex; gap:6px; flex:1; align-items:center;\"><input type=\"text\" class=\"input-ctrl\"" + disAttr + " placeholder=\"" + escHtml(c.placeholder || "Ask assistant or type / for commands...") + "\" style=\"flex:1;\"><button type=\"button\" class=\"btn-ctrl\" style=\"padding:6px 12px; background:#0284c7; color:#fff; font-size:11px;\">Send ↵</button></div>\n";
+					html += "  </div>\n";
+				} else if (c.control_type === "log_viewer") {
+					const lines = (rawText || "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout").split("|").map(s => s.trim()).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:#0d1117; flex-direction:column; align-items:stretch; overflow:hidden;\">\n";
+					html += "    <header style=\"padding:5px 10px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; font-size:10px;\"><strong>📜 Log Viewer</strong><span>INFO · WARN · ERROR</span></header>\n";
+					html += "    <pre style=\"flex:1; margin:0; padding:8px 10px; font-family:monospace; font-size:11px; overflow:auto; color:#e2e8f0;\">" + lines.map(ln => escHtml(ln)).join("\n") + "</pre>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "query_builder") {
+					const qExpr = rawText || "status = active AND latency_ms < 250";
+					const rules = qExpr.split(/\b(?:AND|OR)\b/i).map(s => escHtml(s.trim())).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; justify-content:space-between; padding:8px 10px;\">\n";
+					html += "    <div style=\"display:flex; justify-content:space-between; font-size:10px;\"><strong style=\"color:#38bdf8;\">🔎 Query Builder (AND/OR)</strong><span>+ Rule</span></div>\n";
+					html += "    <div style=\"display:flex; flex-direction:column; gap:4px;\">" + rules.map(r => "<div style=\"background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:3px 8px; font-family:monospace; font-size:10px;\">" + r + "</div>").join("") + "</div>\n";
+					html += "    <code style=\"background:#0d1117; color:#a7f3d0; padding:4px 8px; border-radius:4px; font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;\">WHERE " + escHtml(qExpr) + "</code>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "node_graph") {
+					const dagNodes = (rawText || "Ingest Stream -> Schema Guard -> SQLite WAL Sink").split("->").map(s => escHtml(s.trim())).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:#0f172a; position:relative; overflow:hidden; padding:10px; justify-content:space-around;\">\n";
+					html += "    " + dagNodes.map((dn, idx) => (idx > 0 ? "<span style=\"color:#38bdf8; font-weight:700;\">⟶</span>" : "") + "<div style=\"background:#1e293b; border:1px solid #38bdf8; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:700;\">" + dn + "</div>").join("") + "\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "cron_builder") {
+					const cronFields = (rawText || "*/15 * * * *").trim().split(/\s+/);
+					const cronNames = ["MIN", "HOUR", "DOM", "MON", "DOW"];
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; justify-content:space-between; padding:8px 10px;\">\n";
+					html += "    <div style=\"display:flex; justify-content:space-between; font-size:11px;\"><strong>⏱️ Cron Schedule</strong><code style=\"color:#10b981;\">" + escHtml(rawText || "*/15 * * * *") + "</code></div>\n";
+					html += "    <div style=\"display:grid; grid-template-columns:repeat(5,1fr); gap:6px;\">" + cronNames.map((nm, idx) => "<div style=\"background:rgba(0,0,0,0.28); border:1px solid rgba(56,189,248,0.3); border-radius:5px; padding:4px; text-align:center;\"><div style=\"font-family:monospace; font-weight:700; color:#38bdf8;\">" + escHtml(cronFields[idx] || "*") + "</div><div style=\"font-size:9px; opacity:0.65;\">" + nm + "</div></div>").join("") + "</div>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "hex_viewer") {
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:#0d1117; flex-direction:column; align-items:stretch; overflow:hidden;\">\n";
+					html += "    <header style=\"padding:5px 10px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); font-family:monospace; font-size:10px; color:#94a3b8;\">🧬 OFFSET   | HEX BYTES                         | ASCII</header>\n";
+					html += "    <pre style=\"flex:1; margin:0; padding:8px 10px; font-family:monospace; font-size:11px; color:#38bdf8; overflow:auto;\">00000000 | " + escHtml(rawText || "CAFEBABE 00000034 42554E5F 52414400") + " | BUN_RAD</pre>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "health_pill") {
+					const hpParts = (rawText || "API Healthy · 14ms").split(/·|\|/);
+					html += "  <div id=\"" + safeId + "\" class=\"control-item\" style=\"" + posStyle + "\">\n";
+					html += "    <span style=\"display:inline-flex; align-items:center; justify-content:space-between; gap:8px; width:100%; height:100%; padding:0 12px; border-radius:999px; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.4); font-size:11px;\"><span style=\"display:inline-flex; align-items:center; gap:6px;\"><span style=\"width:8px; height:8px; border-radius:50%; background:#10b981; box-shadow:0 0 8px #10b981;\"></span><strong>" + escHtml((hpParts[0] || "Healthy").trim()) + "</strong></span><code style=\"color:#10b981; font-weight:700;\">" + escHtml((hpParts[1] || "14ms").trim()) + "</code></span>\n";
+					html += "  </div>\n";
+				} else if (c.control_type === "spreadsheet_grid") {
+					const sRows = (rawText || "Service,RPS,Errors,Budget | Auth API,1420,2,=B1*0.05").split("|").map(r => r.trim().split(","));
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; overflow:auto;\">\n";
+					html += "    <div style=\"padding:4px 8px; background:rgba(0,0,0,0.25); border-bottom:1px solid rgba(255,255,255,0.1); font-family:monospace; font-size:10px; color:#10b981;\">fx =B1*0.05</div>\n";
+					html += "    <table style=\"width:100%; border-collapse:collapse; font-size:11px;\"><tbody>" + sRows.map((r, ri) => "<tr>" + r.map(cell => "<td style=\"padding:4px 8px; border:1px solid rgba(255,255,255,0.08); font-weight:" + (ri === 0 ? "700" : "400") + ";\">" + escHtml(cell.trim()) + "</td>").join("") + "</tr>").join("") + "</tbody></table>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "multi_series_chart") {
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; padding:8px 10px;\">\n";
+					html += "    <div style=\"display:flex; justify-content:space-between; font-size:10px;\"><span>📈 " + escHtml(rawText || "Multi-Series Telemetry") + "</span><span style=\"color:#f87171;\">SLA Threshold</span></div>\n";
+					html += "    <svg viewBox=\"0 0 240 80\" style=\"width:100%; flex:1;\"><line x1=\"0\" y1=\"22\" x2=\"240\" y2=\"22\" stroke=\"#f87171\" stroke-dasharray=\"4 3\"/><polyline points=\"0,62 60,54 120,58 180,48 240,52\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\"/><polyline points=\"0,38 60,18 120,30 180,14 240,26\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2\"/></svg>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "gantt_timeline") {
+					const gTasks = (rawText || "Schema Freeze (100%) -> API Canary (65%) -> GA Cutover (20%)").split("->").map(s => escHtml(s.trim())).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; padding:8px 10px; gap:6px;\">\n";
+					html += "    <strong style=\"font-size:11px; color:#38bdf8;\">📅 Gantt Timeline</strong>\n";
+					html += "    " + gTasks.map((gt, idx) => "<div style=\"display:flex; align-items:center; gap:8px; font-size:10px;\"><span style=\"width:40%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;\">" + gt + "</span><div style=\"flex:1; height:10px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden;\"><div style=\"width:" + Math.max(20, 100 - idx * 35) + "%; height:100%; background:#38bdf8;\"></div></div></div>").join("") + "\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "qr_code") {
+					html += "  <figure id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; justify-content:center; padding:8px; gap:6px;\">\n";
+					html += "    <svg viewBox=\"0 0 21 21\" style=\"width:110px; height:110px; background:#fff; padding:4px; border-radius:6px;\"><rect x=\"1\" y=\"1\" width=\"7\" height=\"7\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><rect x=\"3\" y=\"3\" width=\"3\" height=\"3\" fill=\"#0f172a\"/><rect x=\"13\" y=\"1\" width=\"7\" height=\"7\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><rect x=\"15\" y=\"3\" width=\"3\" height=\"3\" fill=\"#0f172a\"/><rect x=\"1\" y=\"13\" width=\"7\" height=\"7\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><rect x=\"3\" y=\"15\" width=\"3\" height=\"3\" fill=\"#0f172a\"/><rect x=\"10\" y=\"10\" width=\"3\" height=\"3\" fill=\"#0f172a\"/></svg>\n";
+					html += "    <figcaption style=\"font-family:monospace; font-size:10px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;\">" + escHtml(rawText || "https://rad.example.com/pair") + "</figcaption>\n";
+					html += "  </figure>\n";
+				} else if (c.control_type === "unit_input") {
+					const um = (rawText || "512 MB").trim().match(/^([+-]?\d+(?:\.\d+)?)\s*(.*)$/);
+					const uVal = escHtml(um ? um[1] : "512");
+					const uUnit = escHtml((um && um[2] ? um[2].trim() : "MB") || "MB");
+					html += "  <div id=\"" + safeId + "\" class=\"control-item\" style=\"" + posStyle + "\">\n";
+					html += "    <div style=\"display:flex; width:100%; height:100%; border:1px solid rgba(255,255,255,0.15); border-radius:6px; overflow:hidden;\"><input type=\"number\"" + disAttr + " value=\"" + uVal + "\" class=\"input-ctrl\" style=\"border:none; border-radius:0; flex:1;\"><span style=\"display:inline-flex; align-items:center; padding:0 10px; background:rgba(56,189,248,0.18); color:#38bdf8; font-weight:700; font-size:11px;\">" + uUnit + "</span></div>\n";
+					html += "  </div>\n";
+				} else if (c.control_type === "image_cropper") {
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:#0f172a; flex-direction:column; justify-content:center; padding:10px;\">\n";
+					html += "    <div style=\"width:80%; height:72%; border:2px dashed #38bdf8; display:flex; align-items:center; justify-content:center; font-size:11px; color:#38bdf8;\">✂️ " + escHtml(rawText || "16:9 Crop + Redact") + "</div>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "mic_recorder") {
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; justify-content:space-between; padding:8px 12px; gap:10px;\">\n";
+					html += "    <span style=\"display:inline-flex; align-items:center; gap:8px; font-family:monospace; font-size:11px;\"><span style=\"width:10px; height:10px; border-radius:50%; background:#ef4444;\"></span>" + escHtml(rawText || "00:14 · Ready to record") + "</span><button type=\"button\" class=\"btn-ctrl\" style=\"padding:4px 10px; background:#ef4444; color:#fff; font-size:10px;\">🎙️ Record</button>\n";
+					html += "  </section>\n";
 				} else {
 					html += "  <div class=\"control-item\" style=\"" + posStyle + "\">\n";
 					html += "    <div id=\"" + safeId + "\" style=\"width:100%; height:100%; background-color:" + c_bg + "; color:" + c_fg + "; padding:6px; border-radius:6px;\">" + text + "</div>\n";
@@ -7977,6 +8537,25 @@ wv.bind("backendAlert", (msg: string) => {
 					}
 				}
 			});
+
+			const round2WidgetTypes = new Set([
+				"chat_thread", "prompt_composer", "log_viewer", "query_builder",
+				"node_graph", "cron_builder", "hex_viewer", "health_pill",
+				"spreadsheet_grid", "multi_series_chart", "gantt_timeline", "qr_code",
+				"unit_input", "image_cropper", "mic_recorder"
+			]);
+			const activeRound2Controls = (formSpec.controls || []).filter(c => c && round2WidgetTypes.has(String(c.control_type || "")));
+			if (activeRound2Controls.length > 0) {
+				code += '\n// ==========================================\n';
+				code += '// 🤖 AI, DEVOPS, GRID & SMART MEDIA WIDGETS (' + activeRound2Controls.length + ' control(s))\n';
+				code += '// ==========================================\n';
+				activeRound2Controls.forEach(c => {
+					const cleanType = String(c.control_type || "").replace(/[^a-z0-9_]/gi, "_");
+					const idLit = JSON.stringify(String(c.id || ""));
+					const textLit = JSON.stringify(String(c.text || ""));
+					code += '// SimpleWindow parity: win.add_' + cleanType + '(' + idLit + ', ' + textLit + ')\n';
+				});
+			}
 
 			if (customHandlers.length > 0) {
 				code += '\n// ==========================================\n';
@@ -8597,6 +9176,36 @@ wv.bind("backendAlert", (msg: string) => {
 					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800 border border-white/10 rounded-xl p-3 flex flex-col gap-2 text-xs"><div className="font-bold text-sky-400">⚡ Activity Stream</div></div>\n`;
 				} else if (c.control_type === 'file_tree_tabs') {
 					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-white/5 rounded-lg p-1 flex gap-1 text-xs"><div className="bg-sky-600 text-white px-2 py-1 rounded font-bold">⚡ index.ts*</div></div>\n`;
+				} else if (c.control_type === 'chat_thread') {
+					code += `      <section id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs overflow-hidden"><div className="font-bold text-sky-400 border-b border-white/10 pb-1">💬 Chat Thread</div><div className="space-y-1.5 overflow-y-auto py-1">${String(c.text || 'Assistant: Ready').split('|').map(m => `<div className="bg-white/5 rounded-lg px-2.5 py-1.5">${escJsx(m.trim())}</div>`).join('')}</div></section>\n`;
+				} else if (c.control_type === 'prompt_composer') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-2.5 flex flex-col justify-between gap-1.5 text-xs"><div className="flex gap-1 flex-wrap font-mono text-[10px] text-sky-400">${escJsx(c.text || '/explain,/sql,/fix')}</div><div className="flex gap-2"><input type="text" className="flex-1 bg-white/5 border border-white/15 rounded-lg px-2.5 py-1 outline-none" placeholder="${escAttr(c.placeholder || 'Ask assistant or type / for commands...')}" /><button type="button" className="bg-sky-600 text-white px-3 py-1 rounded-lg font-semibold">Send</button></div></div>\n`;
+				} else if (c.control_type === 'log_viewer') {
+					code += `      <pre id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-950 border border-white/10 rounded-xl p-3 font-mono text-[11px] text-sky-300 overflow-auto">${escJsx(c.text || '[INFO] Worker pool ready')}</pre>\n`;
+				} else if (c.control_type === 'query_builder') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs"><div className="font-bold text-sky-400">🔎 Query Builder</div><code className="bg-slate-950 text-emerald-300 px-2 py-1 rounded font-mono text-[11px]">WHERE ${escJsx(c.text || 'status = active')}</code></div>\n`;
+				} else if (c.control_type === 'node_graph') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-950 border border-white/10 rounded-xl p-3 flex items-center justify-around gap-2 text-xs font-semibold text-sky-300">🕸️ ${escJsx(c.text || 'Source -> Transform -> Sink')}</div>\n`;
+				} else if (c.control_type === 'cron_builder') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs"><div className="font-bold text-sky-400">⏱️ Cron Schedule</div><code className="font-mono text-emerald-400 text-sm">${escJsx(c.text || '*/15 * * * *')}</code></div>\n`;
+				} else if (c.control_type === 'hex_viewer') {
+					code += `      <pre id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-950 border border-white/10 rounded-xl p-3 font-mono text-[11px] text-emerald-300 overflow-auto">00000000  ${escJsx(c.text || 'CAFEBABE 00000034')}</pre>\n`;
+				} else if (c.control_type === 'health_pill') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 rounded-full px-3 flex items-center justify-between text-xs font-semibold"><span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-emerald-400"></span>${escJsx(c.text || 'API Healthy · 14ms')}</span></div>\n`;
+				} else if (c.control_type === 'spreadsheet_grid') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-2.5 flex flex-col gap-1.5 text-xs overflow-auto"><div className="font-mono text-[10px] text-emerald-400">🧮 Spreadsheet Grid</div><div className="font-mono opacity-85">${escJsx(c.text || 'A1:D3')}</div></div>\n`;
+				} else if (c.control_type === 'multi_series_chart') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs"><div className="font-bold text-sky-400">📈 Multi-Series Chart</div><div className="font-mono text-[11px] opacity-80">${escJsx(c.text || 'P50 / P99')}</div></div>\n`;
+				} else if (c.control_type === 'gantt_timeline') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs"><div className="font-bold text-sky-400">📅 Gantt Timeline</div><div className="opacity-85">${escJsx(c.text || 'Milestones')}</div></div>\n`;
+				} else if (c.control_type === 'qr_code') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-2.5 flex flex-col items-center justify-center gap-1.5 text-[10px] font-mono"><span>🔳 QR Matrix</span><span className="truncate max-w-full">${escJsx(c.text || 'https://rad.example.com/pair')}</span></div>\n`;
+				} else if (c.control_type === 'unit_input') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-white/5 border border-white/15 rounded-lg px-3 flex items-center justify-between text-xs font-mono"><span>📏 ${escJsx(c.text || '512 MB')}</span><span className="text-sky-400 font-bold">▾</span></div>\n`;
+				} else if (c.control_type === 'image_cropper') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-950 border border-dashed border-sky-400 rounded-xl p-3 flex items-center justify-center text-xs text-sky-300">✂️ ${escJsx(c.text || '16:9 Crop + Redact')}</div>\n`;
+				} else if (c.control_type === 'mic_recorder') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-mono"><span className="text-rose-400 font-bold">● REC</span><span>${escJsx(c.text || '00:14 · Ready to record')}</span></div>\n`;
 				} else {
 					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="border border-white/10 rounded-lg p-2 flex items-center">${escJsx(c.text || c.id)}</div>\n`;
 				}
@@ -8651,6 +9260,36 @@ wv.bind("backendAlert", (msg: string) => {
 					code += `    <textarea id="${cid}" style="${style}" class="rad-input" placeholder="${attrPh}">${escVue(c.text || '')}</textarea>\n`;
 				} else if (c.control_type === 'checkbox') {
 					code += `    <label id="${cid}" style="${style}" class="rad-checkbox"><input type="checkbox" ${c.checked ? 'checked' : ''} /> <span>${escVue(c.text || '')}</span></label>\n`;
+				} else if (c.control_type === 'chat_thread') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-chat-thread"><strong>💬 Chat Thread</strong><div>${escVue(c.text || '')}</div></section>\n`;
+				} else if (c.control_type === 'prompt_composer') {
+					code += `    <div id="${cid}" style="${style}" class="rad-card rad-prompt-composer"><span>${escVue(c.text || '/explain,/sql,/fix')}</span><input type="text" class="rad-input" placeholder="${escAttr(c.placeholder || 'Ask assistant or type / for commands...')}" /></div>\n`;
+				} else if (c.control_type === 'log_viewer') {
+					code += `    <pre id="${cid}" style="${style}" class="rad-log-viewer">${escVue(c.text || '')}</pre>\n`;
+				} else if (c.control_type === 'query_builder') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-query-builder"><strong>🔎 Query Builder</strong><code>WHERE ${escVue(c.text || '')}</code></section>\n`;
+				} else if (c.control_type === 'node_graph') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-node-graph">🕸️ ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'cron_builder') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-cron-builder">⏱️ <code>${escVue(c.text || '*/15 * * * *')}</code></section>\n`;
+				} else if (c.control_type === 'hex_viewer') {
+					code += `    <pre id="${cid}" style="${style}" class="rad-hex-viewer">${escVue(c.text || '')}</pre>\n`;
+				} else if (c.control_type === 'health_pill') {
+					code += `    <span id="${cid}" style="${style}" class="rad-health-pill">🩺 ${escVue(c.text || '')}</span>\n`;
+				} else if (c.control_type === 'spreadsheet_grid') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-spreadsheet-grid">🧮 ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'multi_series_chart') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-multi-series-chart">📈 ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'gantt_timeline') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-gantt-timeline">📅 ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'qr_code') {
+					code += `    <figure id="${cid}" style="${style}" class="rad-card rad-qr-code"><span>🔳</span><figcaption>${escVue(c.text || '')}</figcaption></figure>\n`;
+				} else if (c.control_type === 'unit_input') {
+					code += `    <div id="${cid}" style="${style}" class="rad-unit-input"><input type="text" class="rad-input" value="${escVue(c.text || '')}" /></div>\n`;
+				} else if (c.control_type === 'image_cropper') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-image-cropper">✂️ ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'mic_recorder') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-mic-recorder">🎙️ ${escVue(c.text || '')}</section>\n`;
 				} else {
 					code += `    <div id="${cid}" style="${style}" class="rad-ctrl">${escVue(c.text || c.id)}</div>\n`;
 				}
@@ -8698,6 +9337,24 @@ wv.bind("backendAlert", (msg: string) => {
 					code += `# ${comment}\nseg_${ident} = ctk.CTkSegmentedButton(root, values=[${segVals}])\nseg_${ident}.place(x=${cx}, y=${cy})\n\n`;
 				} else if (c.control_type === 'stat_chart' || c.control_type === 'toast_card' || c.control_type === 'accordion') {
 					code += `# ${comment}\nframe_${ident} = ctk.CTkFrame(root, width=${cw}, height=${ch})\nframe_${ident}.place(x=${cx}, y=${cy})\nctk.CTkLabel(frame_${ident}, text=${pyStr(c.text || c.id)}).pack(padx=10, pady=10)\n\n`;
+				} else if (c.control_type === 'chat_thread' || c.control_type === 'log_viewer' || c.control_type === 'hex_viewer') {
+					code += `# ${comment} (${pyComment(c.control_type)})\ntxt_${ident} = ctk.CTkTextbox(root, width=${cw}, height=${ch})\ntxt_${ident}.insert("0.0", ${pyStr(c.text || c.id)})\ntxt_${ident}.place(x=${cx}, y=${cy})\n\n`;
+				} else if (c.control_type === 'prompt_composer' || c.control_type === 'unit_input') {
+					code += `# ${comment} (${pyComment(c.control_type)})\ninp_${ident} = ctk.CTkEntry(root, width=${cw}, height=${ch}, placeholder_text=${pyStr(c.placeholder || c.text || '')})\ninp_${ident}.insert(0, ${pyStr(c.text || '')})\ninp_${ident}.place(x=${cx}, y=${cy})\n\n`;
+				} else if (c.control_type === 'health_pill') {
+					code += `# ${comment} (health_pill)\npill_${ident} = ctk.CTkLabel(root, text=${pyStr(c.text || 'API Healthy · 14ms')}, width=${cw}, height=${ch}, corner_radius=18)\npill_${ident}.place(x=${cx}, y=${cy})\n\n`;
+				} else if (
+					c.control_type === 'query_builder' ||
+					c.control_type === 'node_graph' ||
+					c.control_type === 'cron_builder' ||
+					c.control_type === 'spreadsheet_grid' ||
+					c.control_type === 'multi_series_chart' ||
+					c.control_type === 'gantt_timeline' ||
+					c.control_type === 'qr_code' ||
+					c.control_type === 'image_cropper' ||
+					c.control_type === 'mic_recorder'
+				) {
+					code += `# ${comment} (${pyComment(c.control_type)})\npanel_${ident} = ctk.CTkFrame(root, width=${cw}, height=${ch})\npanel_${ident}.place(x=${cx}, y=${cy})\nctk.CTkLabel(panel_${ident}, text=${pyStr(c.text || c.id)}).pack(padx=8, pady=8)\n\n`;
 				} else {
 					code += `# ${comment}\nwidget_${ident} = ctk.CTkLabel(root, text=${pyStr(c.text || c.id)})\nwidget_${ident}.place(x=${cx}, y=${cy})\n\n`;
 				}

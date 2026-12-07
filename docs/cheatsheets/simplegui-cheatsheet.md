@@ -1,6 +1,6 @@
 # SimpleGUI desktop RAD cheat sheet
 
-A complete, beginner-friendly step-by-step cheat sheet for building cross-platform desktop applications with **SimpleGUI** (`src/simplegui.ts`). SimpleGUI ships **310 canonical built-in themes** (`getThemeNames()`, or **385** registry keys including aliases via `getThemeKeys()`, with **167 futuristic FX shader themes**), **35 enterprise UI components**, **SweetAlert2-style modal dialogs**, **tabs and multi-view switching**, **live keystroke search filtering**, **charts and real-time telemetry**, **OS-standard state persistence**, and a **headless `bun test` runner**.
+A complete, beginner-friendly step-by-step cheat sheet for building cross-platform desktop applications with **SimpleGUI** (`src/simplegui.ts`). SimpleGUI ships **310 canonical built-in themes** (`getThemeNames()`, or **385** registry keys including aliases via `getThemeKeys()`, with **167 futuristic FX shader themes**), **49 enterprise UI components**, **1-line DX helpers** (`autoForm`, `enableUndoRedo`, `addShortcutHelpModal`, `addHealthPill`), **SweetAlert2-style modal dialogs**, **tabs and multi-view switching**, **live keystroke search filtering**, **charts and real-time telemetry**, **OS-standard state persistence**, and a **headless `bun test` runner**.
 
 ---
 
@@ -73,7 +73,7 @@ import { newSimpleWindow, createWindow } from "../../src/simplegui";
 - [Step 5: Tabs, segmented controls, and multi-view switching](#step-5-tabs-segmented-controls-and-multi-view-switching)
 - [Step 6: Live search filtering and dynamic tables](#step-6-live-search-filtering-and-dynamic-tables)
 - [Step 7: Charts, gauges, sparklines, and live telemetry](#step-7-charts-gauges-sparklines-and-live-telemetry)
-- [Step 8: VLang parity, Studio extended, and 35 enterprise components](#step-8-vlang-parity-studio-extended-and-35-enterprise-components)
+- [Step 8: VLang parity, Studio extended, and 49 enterprise components](#step-8-vlang-parity-studio-extended-and-49-enterprise-components)
 - [Step 9: Reactive state, two-way binding, and OS persistence](#step-9-reactive-state-two-way-binding-and-os-persistence)
 - [Step 10: Menus, context menus, SweetAlert2 `fire()`, modals, and file pickers](#step-10-menus-context-menus-sweetalert2-fire-modals-and-file-pickers)
 - [Step 11: 310 built-in themes and 167 FX shader themes](#step-11-310-built-in-themes-and-167-fx-shader-themes)
@@ -704,9 +704,10 @@ if (import.meta.main) win.run();
 
 ---
 
-## Step 8: VLang parity, Studio extended, and 35 enterprise components
+<a id="step-8-vlang-parity-studio-extended-and-35-enterprise-components"></a>
+## Step 8: VLang parity, Studio extended, and 49 enterprise components
 
-> 📖 **Learn more:** [Enterprise Components (`SIMPLEGUI_API.md`)](../SIMPLEGUI_API.md#enterprise-components-muiant-style-only-what-simplegui-did-not-already-have) · [VLang Parity & Studio Controls (`SIMPLEGUI_API.md#dashboard-controls`)](../SIMPLEGUI_API.md#dashboard-controls) · Interactive Demo: `bun run demos/27_enterprise_components_demo.ts`
+> 📖 **Learn more:** [Enterprise Components (`SIMPLEGUI_API.md`)](../SIMPLEGUI_API.md#enterprise-components-muiant-style-only-what-simplegui-did-not-already-have) · [VLang Parity & Studio Controls (`SIMPLEGUI_API.md#dashboard-controls`)](../SIMPLEGUI_API.md#dashboard-controls) · Interactive Demos: `bun run demos/27_enterprise_components_demo.ts` · `bun run demos/28_nextgen_rad_components_demo.ts`
 
 ### 1. VLang Parity & Studio Extended Controls (`SimpleWindow`)
 
@@ -718,7 +719,7 @@ if (import.meta.main) win.run();
 | **Layout & Cards** | `addSplitPane(idOrLeft?, leftOrRight?, rightOrOpts?, opts?)`, `addAccordionGroup(items[], opts?)`, `addKanbanBoard(idOrCols, colsOrCb?, onMove?, opts?)`, `addKeyValueCard(id, title, keys[], vals[])`, `addPropertyGrid(id, props, opts?)`, `addResourceMonitor(...)`, `addJsonTree(...)`, `addTerminalView(...)`, `addCarousel(...)` / `addSlideshow(...)` | Drag-and-drop Kanban boards, splitters, property inspectors, JSON trees, terminal views |
 | **Named Shorthands** | `inputNamed(id, ph?, def?, cb?)`, `textareaNamed(id, ph?, def?, cb?)`, `tableNamed(id, headers, rows, cb?)`, `addToggle(id, label, checked?)`, `addNumberInput(id, min?, max?, val?)` | Explicit-ID VLang parity helpers |
 
-### 2. All 35 Enterprise Components (`src/simplegui_components.ts`)
+### 2. All 49 Enterprise Components (`src/simplegui_components.ts`)
 
 Every component accepts `UIOpts` (`{ id, width, height, onChange, onClick, ... }`), can also be invoked generically with `win.ui("<type>", cfg)`, and exposes runtime methods via `win.uiCall(id, method, ...args)`:
 
@@ -726,8 +727,11 @@ Every component accepts `UIOpts` (`{ id, width, height, onChange, onClick, ... }
 |---|---|---|
 | **Feedback & Surfaces (5)** | `skeleton(opts)`, `paper(title, text, opts)`, `emptyState(title, text, opts)`, `result(status, title, subtitle, opts)`, `backdrop(opts)` | `skeleton({ variant: "text"\|"circular"\|"rect"\|"rounded", lines, animation })`; `result("success"\|"error"\|"404", ...)`; `showBackdrop(id)` / `hideBackdrop(id)` |
 | **Navigation & Overlays (11 + alias)** | `appBar(title, items, opts)`, `bottomNav(items, opts)`, `fab(icon, opts)`, `speedDial(actions, opts)`, `backToTop(opts)`, `scrollProgress(opts)`, `drawer(title, opts)`, `popover(label, opts)`, `hoverCard(label, opts)`, `popconfirm(label, title, opts)`, `tour(steps, opts)`, `anchorLinks(links, opts)` | `drawer` (`anchor: "left"\|"right"\|"top"\|"bottom"`, `items`, `html`, `trigger`, `open`) + `openDrawer`/`closeDrawer`/`toggleDrawer`; `tour(steps)` + `startTour(id, step?)` / `stopTour(id)`; `popconfirm` emits `true`/`false` on `onChange` |
-| **Enterprise Inputs (8)** | `autocomplete(options, opts)`, `cascader(options, opts)`, `treeSelect(options, opts)`, `mentions(options, opts)`, `signaturePad(opts)`, `richText(opts)`, `copyButton(label, text, opts)`, `loadingButton(label, opts)` | `autocomplete` (`multiple`, `freeSolo`, `limitTags`, `{ label, value, group, disabled }`); `cascader` (`{ label, value, children }`); `treeSelect` (`multiple`, `leafOnly`, `expandAll`); `copyButton` (`text` or `{ target: "#id" }`); `loadingButton` + `setLoading(id, bool)` |
-| **Data Display (11)** | `chips(chips, opts)`, `avatarGroup(avatars, opts)`, `descriptions(title, items, opts)`, `statistic(title, value, opts)`, `countdown(title, opts)`, `watermark(mark, content, opts)`, `masonry(items, opts)`, `imageCompare(before, after, opts)`, `marquee(items, opts)`, `typography(variant, text, opts)`, `virtualList(items, opts)` | `statistic` (`prefix`, `suffix`, `trend`, `precision`, `animate`); `countdown` (`seconds` or `target`, `uiCall(id, "reset", secs)`); `descriptions` (`columns`, `bordered`); `virtualList` (`itemHeight`, `search: true` for 100k+ items) |
+| **Enterprise Inputs (9)** | `autocomplete(options, opts)`, `cascader(options, opts)`, `treeSelect(options, opts)`, `mentions(options, opts)`, `signaturePad(opts)`, `richText(opts)`, `copyButton(label, text, opts)`, `loadingButton(label, opts)`, `unitInput(val, opts)` | `autocomplete` (`multiple`, `freeSolo`, `limitTags`); `unitInput` (`preset: "duration"\|"bytes"\|"length"\|"temperature"\|"frequency"`, emits normalized `baseUnit` + `convertUnitValue`) |
+| **Data Display (12)** | `chips(chips, opts)`, `avatarGroup(avatars, opts)`, `descriptions(title, items, opts)`, `statistic(title, value, opts)`, `countdown(title, opts)`, `watermark(mark, content, opts)`, `masonry(items, opts)`, `imageCompare(before, after, opts)`, `marquee(items, opts)`, `typography(variant, text, opts)`, `virtualList(items, opts)`, `qrCode(text, opts)` | `virtualList` (`itemHeight`, `search: true` for 100k+ items); `qrCode` (zero-dep ISO/IEC 18004 SVG + `encodeQrSvg(text)`) |
+| **AI & Power Dev (7)** | `chatThread(msgs, opts)` (`addChatView`), `promptComposer(opts)`, `logViewer(logs, opts)`, `queryBuilder(fields, opts)` (`filterBuilder`), `nodeGraph(nodes, edges, opts)` (`flowCanvas`), `cronBuilder(expr, opts)` (`schedulePicker`), `hexViewer(data, opts)` (`byteInspector`) | `appendChatMessage`/`appendStreamChunk`/`finishChatStream`; `setPromptGenerating`; `compileQueryPredicate` + `compileQuerySql`; `describeCron` + `getNextCronRuns` |
+| **Grids, Charts & Media (5)** | `spreadsheetGrid(cols, rows, opts)` (`editableTable`), `multiSeriesChart(series, opts)`, `ganttTimeline(tasks, opts)` (`ganttChart`), `imageCropper(src, opts)` (`redactor`), `micRecorder(opts)` (`audioRecorder`) | `spreadsheetGrid` (inline edit, TSV/Excel copy-paste, sticky columns, dirty tracking); `multiSeriesChart` (legend toggles, crosshair tooltip, thresholds); `micRecorder` (16-bit PCM WAV) |
+| **1-Line Window DX (4)** | `autoForm(schema, onSubmit, opts)`, `enableUndoRedo(opts)` (`undoStack`), `addShortcutHelpModal(opts)` (`hotkeyHelpModal`), `addHealthPill(label, checkFn, opts)` (`healthIndicator`) | Declarative schema forms + validation, `Ctrl/Cmd+Z` snapshot history, auto-discovered `<kbd>` shortcut overlay (`Ctrl+/`), and background service latency health pill |
 
 ### 3. Highlighted Enterprise Component Recipes
 

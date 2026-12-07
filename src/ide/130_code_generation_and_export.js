@@ -180,6 +180,7 @@
 
 		function generateHTMLCode() {
 			const esc = (v) => String(v === undefined || v === null ? "" : v).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+			const escHtml = esc;
 			const safeCss = (v, fb) => {
 				if (v === undefined || v === null || v === "") return fb;
 				const s = String(v).trim();
@@ -498,6 +499,95 @@
 					html += "    <div style=\"flex:1; display:flex; align-items:center; justify-content:space-between; padding:0 12px;\"><span style=\"font-size:14px; cursor:pointer; opacity:0.7;\">❮</span><div style=\"text-align:center;\"><div style=\"font-size:13px; font-weight:700; color:#38bdf8;\">" + (text || "Slide 1") + "</div><div style=\"font-size:9px; opacity:0.65;\">Carousel Container</div></div><span style=\"font-size:14px; cursor:pointer; opacity:0.7;\">❯</span></div>\n";
 					html += "    <div style=\"padding:4px 10px; background:rgba(0,0,0,0.2); border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; font-size:9px; opacity:0.8;\"><span>1 / 3</span><span>● ○ ○</span></div>\n";
 					html += "  </div>\n";
+				} else if (c.control_type === "chat_thread") {
+					const msgs = (rawText || "Assistant: Ready to inspect your pipeline! | User: Summarize P99 latency").split("|").map(s => s.trim()).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; overflow:hidden;\">\n";
+					html += "    <header style=\"padding:6px 12px; background:rgba(0,0,0,0.25); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; font-size:11px;\"><strong style=\"color:#38bdf8;\">💬 Chat Thread</strong><span style=\"color:#10b981; font-size:10px;\">● Streaming</span></header>\n";
+					html += "    <div style=\"flex:1; padding:10px; display:flex; flex-direction:column; gap:8px; overflow-y:auto;\">" + msgs.map((m, idx) => {
+						const isUser = /^user\s*:/i.test(m) || (!/^assistant\s*:/i.test(m) && idx % 2 === 1);
+						const bodyTxt = escHtml(m.replace(/^(assistant|user|system)\s*:\s*/i, ""));
+						return "<article style=\"align-self:" + (isUser ? "flex-end" : "flex-start") + "; max-width:85%; padding:6px 10px; border-radius:10px; background:" + (isUser ? "#0284c7" : "rgba(255,255,255,0.07)") + "; color:" + (isUser ? "#fff" : "inherit") + "; font-size:11px;\">" + bodyTxt + "</article>";
+					}).join("") + "</div>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "prompt_composer") {
+					const slashChips = (rawText || "/explain,/sql,/fix").split(",").map(s => escHtml(s.trim())).filter(Boolean);
+					html += "  <div id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; padding:8px 10px; gap:6px;\">\n";
+					html += "    <div style=\"display:flex; gap:4px; flex-wrap:wrap;\">" + slashChips.map(ch => "<span style=\"background:rgba(56,189,248,0.16); color:#38bdf8; padding:1px 7px; border-radius:999px; font-family:monospace; font-size:10px;\">" + ch + "</span>").join("") + "</div>\n";
+					html += "    <div style=\"display:flex; gap:6px; flex:1; align-items:center;\"><input type=\"text\" class=\"input-ctrl\"" + disAttr + " placeholder=\"" + escHtml(c.placeholder || "Ask assistant or type / for commands...") + "\" style=\"flex:1;\"><button type=\"button\" class=\"btn-ctrl\" style=\"padding:6px 12px; background:#0284c7; color:#fff; font-size:11px;\">Send ↵</button></div>\n";
+					html += "  </div>\n";
+				} else if (c.control_type === "log_viewer") {
+					const lines = (rawText || "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout").split("|").map(s => s.trim()).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:#0d1117; flex-direction:column; align-items:stretch; overflow:hidden;\">\n";
+					html += "    <header style=\"padding:5px 10px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; font-size:10px;\"><strong>📜 Log Viewer</strong><span>INFO · WARN · ERROR</span></header>\n";
+					html += "    <pre style=\"flex:1; margin:0; padding:8px 10px; font-family:monospace; font-size:11px; overflow:auto; color:#e2e8f0;\">" + lines.map(ln => escHtml(ln)).join("\n") + "</pre>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "query_builder") {
+					const qExpr = rawText || "status = active AND latency_ms < 250";
+					const rules = qExpr.split(/\b(?:AND|OR)\b/i).map(s => escHtml(s.trim())).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; justify-content:space-between; padding:8px 10px;\">\n";
+					html += "    <div style=\"display:flex; justify-content:space-between; font-size:10px;\"><strong style=\"color:#38bdf8;\">🔎 Query Builder (AND/OR)</strong><span>+ Rule</span></div>\n";
+					html += "    <div style=\"display:flex; flex-direction:column; gap:4px;\">" + rules.map(r => "<div style=\"background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:3px 8px; font-family:monospace; font-size:10px;\">" + r + "</div>").join("") + "</div>\n";
+					html += "    <code style=\"background:#0d1117; color:#a7f3d0; padding:4px 8px; border-radius:4px; font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;\">WHERE " + escHtml(qExpr) + "</code>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "node_graph") {
+					const dagNodes = (rawText || "Ingest Stream -> Schema Guard -> SQLite WAL Sink").split("->").map(s => escHtml(s.trim())).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:#0f172a; position:relative; overflow:hidden; padding:10px; justify-content:space-around;\">\n";
+					html += "    " + dagNodes.map((dn, idx) => (idx > 0 ? "<span style=\"color:#38bdf8; font-weight:700;\">⟶</span>" : "") + "<div style=\"background:#1e293b; border:1px solid #38bdf8; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:700;\">" + dn + "</div>").join("") + "\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "cron_builder") {
+					const cronFields = (rawText || "*/15 * * * *").trim().split(/\s+/);
+					const cronNames = ["MIN", "HOUR", "DOM", "MON", "DOW"];
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; justify-content:space-between; padding:8px 10px;\">\n";
+					html += "    <div style=\"display:flex; justify-content:space-between; font-size:11px;\"><strong>⏱️ Cron Schedule</strong><code style=\"color:#10b981;\">" + escHtml(rawText || "*/15 * * * *") + "</code></div>\n";
+					html += "    <div style=\"display:grid; grid-template-columns:repeat(5,1fr); gap:6px;\">" + cronNames.map((nm, idx) => "<div style=\"background:rgba(0,0,0,0.28); border:1px solid rgba(56,189,248,0.3); border-radius:5px; padding:4px; text-align:center;\"><div style=\"font-family:monospace; font-weight:700; color:#38bdf8;\">" + escHtml(cronFields[idx] || "*") + "</div><div style=\"font-size:9px; opacity:0.65;\">" + nm + "</div></div>").join("") + "</div>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "hex_viewer") {
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:#0d1117; flex-direction:column; align-items:stretch; overflow:hidden;\">\n";
+					html += "    <header style=\"padding:5px 10px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); font-family:monospace; font-size:10px; color:#94a3b8;\">🧬 OFFSET   | HEX BYTES                         | ASCII</header>\n";
+					html += "    <pre style=\"flex:1; margin:0; padding:8px 10px; font-family:monospace; font-size:11px; color:#38bdf8; overflow:auto;\">00000000 | " + escHtml(rawText || "CAFEBABE 00000034 42554E5F 52414400") + " | BUN_RAD</pre>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "health_pill") {
+					const hpParts = (rawText || "API Healthy · 14ms").split(/·|\|/);
+					html += "  <div id=\"" + safeId + "\" class=\"control-item\" style=\"" + posStyle + "\">\n";
+					html += "    <span style=\"display:inline-flex; align-items:center; justify-content:space-between; gap:8px; width:100%; height:100%; padding:0 12px; border-radius:999px; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.4); font-size:11px;\"><span style=\"display:inline-flex; align-items:center; gap:6px;\"><span style=\"width:8px; height:8px; border-radius:50%; background:#10b981; box-shadow:0 0 8px #10b981;\"></span><strong>" + escHtml((hpParts[0] || "Healthy").trim()) + "</strong></span><code style=\"color:#10b981; font-weight:700;\">" + escHtml((hpParts[1] || "14ms").trim()) + "</code></span>\n";
+					html += "  </div>\n";
+				} else if (c.control_type === "spreadsheet_grid") {
+					const sRows = (rawText || "Service,RPS,Errors,Budget | Auth API,1420,2,=B1*0.05").split("|").map(r => r.trim().split(","));
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; overflow:auto;\">\n";
+					html += "    <div style=\"padding:4px 8px; background:rgba(0,0,0,0.25); border-bottom:1px solid rgba(255,255,255,0.1); font-family:monospace; font-size:10px; color:#10b981;\">fx =B1*0.05</div>\n";
+					html += "    <table style=\"width:100%; border-collapse:collapse; font-size:11px;\"><tbody>" + sRows.map((r, ri) => "<tr>" + r.map(cell => "<td style=\"padding:4px 8px; border:1px solid rgba(255,255,255,0.08); font-weight:" + (ri === 0 ? "700" : "400") + ";\">" + escHtml(cell.trim()) + "</td>").join("") + "</tr>").join("") + "</tbody></table>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "multi_series_chart") {
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; padding:8px 10px;\">\n";
+					html += "    <div style=\"display:flex; justify-content:space-between; font-size:10px;\"><span>📈 " + escHtml(rawText || "Multi-Series Telemetry") + "</span><span style=\"color:#f87171;\">SLA Threshold</span></div>\n";
+					html += "    <svg viewBox=\"0 0 240 80\" style=\"width:100%; flex:1;\"><line x1=\"0\" y1=\"22\" x2=\"240\" y2=\"22\" stroke=\"#f87171\" stroke-dasharray=\"4 3\"/><polyline points=\"0,62 60,54 120,58 180,48 240,52\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\"/><polyline points=\"0,38 60,18 120,30 180,14 240,26\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2\"/></svg>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "gantt_timeline") {
+					const gTasks = (rawText || "Schema Freeze (100%) -> API Canary (65%) -> GA Cutover (20%)").split("->").map(s => escHtml(s.trim())).filter(Boolean);
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; align-items:stretch; padding:8px 10px; gap:6px;\">\n";
+					html += "    <strong style=\"font-size:11px; color:#38bdf8;\">📅 Gantt Timeline</strong>\n";
+					html += "    " + gTasks.map((gt, idx) => "<div style=\"display:flex; align-items:center; gap:8px; font-size:10px;\"><span style=\"width:40%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;\">" + gt + "</span><div style=\"flex:1; height:10px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden;\"><div style=\"width:" + Math.max(20, 100 - idx * 35) + "%; height:100%; background:#38bdf8;\"></div></div></div>").join("") + "\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "qr_code") {
+					html += "  <figure id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; flex-direction:column; justify-content:center; padding:8px; gap:6px;\">\n";
+					html += "    <svg viewBox=\"0 0 21 21\" style=\"width:110px; height:110px; background:#fff; padding:4px; border-radius:6px;\"><rect x=\"1\" y=\"1\" width=\"7\" height=\"7\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><rect x=\"3\" y=\"3\" width=\"3\" height=\"3\" fill=\"#0f172a\"/><rect x=\"13\" y=\"1\" width=\"7\" height=\"7\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><rect x=\"15\" y=\"3\" width=\"3\" height=\"3\" fill=\"#0f172a\"/><rect x=\"1\" y=\"13\" width=\"7\" height=\"7\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"1.5\"/><rect x=\"3\" y=\"15\" width=\"3\" height=\"3\" fill=\"#0f172a\"/><rect x=\"10\" y=\"10\" width=\"3\" height=\"3\" fill=\"#0f172a\"/></svg>\n";
+					html += "    <figcaption style=\"font-family:monospace; font-size:10px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;\">" + escHtml(rawText || "https://rad.example.com/pair") + "</figcaption>\n";
+					html += "  </figure>\n";
+				} else if (c.control_type === "unit_input") {
+					const um = (rawText || "512 MB").trim().match(/^([+-]?\d+(?:\.\d+)?)\s*(.*)$/);
+					const uVal = escHtml(um ? um[1] : "512");
+					const uUnit = escHtml((um && um[2] ? um[2].trim() : "MB") || "MB");
+					html += "  <div id=\"" + safeId + "\" class=\"control-item\" style=\"" + posStyle + "\">\n";
+					html += "    <div style=\"display:flex; width:100%; height:100%; border:1px solid rgba(255,255,255,0.15); border-radius:6px; overflow:hidden;\"><input type=\"number\"" + disAttr + " value=\"" + uVal + "\" class=\"input-ctrl\" style=\"border:none; border-radius:0; flex:1;\"><span style=\"display:inline-flex; align-items:center; padding:0 10px; background:rgba(56,189,248,0.18); color:#38bdf8; font-weight:700; font-size:11px;\">" + uUnit + "</span></div>\n";
+					html += "  </div>\n";
+				} else if (c.control_type === "image_cropper") {
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:#0f172a; flex-direction:column; justify-content:center; padding:10px;\">\n";
+					html += "    <div style=\"width:80%; height:72%; border:2px dashed #38bdf8; display:flex; align-items:center; justify-content:center; font-size:11px; color:#38bdf8;\">✂️ " + escHtml(rawText || "16:9 Crop + Redact") + "</div>\n";
+					html += "  </section>\n";
+				} else if (c.control_type === "mic_recorder") {
+					html += "  <section id=\"" + safeId + "\" class=\"control-item rad-card\" style=\"" + posStyle + " background:" + (c_bg !== "transparent" ? c_bg : "#1e293b") + "; justify-content:space-between; padding:8px 12px; gap:10px;\">\n";
+					html += "    <span style=\"display:inline-flex; align-items:center; gap:8px; font-family:monospace; font-size:11px;\"><span style=\"width:10px; height:10px; border-radius:50%; background:#ef4444;\"></span>" + escHtml(rawText || "00:14 · Ready to record") + "</span><button type=\"button\" class=\"btn-ctrl\" style=\"padding:4px 10px; background:#ef4444; color:#fff; font-size:10px;\">🎙️ Record</button>\n";
+					html += "  </section>\n";
 				} else {
 					html += "  <div class=\"control-item\" style=\"" + posStyle + "\">\n";
 					html += "    <div id=\"" + safeId + "\" style=\"width:100%; height:100%; background-color:" + c_bg + "; color:" + c_fg + "; padding:6px; border-radius:6px;\">" + text + "</div>\n";
@@ -691,6 +781,25 @@ wv.bind("backendAlert", (msg: string) => {
 					}
 				}
 			});
+
+			const round2WidgetTypes = new Set([
+				"chat_thread", "prompt_composer", "log_viewer", "query_builder",
+				"node_graph", "cron_builder", "hex_viewer", "health_pill",
+				"spreadsheet_grid", "multi_series_chart", "gantt_timeline", "qr_code",
+				"unit_input", "image_cropper", "mic_recorder"
+			]);
+			const activeRound2Controls = (formSpec.controls || []).filter(c => c && round2WidgetTypes.has(String(c.control_type || "")));
+			if (activeRound2Controls.length > 0) {
+				code += '\n// ==========================================\n';
+				code += '// 🤖 AI, DEVOPS, GRID & SMART MEDIA WIDGETS (' + activeRound2Controls.length + ' control(s))\n';
+				code += '// ==========================================\n';
+				activeRound2Controls.forEach(c => {
+					const cleanType = String(c.control_type || "").replace(/[^a-z0-9_]/gi, "_");
+					const idLit = JSON.stringify(String(c.id || ""));
+					const textLit = JSON.stringify(String(c.text || ""));
+					code += '// SimpleWindow parity: win.add_' + cleanType + '(' + idLit + ', ' + textLit + ')\n';
+				});
+			}
 
 			if (customHandlers.length > 0) {
 				code += '\n// ==========================================\n';

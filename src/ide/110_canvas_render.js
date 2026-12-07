@@ -61,6 +61,7 @@
 		function renderControlContent(ctrl, div) {
 			div.innerHTML = "";
 			const esc = (v) => String(v === undefined || v === null ? "" : v).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+			const escHtml = esc;
 			const safeCss = (v, fb) => {
 				if (v === undefined || v === null || v === "") return fb;
 				const s = String(v).trim();
@@ -681,6 +682,305 @@
 				div.style.alignItems = "stretch";
 				div.style.overflow = "hidden";
 				div.innerHTML = "<div style='flex:1; display:flex; align-items:center; justify-content:space-between; padding:0 8px;'><span style='font-size:12px; cursor:pointer;'>❮</span><div style='text-align:center;'><span style='font-weight:bold; font-size:11px; color:var(--accent);'>" + (text || "Slide 1") + "</span><div style='font-size:9px; opacity:0.7;'>Carousel View</div></div><span style='font-size:12px; cursor:pointer;'>❯</span></div><div style='padding:2px 8px; background:rgba(0,0,0,0.2); display:flex; justify-content:space-between; font-size:9px; opacity:0.8;'><span>1 / 3</span><span>● ○ ○</span></div>";
+			} else if (type === "chat_thread") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.overflow = "hidden";
+				const rawMsgs = (rawText || "Assistant: Ready to inspect your pipeline! | User: Summarize P99 latency").split("|").map(s => s.trim()).filter(Boolean);
+				const bubbles = rawMsgs.slice(0, 4).map((m, idx) => {
+					const isUser = /^user\s*:/i.test(m) || (!/^assistant\s*:/i.test(m) && idx % 2 === 1);
+					const cleanMsg = m.replace(/^(assistant|user|system)\s*:\s*/i, "");
+					const roleLbl = isUser ? "You" : "AI Assistant";
+					return "<div style='display:flex; flex-direction:column; align-items:" + (isUser ? "flex-end" : "flex-start") + "; gap:2px;'>" +
+						"<span style='font-size:8px; opacity:0.6; font-weight:700;'>" + roleLbl + "</span>" +
+						"<div style='max-width:86%; padding:5px 9px; border-radius:" + (isUser ? "10px 10px 2px 10px" : "10px 10px 10px 2px") + "; background:" + (isUser ? "var(--accent)" : "rgba(255,255,255,0.07)") + "; color:" + (isUser ? "#ffffff" : "inherit") + "; border:1px solid " + (isUser ? "transparent" : "rgba(255,255,255,0.1)") + "; font-size:10px; line-height:1.35;'>" + escHtml(cleanMsg) + "</div>" +
+						"</div>";
+				}).join("");
+				div.innerHTML = "<div style='padding:5px 10px; background:rgba(0,0,0,0.22); border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; font-size:10px;'><span style='font-weight:700; color:var(--accent);'>💬 Chat Thread</span><span style='font-size:9px; color:#10b981; font-weight:700;'>● Streaming</span></div>" +
+					"<div style='flex:1; padding:8px 10px; display:flex; flex-direction:column; gap:6px; overflow:hidden;'>" + bubbles + "</div>";
+			} else if (type === "prompt_composer") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "6px 8px";
+				div.style.overflow = "hidden";
+				const chips = (rawText || "/explain,/sql,/fix").split(",").map(s => s.trim()).filter(Boolean).slice(0, 4);
+				const chipHtml = chips.map(ch => "<span style='background:rgba(56,189,248,0.16); color:var(--accent); border:1px solid rgba(56,189,248,0.3); padding:1px 6px; border-radius:999px; font-family:monospace; font-size:9px; font-weight:700;'>" + escHtml(ch) + "</span>").join("");
+				const phText = escHtml(ctrl.placeholder || "Ask assistant or type / for commands...");
+				div.innerHTML = "<div style='display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap;'><div style='display:flex; gap:4px; align-items:center;'>" + chipHtml + "</div><span style='font-size:9px; opacity:0.65;'>📎 Context</span></div>" +
+					"<div style='flex:1; padding:5px 2px; font-size:10px; opacity:0.75; display:flex; align-items:center;'>" + phText + "</div>" +
+					"<div style='display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.08); padding-top:4px;'><span style='font-size:9px; opacity:0.55; font-family:monospace;'>⌘ + Enter</span><span style='background:var(--accent); color:#ffffff; padding:2px 9px; border-radius:5px; font-size:9px; font-weight:700;'>✨ Send ↵</span></div>";
+			} else if (type === "log_viewer") {
+				div.style.backgroundColor = ctrl.background_color && ctrl.background_color !== "transparent" ? safeCss(ctrl.background_color, "#0d1117") : "#0d1117";
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.overflow = "hidden";
+				const logLines = (rawText || "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout").split("|").map(s => s.trim()).filter(Boolean);
+				const rowsHtml = logLines.slice(0, 5).map((ln, idx) => {
+					const isErr = /\[ERROR\]|\bERR\b/i.test(ln);
+					const isWarn = !isErr && /\[WARN\]|\bWARN\b/i.test(ln);
+					const col = isErr ? "#f87171" : (isWarn ? "#fbbf24" : "#38bdf8");
+					const ts = "12:04:0" + (idx + 1) + ".14" + idx;
+					return "<div style='display:flex; gap:6px; font-family:monospace; font-size:9.5px; padding:2px 8px; border-bottom:1px solid rgba(255,255,255,0.04); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>" +
+						"<span style='opacity:0.45; color:#94a3b8;'>" + ts + "</span>" +
+						"<span style='color:" + col + "; font-weight:600;'>" + escHtml(ln) + "</span></div>";
+				}).join("");
+				div.innerHTML = "<div style='padding:4px 8px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; font-size:9px;'>" +
+					"<span style='font-weight:700; color:#e2e8f0;'>📜 Log Stream</span>" +
+					"<div style='display:flex; gap:3px;'><span style='background:rgba(56,189,248,0.2); color:#38bdf8; padding:1px 5px; border-radius:3px; font-weight:700;'>INFO</span><span style='background:rgba(251,191,36,0.2); color:#fbbf24; padding:1px 5px; border-radius:3px; font-weight:700;'>WARN</span><span style='background:rgba(248,113,113,0.2); color:#f87171; padding:1px 5px; border-radius:3px; font-weight:700;'>ERR</span></div></div>" +
+					"<div style='flex:1; padding:4px 0; overflow:hidden;'>" + rowsHtml + "</div>";
+			} else if (type === "query_builder") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "6px 8px";
+				div.style.overflow = "hidden";
+				const expr = rawText || "status = active AND latency_ms < 250";
+				const clauses = expr.split(/\b(?:AND|OR)\b/i).map(s => s.trim()).filter(Boolean).slice(0, 3);
+				const joiner = /\bOR\b/i.test(expr) ? "OR" : "AND";
+				const rulesHtml = clauses.map((cl) => "<div style='display:flex; align-items:center; gap:4px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:5px; padding:3px 6px; font-size:9.5px; font-family:monospace;'><span style='color:var(--accent); font-weight:700;'>●</span><span style='flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'>" + escHtml(cl) + "</span><span style='opacity:0.45;'>✕</span></div>").join("");
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; align-items:center; font-size:9px;'><div style='display:flex; gap:3px; align-items:center;'><span style='background:var(--accent); color:#fff; padding:1px 6px; border-radius:4px; font-weight:700;'>" + joiner + "</span><span style='background:rgba(255,255,255,0.08); padding:1px 6px; border-radius:4px; opacity:0.7;'>" + (joiner === "AND" ? "OR" : "AND") + "</span></div><span style='color:var(--accent); font-weight:700;'>+ Rule</span></div>" +
+					"<div style='display:flex; flex-direction:column; gap:4px; margin:4px 0; overflow:hidden;'>" + rulesHtml + "</div>" +
+					"<div style='background:#0d1117; color:#a7f3d0; border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:3px 6px; font-family:monospace; font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>SQL: WHERE " + escHtml(expr) + "</div>";
+			} else if (type === "node_graph") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#0f172a");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.position = "relative";
+				div.style.overflow = "hidden";
+				const nodes = (rawText || "Ingest Stream -> Schema Guard -> SQLite WAL Sink").split("->").map(s => s.trim()).filter(Boolean);
+				const n0 = escHtml(nodes[0] || "Source");
+				const n1 = escHtml(nodes[1] || "Transform");
+				const n2 = escHtml(nodes[2] || "Sink");
+				div.innerHTML = "<div style='width:100%; height:100%; position:relative; background-image:radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px); background-size:14px 14px;'>" +
+					"<div style='position:absolute; top:5px; left:8px; font-size:9px; font-weight:700; color:var(--accent); opacity:0.9;'>🕸️ DAG Pipeline</div>" +
+					"<svg viewBox='0 0 300 140' preserveAspectRatio='none' style='position:absolute; inset:0; width:100%; height:100%; pointer-events:none;'>" +
+					"<path d='M 92 46 C 120 46, 108 74, 132 74' fill='none' stroke='#38bdf8' stroke-width='2'/>" +
+					"<polygon points='134,74 127,70 127,78' fill='#38bdf8'/>" +
+					"<path d='M 206 74 C 226 74, 214 104, 234 104' fill='none' stroke='#10b981' stroke-width='2'/>" +
+					"<polygon points='236,104 229,100 229,108' fill='#10b981'/>" +
+					"</svg>" +
+					"<div style='position:absolute; left:4%; top:24%; width:27%; background:#1e293b; border:1px solid #38bdf8; border-radius:6px; padding:4px 6px; font-size:9px; font-weight:700; box-shadow:0 4px 10px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:space-between;'><span style='overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'>" + n0 + "</span><span style='width:6px; height:6px; border-radius:50%; background:#38bdf8; flex-shrink:0;'></span></div>" +
+					"<div style='position:absolute; left:38%; top:43%; width:28%; background:#1e293b; border:1px solid #a855f7; border-radius:6px; padding:4px 6px; font-size:9px; font-weight:700; box-shadow:0 4px 10px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:space-between;'><span style='width:6px; height:6px; border-radius:50%; background:#38bdf8; flex-shrink:0;'></span><span style='overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 3px;'>" + n1 + "</span><span style='width:6px; height:6px; border-radius:50%; background:#10b981; flex-shrink:0;'></span></div>" +
+					"<div style='position:absolute; right:4%; top:63%; width:26%; background:#1e293b; border:1px solid #10b981; border-radius:6px; padding:4px 6px; font-size:9px; font-weight:700; box-shadow:0 4px 10px rgba(0,0,0,0.35); display:flex; align-items:center; gap:4px;'><span style='width:6px; height:6px; border-radius:50%; background:#10b981; flex-shrink:0;'></span><span style='overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'>" + n2 + "</span></div>" +
+					"</div>";
+			} else if (type === "cron_builder") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "7px 9px";
+				div.style.overflow = "hidden";
+				const parts = (rawText || "*/15 * * * *").trim().split(/\s+/);
+				const labels = ["MIN", "HOUR", "DOM", "MON", "DOW"];
+				const boxes = labels.map((lb, idx) => {
+					const v = escHtml(parts[idx] || "*");
+					return "<div style='flex:1; background:rgba(0,0,0,0.28); border:1px solid rgba(56,189,248,0.3); border-radius:5px; padding:4px 2px; text-align:center;'><div style='font-family:monospace; font-size:11px; font-weight:800; color:var(--accent);'>" + v + "</div><div style='font-size:8px; opacity:0.6; font-weight:700;'>" + lb + "</div></div>";
+				}).join("");
+				const humanDesc = parts[0] && parts[0].indexOf("*/") === 0 ? ("Every " + escHtml(parts[0].slice(2)) + " min") : "Scheduled Cron";
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; align-items:center; font-size:10px;'><span style='font-weight:700;'>⏱️ Cron Schedule</span><span style='background:rgba(16,185,129,0.18); color:#10b981; padding:1px 7px; border-radius:999px; font-size:9px; font-weight:700;'>" + humanDesc + "</span></div>" +
+					"<div style='display:flex; gap:5px; margin:5px 0;'>" + boxes + "</div>" +
+					"<div style='font-size:9px; font-family:monospace; opacity:0.75; display:flex; justify-content:space-between;'><span>Next: 2026-07-22 12:15 UTC</span><span>UTC ✓</span></div>";
+			} else if (type === "hex_viewer") {
+				div.style.backgroundColor = ctrl.background_color && ctrl.background_color !== "transparent" ? safeCss(ctrl.background_color, "#0d1117") : "#0d1117";
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.overflow = "hidden";
+				const cleanHex = (rawText || "CAFEBABE0000003442554E5F52414400").replace(/[^0-9a-fA-F]/g, "").toUpperCase() || "CAFEBABE00000034";
+				const bytes = [];
+				for (let bi = 0; bi < Math.min(cleanHex.length, 32); bi += 2) {
+					bytes.push(cleanHex.slice(bi, bi + 2).padEnd(2, "0"));
+				}
+				while (bytes.length < 16) bytes.push("00");
+				const fmtRow = (arr, off) => {
+					const hexStr = arr.map((b, i) => "<span style='" + (off === 0 && i < 4 ? "color:#38bdf8; font-weight:700;" : "color:#e2e8f0;") + "'>" + escHtml(b) + "</span>").join(" ");
+					const ascStr = arr.map(b => {
+						const code = parseInt(b, 16);
+						return (code >= 32 && code <= 126) ? escHtml(String.fromCharCode(code)) : ".";
+					}).join("");
+					return "<div style='display:flex; justify-content:space-between; gap:8px; padding:2px 8px; font-family:monospace; font-size:9.5px; border-bottom:1px solid rgba(255,255,255,0.04);'>" +
+						"<span style='color:#64748b;'>" + String(off).padStart(8, "0") + "</span>" +
+						"<span style='flex:1; white-space:nowrap; overflow:hidden;'>" + hexStr + "</span>" +
+						"<span style='color:#10b981; letter-spacing:1px;'>" + ascStr + "</span></div>";
+				};
+				div.innerHTML = "<div style='padding:4px 8px; background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; font-family:monospace; font-size:9px; color:#94a3b8;'><span>🧬 OFFSET</span><span>00 01 02 03 04 05 06 07</span><span>ASCII</span></div>" +
+					"<div style='flex:1; padding:3px 0; overflow:hidden;'>" + fmtRow(bytes.slice(0, 8), 0) + fmtRow(bytes.slice(8, 16), 8) + "</div>";
+			} else if (type === "health_pill") {
+				div.style.backgroundColor = "transparent";
+				div.style.border = "none";
+				const segs = (rawText || "API Healthy · 14ms").split(/·|\|/);
+				const mainLbl = escHtml((segs[0] || "Healthy").trim());
+				const latLbl = escHtml((segs[1] || "14ms").trim());
+				div.innerHTML = "<div style='display:inline-flex; align-items:center; justify-content:space-between; gap:8px; width:100%; height:100%; padding:0 10px; border-radius:999px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.38); font-size:10.5px;'>" +
+					"<div style='display:flex; align-items:center; gap:6px; overflow:hidden;'><span style='width:8px; height:8px; border-radius:50%; background:#10b981; box-shadow:0 0 8px #10b981; flex-shrink:0;'></span><span style='font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>" + mainLbl + "</span></div>" +
+					"<span style='font-family:monospace; font-size:9.5px; font-weight:700; color:#10b981; background:rgba(16,185,129,0.18); padding:1px 6px; border-radius:999px; flex-shrink:0;'>" + latLbl + "</span></div>";
+			} else if (type === "spreadsheet_grid") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.overflow = "hidden";
+				const rawLines = (rawText || "Service,RPS,Errors,Budget | Auth API,1420,2,=B1*0.05 | Billing,890,0,=B2*0.05").split("|").map(s => s.trim()).filter(Boolean);
+				const parsedRows = rawLines.map(r => r.split(",").map(c => c.trim()));
+				const colCount = Math.max(4, (parsedRows[0] || []).length);
+				const colLetters = Array.from({ length: Math.min(colCount, 6) }, (_, i) => String.fromCharCode(65 + i));
+				let activeFormula = "=B1*0.05";
+				parsedRows.forEach(r => r.forEach(cell => { if (cell.startsWith("=")) activeFormula = cell; }));
+				const hdrCells = "<th style='width:22px; background:rgba(0,0,0,0.3); border-right:1px solid rgba(255,255,255,0.1);'>#</th>" + colLetters.map(L => "<th style='padding:3px 6px; background:rgba(255,255,255,0.06); border-right:1px solid rgba(255,255,255,0.08); text-align:center; font-weight:700; color:var(--accent);'>" + L + "</th>").join("");
+				const bodyRows = parsedRows.slice(0, 4).map((r, rIdx) => {
+					const tds = colLetters.map((_, cIdx) => {
+						const cellVal = r[cIdx] !== undefined ? r[cIdx] : "";
+						const isFormula = cellVal.startsWith("=");
+						return "<td style='padding:3px 6px; border-right:1px solid rgba(255,255,255,0.06); border-top:1px solid rgba(255,255,255,0.06); font-family:" + (isFormula ? "monospace" : "inherit") + "; color:" + (isFormula ? "#10b981" : "inherit") + "; font-weight:" + (rIdx === 0 || isFormula ? "700" : "400") + "; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>" + escHtml(cellVal) + "</td>";
+					}).join("");
+					return "<tr><td style='text-align:center; background:rgba(0,0,0,0.22); opacity:0.65; font-size:8.5px; border-top:1px solid rgba(255,255,255,0.06); border-right:1px solid rgba(255,255,255,0.1);'>" + (rIdx + 1) + "</td>" + tds + "</tr>";
+				}).join("");
+				div.innerHTML = "<div style='padding:3px 8px; background:rgba(0,0,0,0.25); border-bottom:1px solid var(--border-color); display:flex; align-items:center; gap:6px; font-size:9.5px;'><span style='background:rgba(56,189,248,0.2); color:var(--accent); padding:0 5px; border-radius:3px; font-family:monospace; font-weight:800;'>fx</span><span style='font-family:monospace; color:#10b981;'>" + escHtml(activeFormula) + "</span></div>" +
+					"<table style='width:100%; border-collapse:collapse; font-size:9.5px; table-layout:fixed;'><thead><tr>" + hdrCells + "</tr></thead><tbody>" + bodyRows + "</tbody></table>";
+			} else if (type === "multi_series_chart") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "7px 9px";
+				div.style.overflow = "hidden";
+				const seriesParts = (rawText || "P50 Latency: 18,21,19,24,20 | P99 Latency: 42,58,49,64,51").split("|").map(s => s.trim()).filter(Boolean);
+				const s1Name = escHtml(((seriesParts[0] || "Series A").split(":")[0] || "P50").trim());
+				const s2Name = escHtml(((seriesParts[1] || "Series B").split(":")[0] || "P99").trim());
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; align-items:center; font-size:9.5px;'>" +
+					"<div style='display:flex; gap:8px; align-items:center;'><span style='font-weight:700; color:#38bdf8;'>● " + s1Name + "</span><span style='font-weight:700; color:#f59e0b;'>● " + s2Name + "</span></div>" +
+					"<span style='background:rgba(248,113,113,0.16); color:#f87171; border:1px dashed rgba(248,113,113,0.5); padding:0 5px; border-radius:4px; font-size:8.5px; font-weight:700;'>SLA 50ms</span></div>" +
+					"<svg viewBox='0 0 240 90' preserveAspectRatio='none' style='width:100%; flex:1; margin-top:4px;'>" +
+					"<line x1='0' y1='26' x2='240' y2='26' stroke='#f87171' stroke-width='1' stroke-dasharray='4 3'/>" +
+					"<polygon points='0,90 0,68 60,62 120,66 180,56 240,63 240,90' fill='rgba(56,189,248,0.16)'/>" +
+					"<polyline points='0,68 60,62 120,66 180,56 240,63' fill='none' stroke='#38bdf8' stroke-width='2.2'/>" +
+					"<polygon points='0,90 0,42 60,20 120,34 180,14 240,30 240,90' fill='rgba(245,158,11,0.12)'/>" +
+					"<polyline points='0,42 60,20 120,34 180,14 240,30' fill='none' stroke='#f59e0b' stroke-width='2.2'/>" +
+					"</svg>";
+			} else if (type === "gantt_timeline") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.padding = "7px 9px";
+				div.style.gap = "5px";
+				div.style.overflow = "hidden";
+				const tasks = (rawText || "Schema Freeze (100%) -> API Canary (65%) -> GA Cutover (20%)").split("->").map(s => s.trim()).filter(Boolean).slice(0, 4);
+				const barColors = ["#10b981", "#38bdf8", "#a855f7", "#f59e0b"];
+				const rows = tasks.map((t, idx) => {
+					const pctMatch = t.match(/(\d+)\s*%/);
+					const pct = pctMatch ? Math.min(100, Math.max(5, parseInt(pctMatch[1], 10))) : Math.max(20, 100 - idx * 35);
+					const offsetLeft = Math.min(55, idx * 24);
+					const barWidth = Math.max(28, 82 - offsetLeft);
+					const col = barColors[idx % barColors.length];
+					return "<div style='display:flex; align-items:center; gap:6px; font-size:9.5px;'>" +
+						"<span style='width:34%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;'>" + (idx > 0 ? "↳ " : "") + escHtml(t) + "</span>" +
+						"<div style='flex:1; height:14px; background:rgba(255,255,255,0.06); border-radius:4px; position:relative; overflow:hidden;'>" +
+						"<div style='position:absolute; left:" + offsetLeft + "%; width:" + barWidth + "%; height:100%; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden;'><div style='width:" + pct + "%; height:100%; background:" + col + "; border-radius:4px;'></div></div>" +
+						"</div></div>";
+				}).join("");
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; font-size:9.5px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:3px;'><span style='font-weight:700; color:var(--accent);'>📅 Gantt Milestones</span><span style='opacity:0.6; font-family:monospace;'>W1 · W2 · W3 · W4</span></div>" +
+					"<div style='display:flex; flex-direction:column; gap:5px; justify-content:center; flex:1;'>" + rows + "</div>";
+			} else if (type === "qr_code") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "center";
+				div.style.justifyContent = "center";
+				div.style.padding = "6px";
+				div.style.gap = "5px";
+				div.style.overflow = "hidden";
+				const seedStr = rawText || "https://rad.example.com/pair";
+				let seed = 2166136261;
+				for (let si = 0; si < seedStr.length; si++) {
+					seed ^= seedStr.charCodeAt(si);
+					seed = Math.imul(seed, 16777619) >>> 0;
+				}
+				let cellsSvg = "";
+				const isFinder = (r, c, fr, fc) => {
+					const dr = r - fr, dc = c - fc;
+					if (dr < 0 || dr > 6 || dc < 0 || dc > 6) return -1;
+					if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return 1;
+					if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return 1;
+					return 0;
+				};
+				for (let qr = 0; qr < 21; qr++) {
+					for (let qc = 0; qc < 21; qc++) {
+						const f1 = isFinder(qr, qc, 0, 0);
+						const f2 = isFinder(qr, qc, 0, 14);
+						const f3 = isFinder(qr, qc, 14, 0);
+						let on = false;
+						if (f1 !== -1) on = f1 === 1;
+						else if (f2 !== -1) on = f2 === 1;
+						else if (f3 !== -1) on = f3 === 1;
+						else if ((qr === 7 && (qc < 8 || qc > 12)) || (qc === 7 && (qr < 8 || qr > 12))) on = false;
+						else if (qr === 6 || qc === 6) on = ((qr + qc) % 2 === 0);
+						else on = (((seed >> ((qr * 7 + qc * 13) % 24)) ^ (qr * 31 + qc * 17)) & 1) === 1;
+						if (on) cellsSvg += "<rect x='" + (qc + 1) + "' y='" + (qr + 1) + "' width='1' height='1' fill='#0f172a'/>";
+					}
+				}
+				div.innerHTML = "<svg viewBox='0 0 23 23' style='width:min(100%, 132px); height:min(calc(100% - 20px), 132px); background:#ffffff; border-radius:6px; padding:3px; flex-shrink:1;'>" + cellsSvg + "</svg>" +
+					"<div style='font-size:8.5px; font-family:monospace; opacity:0.85; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;'>" + escHtml(seedStr) + "</div>";
+			} else if (type === "unit_input") {
+				div.style.backgroundColor = "transparent";
+				div.style.border = "none";
+				const bg = safeCss(ctrl.background_color, "#1e293b");
+				const uMatch = (rawText || "512 MB").trim().match(/^([+-]?\d+(?:\.\d+)?)\s*(.*)$/);
+				const numPart = escHtml(uMatch ? uMatch[1] : (rawText || "512"));
+				const unitPart = escHtml((uMatch && uMatch[2] ? uMatch[2].trim() : "MB") || "MB");
+				div.innerHTML = "<div style='display:flex; align-items:stretch; width:100%; height:100%; background:" + bg + "; border:1px solid var(--border-color); border-radius:6px; overflow:hidden;'>" +
+					"<div style='flex:1; display:flex; align-items:center; gap:6px; padding:0 8px; font-size:11px;'><span style='opacity:0.65;'>📏</span><span style='font-family:monospace; font-weight:700;'>" + numPart + "</span></div>" +
+					"<div style='display:flex; align-items:center; gap:3px; padding:0 9px; background:rgba(56,189,248,0.16); border-left:1px solid var(--border-color); color:var(--accent); font-size:10px; font-weight:800;'><span>" + unitPart + "</span><span style='font-size:8px;'>▾</span></div></div>";
+			} else if (type === "image_cropper") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#0f172a");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.position = "relative";
+				div.style.overflow = "hidden";
+				div.innerHTML = "<div style='width:100%; height:100%; position:relative; background:linear-gradient(135deg, #1e293b 0%, #0f172a 100%); display:flex; align-items:center; justify-content:center;'>" +
+					"<div style='position:absolute; top:5px; left:8px; font-size:9px; font-weight:700; color:var(--accent);'>✂️ " + escHtml(rawText || "16:9 Crop + Redact") + "</div>" +
+					"<div style='width:74%; height:64%; margin-top:10px; border:1.5px dashed #38bdf8; box-shadow:0 0 0 999px rgba(0,0,0,0.38); position:relative; background-image:linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px); background-size:33.33% 33.33%;'>" +
+					"<span style='position:absolute; top:-3px; left:-3px; width:8px; height:8px; border-top:2px solid #fff; border-left:2px solid #fff;'></span>" +
+					"<span style='position:absolute; top:-3px; right:-3px; width:8px; height:8px; border-top:2px solid #fff; border-right:2px solid #fff;'></span>" +
+					"<span style='position:absolute; bottom:-3px; left:-3px; width:8px; height:8px; border-bottom:2px solid #fff; border-left:2px solid #fff;'></span>" +
+					"<span style='position:absolute; bottom:-3px; right:-3px; width:8px; height:8px; border-bottom:2px solid #fff; border-right:2px solid #fff;'></span>" +
+					"<div style='position:absolute; right:10%; bottom:16%; background:#090d16; border:1px solid #f87171; color:#f87171; font-size:8px; font-weight:700; padding:1px 5px; border-radius:3px;'>██ REDACT</div>" +
+					"</div></div>";
+			} else if (type === "mic_recorder") {
+				div.style.backgroundColor = safeCss(ctrl.background_color, "#1e293b");
+				div.style.borderRadius = "8px";
+				div.style.border = "1px solid var(--border-color)";
+				div.style.flexDirection = "column";
+				div.style.alignItems = "stretch";
+				div.style.justifyContent = "space-between";
+				div.style.padding = "7px 10px";
+				div.style.overflow = "hidden";
+				const heights = [28, 55, 82, 44, 92, 68, 36, 76, 88, 50, 62, 32, 74, 46];
+				const barsHtml = heights.map((h, i) => "<span style='flex:1; height:" + h + "%; background:" + (h > 80 ? "#f59e0b" : (i % 2 === 0 ? "#38bdf8" : "#10b981")) + "; border-radius:2px;'></span>").join("");
+				div.innerHTML = "<div style='display:flex; justify-content:space-between; align-items:center; font-size:10px;'>" +
+					"<div style='display:flex; align-items:center; gap:6px;'><span style='width:9px; height:9px; border-radius:50%; background:#ef4444; box-shadow:0 0 8px #ef4444;'></span><span style='font-weight:700; font-family:monospace;'>" + escHtml(rawText || "00:14 · Ready to record") + "</span></div>" +
+					"<span style='font-size:9px; background:rgba(239,68,68,0.18); color:#f87171; padding:1px 6px; border-radius:4px; font-weight:700;'>🎙️ PCM</span></div>" +
+					"<div style='flex:1; display:flex; align-items:flex-end; gap:3px; padding:6px 2px; min-height:24px;'>" + barsHtml + "</div>";
 			} else {
 				if (ctrl.background_color) div.style.backgroundColor = safeCss(ctrl.background_color, "");
 				const fg = safeCss(ctrl.font_color, "#ffffff");

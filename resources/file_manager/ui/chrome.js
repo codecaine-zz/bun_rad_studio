@@ -262,7 +262,8 @@ function viewbarOverflowItems() {
 export function syncViewbarStudios() {
   if (typeof document === "undefined") return;
   const open =
-    powerIsOpen() && (state.workspace === "tools" || state.workspace === "split");
+    powerIsOpen() &&
+    (state.workspace === "tools" || state.workspace === "split");
   const active = open ? activePowerTab() : "";
   for (const id of VIEWBAR_STUDIO_TABS) {
     const btn = document.getElementById(`viewbar-${id}`);

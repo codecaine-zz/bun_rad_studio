@@ -154,7 +154,10 @@ export function generateLoloStudioHtml(
   </script>
   `;
 
-  if (!html.includes("Object.defineProperty(window, 'localStorage'") && !html.includes('Object.defineProperty(window, "localStorage"')) {
+  if (
+    !html.includes("Object.defineProperty(window, 'localStorage'") &&
+    !html.includes('Object.defineProperty(window, "localStorage"')
+  ) {
     if (html.includes("<head>")) {
       html = html.replace("<head>", `<head>\n${storagePolyfill}`);
     } else {

@@ -291,11 +291,11 @@
 }
 /* Progressive, zero-scroll viewbar tiers managed by fitViewbar() */
 #viewbar:is(
-    [data-vb-tier="compact"],
-    [data-vb-tier="tight"],
-    [data-vb-tier="icons"],
-    [data-vb-tier="minimal"]
-  ) {
+  [data-vb-tier="compact"],
+  [data-vb-tier="tight"],
+  [data-vb-tier="icons"],
+  [data-vb-tier="minimal"]
+) {
   gap: 0.22rem;
   padding: 0.26rem 0.42rem;
 }
@@ -368,10 +368,10 @@
   font-size: 0.76rem;
 }
 #viewbar:is(
-    [data-vb-tier="tight"],
-    [data-vb-tier="icons"],
-    [data-vb-tier="minimal"]
-  ) {
+  [data-vb-tier="tight"],
+  [data-vb-tier="icons"],
+  [data-vb-tier="minimal"]
+) {
   gap: 0.18rem;
   padding: 0.24rem 0.36rem;
 }

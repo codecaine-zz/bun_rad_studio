@@ -143,6 +143,7 @@ One row per detected tool. *Verification status* lists automated test files that
 | Demo: 25 Vlang All Themes Showcase (Demo) | Developers | `demos/25_vlang_all_themes_showcase.ts` | - | Implemented but not verified | Automated tests mention it: `tests/vlang_webview_parity.test.ts`. Launch not verified. | No guide. |
 | Demo: 26 Modal And Non Modal Dialogs Demo (Demo) | Developers | `demos/26_modal_and_non_modal_dialogs_demo.ts` | - | Implemented but not verified | No automated test mentions it; launch not verified. | No guide. |
 | Demo: 27 Enterprise Components Demo (Demo) | Developers | `demos/27_enterprise_components_demo.ts` | - | Implemented but not verified | No automated test mentions it; launch not verified. | No guide. |
+| Demo: 28 Nextgen Rad Components Demo (Demo) | Developers | `demos/28_nextgen_rad_components_demo.ts` | - | Implemented but not verified | Automated tests mention it: `tests/simplegui_nextgen_integration.test.ts`. Launch not verified. | No guide. |
 | File Explorer & Mini IDE Template (Demo) | Developers | `demos/09_file_explorer_ide_template.ts` | - | Implemented but not verified | Automated tests mention it: `tests/api.test.ts`, `tests/core_qa_sec_fixes.test.ts`. Launch not verified. | No guide. |
 | Layout Systems (Stack/Row/Grid/Card) (Demo) | Developers | `demos/17_simplegui_layout_types_showcase.ts` | - | Implemented but not verified | Automated tests mention it: `tests/api.test.ts`. Launch not verified. | No guide. |
 | Modern Productivity UI Controls (Kanban/Tabs) (Demo) | Developers | `demos/13_productivity_controls_studio.ts` | - | Implemented but not verified | Automated tests mention it: `tests/api.test.ts`. Launch not verified. | No guide. |
@@ -265,7 +266,7 @@ One row per detected tool. *Verification status* lists automated test files that
 | Implementation status | Feature rows | Application rows |
 |---|---|---|
 | Implemented and verified | 8 | 1 |
-| Implemented but not verified | 6 | 210 |
+| Implemented but not verified | 6 | 211 |
 | Partially implemented | 3 | 0 |
 | Planned | 1 | 0 |
 | Unsupported | 0 | 0 |

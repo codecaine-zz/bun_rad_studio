@@ -294,6 +294,42 @@
 					{ id: "inp_address", control_type: "input", x: 40, y: 200, width: 408, height: 36, text: "100 Innovation Way, Suite 400" },
 					{ id: "btn_place_order", control_type: "button", x: 506, y: 216, width: 408, height: 44, text: "💳 Complete Payment & Order", background_color: "#0284c7", event_handlers: { "onClick": "on_pay_click" } }
 				];
+			} else if (name === "ai_studio") {
+				formSpec.title = "AI Workflow Studio";
+				formSpec.width = 960;
+				formSpec.height = 600;
+				formSpec.controls = [
+					{ id: "lbl_ai_header", control_type: "label", x: 24, y: 18, width: 460, height: 32, text: "🤖 AI Workflow Studio", font_size: 20, font_color: "#38bdf8" },
+					{ id: "pill_llm_health", control_type: "health_pill", x: 726, y: 16, width: 210, height: 36, text: "LLM Gateway · 18ms" },
+					{ id: "chat_main", control_type: "chat_thread", x: 24, y: 64, width: 430, height: 370, text: "Assistant: Ready to inspect your pipeline! | User: Summarize P99 latency" },
+					{ id: "composer_main", control_type: "prompt_composer", x: 24, y: 448, width: 430, height: 124, text: "/explain,/sql,/fix", placeholder: "Ask assistant or type / for commands...", event_handlers: { "onClick": "on_prompt_submit" } },
+					{ id: "dag_pipeline", control_type: "node_graph", x: 474, y: 64, width: 462, height: 270, text: "Ingest Stream -> Schema Guard -> SQLite WAL Sink" },
+					{ id: "logs_runtime", control_type: "log_viewer", x: 474, y: 348, width: 462, height: 224, text: "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout" }
+				];
+			} else if (name === "devops_console") {
+				formSpec.title = "DevOps & Schedule Triage";
+				formSpec.width = 960;
+				formSpec.height = 600;
+				formSpec.controls = [
+					{ id: "lbl_devops_header", control_type: "label", x: 24, y: 18, width: 460, height: 32, text: "🛠️ DevOps & Schedule Triage", font_size: 20, font_color: "#10b981" },
+					{ id: "pill_quorum", control_type: "health_pill", x: 726, y: 16, width: 210, height: 36, text: "Cluster Quorum · 9ms" },
+					{ id: "qb_triage", control_type: "query_builder", x: 24, y: 64, width: 450, height: 210, text: "status = active AND latency_ms < 250" },
+					{ id: "cron_job", control_type: "cron_builder", x: 490, y: 64, width: 446, height: 210, text: "*/15 * * * *" },
+					{ id: "logs_cluster", control_type: "log_viewer", x: 24, y: 290, width: 450, height: 280, text: "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout" },
+					{ id: "hex_packet", control_type: "hex_viewer", x: 490, y: 290, width: 446, height: 280, text: "CAFEBABE 00000034 42554E5F 52414400" }
+				];
+			} else if (name === "analytics_grid") {
+				formSpec.title = "Analytics & Release Matrix";
+				formSpec.width = 960;
+				formSpec.height = 600;
+				formSpec.controls = [
+					{ id: "lbl_analytics_header", control_type: "label", x: 24, y: 18, width: 460, height: 32, text: "📐 Analytics & Release Matrix", font_size: 20, font_color: "#38bdf8" },
+					{ id: "unit_mem_cap", control_type: "unit_input", x: 696, y: 12, width: 240, height: 44, text: "256 MB" },
+					{ id: "sheet_slo", control_type: "spreadsheet_grid", x: 24, y: 64, width: 480, height: 245, text: "Service,RPS,Errors,Budget | Auth API,1420,2,=B1*0.05 | Billing,890,0,=B2*0.05" },
+					{ id: "chart_latency", control_type: "multi_series_chart", x: 520, y: 64, width: 416, height: 245, text: "P50 Latency: 18,21,19,24,20 | P99 Latency: 42,58,49,64,51" },
+					{ id: "gantt_release", control_type: "gantt_timeline", x: 24, y: 325, width: 680, height: 245, text: "Schema Freeze (100%) -> API Canary (65%) -> GA Cutover (20%)" },
+					{ id: "qr_pairing", control_type: "qr_code", x: 720, y: 325, width: 216, height: 245, text: "https://rad.example.com/pair" }
+				];
 			} else {
 				formSpec.title = "Delphi/VB RAD Enterprise Portal";
 				formSpec.width = 940;

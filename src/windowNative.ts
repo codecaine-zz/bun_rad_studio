@@ -26,6 +26,7 @@ import {
 import { spawnSync } from "child_process";
 import type { SizeHint, Webview } from "webview-bun";
 import type { FmScreen, Rect } from "./features/filemanager/fmWindow.ts";
+export type { FmScreen, Rect };
 
 /** How the window is now. */
 export interface FrameInfo extends Rect {
@@ -76,6 +77,12 @@ export interface WindowNative {
   setWindowAppearance?(opts: WindowAppearanceOptions): boolean;
   /** The window's frame and state, or null when it can't be read (the page's own numbers are then used). */
   getFrame(): FrameInfo | null;
+  /** Optional platform support; returns `true` when the window is currently minimized to the dock/taskbar. */
+  isMinimized?(): boolean;
+  /** Optional platform support; bounces the dock icon (macOS) or flashes the taskbar button (Windows). */
+  requestAttention?(critical?: boolean): boolean;
+  /** Optional platform support; sets or clears the application dock/taskbar badge label (macOS). */
+  setBadgeLabel?(label: string | null): boolean;
 }
 
 /** webview-bun's `SizeHint.NONE` (imported as a type only, so this file loads without the native library). */
@@ -400,6 +407,45 @@ function enableMacWebviewMediaCapabilities(winPtr: Pointer): void {
   });
 }
 
+function getMacScreens(): FmScreen[] {
+  let screens: FmScreen[] = [];
+  try {
+    const out = spawnSync(
+      "osascript",
+      ["-l", "JavaScript", "-e", MAC_SCREENS_SCRIPT],
+      { encoding: "utf8", timeout: 3000 },
+    );
+    screens = out.status === 0 ? parseMacScreens(String(out.stdout)) : [];
+  } catch {
+    screens = [];
+  }
+  if (!screens.length) {
+    try {
+      const cg = getCgDisplaySymbols();
+      const id = cg.CGMainDisplayID();
+      const width = Number(cg.CGDisplayPixelsWide(id));
+      const height = Number(cg.CGDisplayPixelsHigh(id));
+      const menuBar = 38;
+      if (width > 0 && height > 0)
+        screens = [
+          {
+            x: 0,
+            y: 0,
+            width,
+            height,
+            work: {
+              x: 0,
+              y: menuBar,
+              width,
+              height: Math.max(1, height - menuBar),
+            },
+          },
+        ];
+    } catch {}
+  }
+  return screens;
+}
+
 function macNative(wv: Webview): WindowNative {
   silenceMacKeyBeep();
   installMacWindowHotKeyGuard();
@@ -410,42 +456,9 @@ function macNative(wv: Webview): WindowNative {
 
   const getScreens = (): FmScreen[] => {
     if (screens) return screens;
-    try {
-      const out = spawnSync(
-        "osascript",
-        ["-l", "JavaScript", "-e", MAC_SCREENS_SCRIPT],
-        { encoding: "utf8", timeout: 3000 },
-      );
-      screens = out.status === 0 ? parseMacScreens(String(out.stdout)) : [];
-    } catch {
-      screens = [];
-    }
-    if (!screens.length) {
-      try {
-        const cg = getCgDisplaySymbols();
-        const id = cg.CGMainDisplayID();
-        const width = Number(cg.CGDisplayPixelsWide(id));
-        const height = Number(cg.CGDisplayPixelsHigh(id));
-        const menuBar = 38;
-        if (width > 0 && height > 0)
-          screens = [
-            {
-              x: 0,
-              y: 0,
-              width,
-              height,
-              work: {
-                x: 0,
-                y: menuBar,
-                width,
-                height: Math.max(1, height - menuBar),
-              },
-            },
-          ];
-      } catch {}
-    }
+    screens = getMacScreens();
     primaryHeight = screens?.[0]?.height ?? 0;
-    return (screens ??= []);
+    return screens;
   };
 
   const flag = (name: string): boolean =>
@@ -573,6 +586,16 @@ function macNative(wv: Webview): WindowNative {
         return null;
       }
     },
+    isMinimized() {
+      try {
+        return flag("isMiniaturized");
+      } catch {
+        return false;
+      }
+    },
+    requestAttention: (critical = false) =>
+      requestAttentionNative(wv, critical),
+    setBadgeLabel: (label) => setDockBadgeNative(label),
   };
 }
 
@@ -630,6 +653,7 @@ function getUser32() {
         args: [P, FFIType.u32, P, P],
         returns: FFIType.bool,
       },
+      FlashWindowEx: { args: [P], returns: FFIType.bool },
     }).symbols;
   }
   return _user32Symbols as {
@@ -675,7 +699,57 @@ function getUser32() {
       wParam: Pointer | null,
       lParam: Pointer | null,
     ) => boolean;
+    FlashWindowEx: (pFlashInfo: Pointer) => boolean;
   };
+}
+
+function getWindowsScreens(): FmScreen[] {
+  try {
+    const u = getUser32();
+    const primary: Rect = {
+      x: 0,
+      y: 0,
+      width: u.GetSystemMetrics(0),
+      height: u.GetSystemMetrics(1),
+    };
+    const wa = new Int32Array(4);
+    const work = u.SystemParametersInfoW(0x30, 0, ptr(wa), 0)
+      ? {
+          x: wa[0]!,
+          y: wa[1]!,
+          width: wa[2]! - wa[0]!,
+          height: wa[3]! - wa[1]!,
+        }
+      : primary;
+    const screens: FmScreen[] = [{ ...primary, work }];
+    // The area of the whole desktop beyond the primary monitor: left, right, above and below it.
+    const vx = u.GetSystemMetrics(76),
+      vy = u.GetSystemMetrics(77),
+      vw = u.GetSystemMetrics(78),
+      vh = u.GetSystemMetrics(79);
+    const strips: Rect[] = [
+      { x: vx, y: vy, width: -vx, height: vh },
+      {
+        x: primary.width,
+        y: vy,
+        width: vx + vw - primary.width,
+        height: vh,
+      },
+      { x: 0, y: vy, width: primary.width, height: -vy },
+      {
+        x: 0,
+        y: primary.height,
+        width: primary.width,
+        height: vy + vh - primary.height,
+      },
+    ];
+    for (const s of strips)
+      if (vw > 0 && vh > 0 && s.width > 0 && s.height > 0)
+        screens.push({ ...s, work: s });
+    return screens;
+  } catch {
+    return [];
+  }
 }
 
 function windowsNative(wv: Webview): WindowNative {
@@ -710,54 +784,7 @@ function windowsNative(wv: Webview): WindowNative {
     (BigInt(u.GetWindowLongPtrW(hwnd(), GWL_STYLE)) & WS_BORDERED) === 0n;
 
   return {
-    getScreens() {
-      try {
-        const u = user32();
-        const primary: Rect = {
-          x: 0,
-          y: 0,
-          width: u.GetSystemMetrics(0),
-          height: u.GetSystemMetrics(1),
-        };
-        const wa = new Int32Array(4);
-        const work = u.SystemParametersInfoW(0x30, 0, ptr(wa), 0)
-          ? {
-              x: wa[0]!,
-              y: wa[1]!,
-              width: wa[2]! - wa[0]!,
-              height: wa[3]! - wa[1]!,
-            }
-          : primary;
-        const screens: FmScreen[] = [{ ...primary, work }];
-        // The area of the whole desktop beyond the primary monitor: left, right, above and below it.
-        const vx = u.GetSystemMetrics(76),
-          vy = u.GetSystemMetrics(77),
-          vw = u.GetSystemMetrics(78),
-          vh = u.GetSystemMetrics(79);
-        const strips: Rect[] = [
-          { x: vx, y: vy, width: -vx, height: vh },
-          {
-            x: primary.width,
-            y: vy,
-            width: vx + vw - primary.width,
-            height: vh,
-          },
-          { x: 0, y: vy, width: primary.width, height: -vy },
-          {
-            x: 0,
-            y: primary.height,
-            width: primary.width,
-            height: vy + vh - primary.height,
-          },
-        ];
-        for (const s of strips)
-          if (vw > 0 && vh > 0 && s.width > 0 && s.height > 0)
-            screens.push({ ...s, work: s });
-        return screens;
-      } catch {
-        return [];
-      }
-    },
+    getScreens: getWindowsScreens,
     hide: () => void ok(() => user32().ShowWindow(hwnd(), 0)),
     show() {
       try {
@@ -989,6 +1016,16 @@ function windowsNative(wv: Webview): WindowNative {
         return null;
       }
     },
+    isMinimized() {
+      try {
+        return Boolean(user32().IsIconic(hwnd()));
+      } catch {
+        return false;
+      }
+    },
+    requestAttention: (critical = false) =>
+      requestAttentionNative(wv, critical),
+    setBadgeLabel: () => false,
   };
 }
 
@@ -1026,6 +1063,21 @@ export function parseXrandr(text: string): FmScreen[] {
   }));
 }
 
+function getLinuxScreens(): FmScreen[] {
+  try {
+    return parseXrandr(
+      String(
+        spawnSync("xrandr", ["--query"], {
+          encoding: "utf8",
+          timeout: 2000,
+        }).stdout ?? "",
+      ),
+    );
+  } catch {
+    return [];
+  }
+}
+
 function linuxNative(wv: Webview, title: () => string): WindowNative {
   const x11 = () =>
     !!process.env.DISPLAY && process.env.XDG_SESSION_TYPE !== "wayland";
@@ -1051,20 +1103,7 @@ function linuxNative(wv: Webview, title: () => string): WindowNative {
     }
   };
   return {
-    getScreens() {
-      try {
-        return parseXrandr(
-          String(
-            spawnSync("xrandr", ["--query"], {
-              encoding: "utf8",
-              timeout: 2000,
-            }).stdout ?? "",
-          ),
-        );
-      } catch {
-        return [];
-      }
-    },
+    getScreens: getLinuxScreens,
     hide() {},
     show() {},
     setBounds: ({ width, height }) =>
@@ -1076,7 +1115,21 @@ function linuxNative(wv: Webview, title: () => string): WindowNative {
     setFullscreen: (on) => wmctrl(on ? "add,fullscreen" : "remove,fullscreen"),
     setWindowAppearance: () => false,
     getFrame: () => null,
+    isMinimized: () => false,
+    requestAttention: () => false,
+    setBadgeLabel: () => false,
   };
+}
+
+/** Enumerates connected displays and their usable work areas without requiring a Webview instance. */
+export function getDisplaysNative(): FmScreen[] {
+  try {
+    if (process.platform === "darwin") return getMacScreens();
+    if (process.platform === "win32") return getWindowsScreens();
+    return getLinuxScreens();
+  } catch {
+    return [];
+  }
 }
 
 /** The native layer for a window (`wv`) on this computer. `title` is only needed on Linux (wmctrl finds the window by it). */
@@ -1271,5 +1324,71 @@ export function setWindowPositionNativeCached(
       0,
       5,
     );
+  }
+}
+
+/** Bounces the macOS dock icon or flashes the Windows taskbar button to request user attention. */
+export function requestAttentionNative(
+  wv: Webview | null | undefined,
+  critical = false,
+): boolean {
+  try {
+    if (process.platform === "darwin") {
+      const cls = getObjcClass("NSApplication");
+      if (!cls) return false;
+      const app = send([P, P], P)(cls, sel("sharedApplication"));
+      if (!app) return false;
+      // NSCriticalRequest = 0, NSInformationalRequest = 10
+      const reqType = critical ? 0n : 10n;
+      send([P, P, FFIType.u64], FFIType.i64)(
+        app,
+        sel("requestUserAttention:"),
+        reqType,
+      );
+      return true;
+    }
+    if (process.platform === "win32") {
+      const handle = wv?.unsafeWindowHandle as Pointer | undefined;
+      if (!handle) return false;
+      // FLASHWINFO struct (x64 = 32 bytes): cbSize(u32@0), pad(4), hwnd(u64@8), dwFlags(u32@16), uCount(u32@20), dwTimeout(u32@24)
+      const buf = new ArrayBuffer(32);
+      const view = new DataView(buf);
+      view.setUint32(0, 32, true);
+      view.setBigUint64(8, BigInt(handle as unknown as number | bigint), true);
+      view.setUint32(16, 3 | 12, true); // FLASHW_ALL | FLASHW_TIMERNOFG
+      view.setUint32(20, critical ? 0 : 3, true);
+      view.setUint32(24, 0, true);
+      return Boolean(getUser32().FlashWindowEx(ptr(new Uint8Array(buf))));
+    }
+  } catch {
+    /* defensive */
+  }
+  return false;
+}
+
+/** Sets or clears the macOS application dock tile badge label (`null` clears the badge). */
+export function setDockBadgeNative(label: string | null): boolean {
+  if (process.platform !== "darwin") return false;
+  try {
+    const cls = getObjcClass("NSApplication");
+    if (!cls) return false;
+    const app = send([P, P], P)(cls, sel("sharedApplication"));
+    if (!app) return false;
+    const dockTile = send([P, P], P)(app, sel("dockTile"));
+    if (!dockTile) return false;
+    let nsStr: Pointer | null = null;
+    if (label !== null && label !== "") {
+      const nsString = getObjcClass("NSString");
+      if (!nsString) return false;
+      nsStr = send([P, P, FFIType.cstring], P)(
+        nsString,
+        sel("stringWithUTF8String:"),
+        Buffer.from(`${label}\0`),
+      );
+    }
+    send([P, P, P], FFIType.void)(dockTile, sel("setBadgeLabel:"), nsStr);
+    return true;
+  } catch {
+    return false;
   }
 }

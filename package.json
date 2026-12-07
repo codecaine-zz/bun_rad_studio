@@ -1,6 +1,6 @@
 {
   "name": "bun_rad_studio",
-  "version": "1.6.8",
+  "version": "1.6.9",
   "module": "index.ts",
   "type": "module",
   "private": true,
@@ -70,6 +70,8 @@
     "demo:context_menu": "bun run demos/22_context_menu_and_menu_demo.ts",
     "demo:themes": "bun run demos/23_all_themes_all_controls_showcase.ts",
     "demo:theme_showcase": "bun run demos/23_all_themes_all_controls_showcase.ts",
+    "demo:enterprise": "bun run demos/27_enterprise_components_demo.ts",
+    "demo:nextgen": "bun run demos/28_nextgen_rad_components_demo.ts",
     "capture:themes": "bun run scripts/capture_theme_screenshots.ts",
     "app:launcher": "bun run applications/launcher_studio.ts",
     "app:files": "bun run applications/file_manager_studio.ts",

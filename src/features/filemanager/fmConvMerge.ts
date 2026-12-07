@@ -25,12 +25,7 @@ import {
   snd,
   vid,
 } from "./fmConvMedia";
-import {
-  optBool,
-  optNum,
-  optStr,
-  type OptionValues,
-} from "./fmConvOptions";
+import { optBool, optNum, optStr, type OptionValues } from "./fmConvOptions";
 import {
   choiceOpt,
   exts,
@@ -55,7 +50,8 @@ function classifyKindByExt(ext: string): MediaStreamProbe["kind"] {
   if (VID_IN.has(e)) return "video";
   if (AUD_IN.has(e)) return "audio";
   if (MERGE_IMG_IN.has(e)) return "image";
-  if (e === "srt" || e === "vtt" || e === "ass" || e === "ssa") return "subtitle";
+  if (e === "srt" || e === "vtt" || e === "ass" || e === "ssa")
+    return "subtitle";
   return "unknown";
 }
 
@@ -65,7 +61,15 @@ function parseFrameRate(raw: unknown): number | null {
     return Number.isFinite(n) && n > 0 ? Math.round(n * 1000) / 1000 : null;
   }
   const [a, b] = raw.split("/").map(Number);
-  if (!Number.isFinite(a) || !Number.isFinite(b) || !b || a <= 0) return null;
+  if (
+    a === undefined ||
+    b === undefined ||
+    !Number.isFinite(a) ||
+    !Number.isFinite(b) ||
+    !b ||
+    a <= 0
+  )
+    return null;
   return Math.round((a / b) * 1000) / 1000;
 }
 
@@ -178,8 +182,7 @@ async function probeSingleStream(
           (s.disposition as Record<string, unknown> | undefined)
             ?.attached_pic !== 1,
       ) ?? null;
-    const audioStream =
-      streams.find((s) => s.codec_type === "audio") ?? null;
+    const audioStream = streams.find((s) => s.codec_type === "audio") ?? null;
 
     const fmtDur = Number(parsed.format?.duration);
     const vDur = Number(videoStream?.duration);
@@ -192,8 +195,7 @@ async function probeSingleStream(
           : Number.isFinite(aDur) && aDur > 0
             ? aDur
             : null;
-    const duration =
-      rawDur !== null ? Math.round(rawDur * 1000) / 1000 : null;
+    const duration = rawDur !== null ? Math.round(rawDur * 1000) / 1000 : null;
 
     const rotation = videoStream ? parseRotation(videoStream) : 0;
     const rawW = Number(videoStream?.width);
@@ -331,9 +333,7 @@ export function analyzeMergeCompatibility(
     .map((p) => p.fps)
     .filter((n): n is number => typeof n === "number" && n > 0);
   const dominantFps = fpsList.length
-    ? Math.round(
-        Math.max(15, Math.min(60, fpsList[0]!)) * 1000,
-      ) / 1000
+    ? Math.round(Math.max(15, Math.min(60, fpsList[0]!)) * 1000) / 1000
     : 30;
 
   const sampleRates = probes
@@ -341,7 +341,7 @@ export function analyzeMergeCompatibility(
     .filter((n): n is number => typeof n === "number" && n > 0);
   const dominantSampleRate = sampleRates.includes(48000)
     ? 48000
-    : sampleRates[0] ?? 48000;
+    : (sampleRates[0] ?? 48000);
 
   if (probes.length < 2) {
     return {
@@ -609,9 +609,7 @@ function videoCodecOutArgs(
       ? ["-c:a", "aac", "-b:a", "192k"]
       : ["-an"];
   const fast =
-    outExt === "mp4" || outExt === "mov" || outExt === "m4v"
-      ? FASTSTART
-      : [];
+    outExt === "mp4" || outExt === "mov" || outExt === "m4v" ? FASTSTART : [];
   return [...enc, ...fast];
 }
 
@@ -769,7 +767,9 @@ export function buildVideoConcatArgs(
   let effectiveTransitionDur = 0;
   if (useXfade) {
     const requested = optNum(o, "transitionDuration") || 0.75;
-    const durs = probes.map((p) => (p.duration && p.duration > 0 ? p.duration : 2));
+    const durs = probes.map((p) =>
+      p.duration && p.duration > 0 ? p.duration : 2,
+    );
     const minDur = Math.min(...durs);
     const d = Math.max(0.1, Math.min(requested, minDur * 0.4));
     effectiveTransitionDur = d;
@@ -907,7 +907,9 @@ export function buildAudioJoinArgs(
   let effectiveCrossfade = 0;
   let effectiveGap = 0;
   if (crossfade > 0 && c.inputs.length >= 2) {
-    const durs = probes.map((p) => (p.duration && p.duration > 0 ? p.duration : 2));
+    const durs = probes.map((p) =>
+      p.duration && p.duration > 0 ? p.duration : 2,
+    );
     const minDur = Math.min(...durs);
     const d = Math.max(0.05, Math.min(crossfade, minDur * 0.4));
     effectiveCrossfade = d;
@@ -931,9 +933,7 @@ export function buildAudioJoinArgs(
         seq.push(`[g${i}]`);
       }
     }
-    filterParts.push(
-      `${seq.join("")}concat=n=${seq.length}:v=0:a=1[a]`,
-    );
+    filterParts.push(`${seq.join("")}concat=n=${seq.length}:v=0:a=1[a]`);
   } else {
     const seq = c.inputs.map((_p, i) => `[a${i}]`).join("");
     filterParts.push(`${seq}concat=n=${c.inputs.length}:v=0:a=1[a]`);
@@ -1012,11 +1012,7 @@ export function buildAudioMixArgs(
   const filterParts: string[] = [];
   for (let i = 0; i < c.inputs.length; i++) {
     const volPct =
-      volumes[i] !== 100
-        ? volumes[i]!
-        : balance === "lead" && i > 0
-          ? 35
-          : 100;
+      volumes[i] !== 100 ? volumes[i]! : balance === "lead" && i > 0 ? 35 : 100;
     const volFilter =
       volPct !== 100 ? `,volume=${(volPct / 100).toFixed(2)}` : "";
     filterParts.push(
@@ -1124,7 +1120,14 @@ function buildAudiobookArgs(c: BuildContext): string[] {
     "-map",
     "[a]",
     ...(coverIndex >= 0
-      ? ["-map", `${coverIndex}:v:0`, "-c:v", "mjpeg", "-disposition:v:0", "attached_pic"]
+      ? [
+          "-map",
+          `${coverIndex}:v:0`,
+          "-c:v",
+          "mjpeg",
+          "-disposition:v:0",
+          "attached_pic",
+        ]
       : ["-vn"]),
     "-map_metadata",
     String(metaIdx),
@@ -1175,7 +1178,8 @@ export function buildVideoLayoutArgs(
             : `W-w-${margin}:H-h-${margin}`;
     filterParts.push(buildClipVideoFilter(0, w, h, fit, fps, "base"));
     filterParts.push(buildClipVideoFilter(1, pipW, pipH, fit, fps, "pip"));
-    const shortestFlag = duration === "shortest" ? ":shortest=1" : ":eof_action=pass";
+    const shortestFlag =
+      duration === "shortest" ? ":shortest=1" : ":eof_action=pass";
     filterParts.push(
       `[base][pip]overlay=${pos}${shortestFlag},format=yuv420p[v]`,
     );
@@ -1183,7 +1187,9 @@ export function buildVideoLayoutArgs(
     const cellW = w;
     const cellH = even(h / n, 360);
     for (let i = 0; i < n; i++) {
-      filterParts.push(buildClipVideoFilter(i, cellW, cellH, fit, fps, `c${i}`));
+      filterParts.push(
+        buildClipVideoFilter(i, cellW, cellH, fit, fps, `c${i}`),
+      );
     }
     const ins = Array.from({ length: n }, (_, i) => `[c${i}]`).join("");
     filterParts.push(
@@ -1193,7 +1199,9 @@ export function buildVideoLayoutArgs(
     const cellW = even(w / 2, 640);
     const cellH = even(h / 2, 360);
     for (let i = 0; i < n; i++) {
-      filterParts.push(buildClipVideoFilter(i, cellW, cellH, fit, fps, `c${i}`));
+      filterParts.push(
+        buildClipVideoFilter(i, cellW, cellH, fit, fps, `c${i}`),
+      );
     }
     const slots = n <= 2 ? 2 : 4;
     if (n === 3) {
@@ -1206,10 +1214,7 @@ export function buildVideoLayoutArgs(
       );
     }
     const ins = Array.from({ length: slots }, (_, i) => `[c${i}]`).join("");
-    const coords =
-      slots === 2
-        ? "0_0|w0_0"
-        : "0_0|w0_0|0_h0|w0_h0";
+    const coords = slots === 2 ? "0_0|w0_0" : "0_0|w0_0|0_h0|w0_h0";
     filterParts.push(
       `${ins}xstack=inputs=${slots}:layout=${coords}:shortest=${duration === "shortest" ? 1 : 0},format=yuv420p[v]`,
     );
@@ -1218,7 +1223,9 @@ export function buildVideoLayoutArgs(
     const cellW = even(w / n, 640);
     const cellH = h;
     for (let i = 0; i < n; i++) {
-      filterParts.push(buildClipVideoFilter(i, cellW, cellH, fit, fps, `c${i}`));
+      filterParts.push(
+        buildClipVideoFilter(i, cellW, cellH, fit, fps, `c${i}`),
+      );
     }
     const ins = Array.from({ length: n }, (_, i) => `[c${i}]`).join("");
     filterParts.push(
@@ -1363,9 +1370,7 @@ export function buildVideoMuxArgs(
       `[origA][ducked]amix=inputs=2:duration=first:normalize=0[a]`,
     );
   } else {
-    filterParts.push(
-      `[orig][bg]amix=inputs=2:duration=first:normalize=0[a]`,
-    );
+    filterParts.push(`[orig][bg]amix=inputs=2:duration=first:normalize=0[a]`);
   }
 
   return [
@@ -1425,7 +1430,16 @@ export function buildSlideshowArgs(
 
   const inputArgs: string[] = [];
   for (const img of imgPaths) {
-    inputArgs.push("-loop", "1", "-framerate", String(fps), "-t", String(slideDur), "-i", `file:${img}`);
+    inputArgs.push(
+      "-loop",
+      "1",
+      "-framerate",
+      String(fps),
+      "-t",
+      String(slideDur),
+      "-i",
+      `file:${img}`,
+    );
   }
   if (audPath) {
     inputArgs.push("-stream_loop", "-1", "-i", `file:${audPath}`);
@@ -1439,7 +1453,9 @@ export function buildSlideshowArgs(
         `[${i}:v]scale=${w * 2}:${h * 2}:force_original_aspect_ratio=decrease,pad=${w * 2}:${h * 2}:(ow-iw)/2:(oh-ih)/2:color=black,zoompan=z='min(zoom+0.0012,1.15)':d=${framesPerSlide}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${w}x${h}:fps=${fps},setsar=1,format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v${i}]`,
       );
     } else {
-      filterParts.push(buildClipVideoFilter(i, w, h, fit, fps, `v${i}`, useXfade));
+      filterParts.push(
+        buildClipVideoFilter(i, w, h, fit, fps, `v${i}`, useXfade),
+      );
     }
   }
 
@@ -1528,7 +1544,10 @@ function buildWatermarkArgs(c: BuildContext): string[] {
   }
   const vidW = probes[vidIdx]?.width ?? 1280;
   const scalePct = Math.max(5, Math.min(50, optNum(c.opts, "scale") || 15));
-  const opacity = Math.max(0.1, Math.min(1, (optNum(c.opts, "opacity") || 80) / 100));
+  const opacity = Math.max(
+    0.1,
+    Math.min(1, (optNum(c.opts, "opacity") || 80) / 100),
+  );
   const wmW = even((vidW * scalePct) / 100, 160);
   const posOpt = optStr(c.opts, "position") || "bottom-right";
   const margin = 24;
@@ -1628,7 +1647,8 @@ const AUDIO_JOIN_FORMAT_CHOICES: Array<[string, string, string?]> = [
   ["m4b", "M4B (Audiobook with chapters)"],
 ];
 
-const AUDIO_MIX_FORMAT_CHOICES: Array<[string, string, string?]> = AUDIO_FORMATS;
+const AUDIO_MIX_FORMAT_CHOICES: Array<[string, string, string?]> =
+  AUDIO_FORMATS;
 
 export const MERGE_VIDEO_DEFS: ConvDef[] = [
   vid(
@@ -1638,15 +1658,12 @@ export const MERGE_VIDEO_DEFS: ConvDef[] = [
     (o) => (optStr(o, "format") === "keep" ? "" : optStr(o, "format")),
     "joined",
     [
-      ffEngine(
-        buildVideoConcatArgs,
-        (ext, o) => {
-          const fmt = optStr(o, "format") || "keep";
-          const target = fmt === "keep" ? ext : fmt;
-          if (optStr(o, "method") === "same") return undefined;
-          return target === "webm" ? undefined : "x264";
-        },
-      ),
+      ffEngine(buildVideoConcatArgs, (ext, o) => {
+        const fmt = optStr(o, "format") || "keep";
+        const target = fmt === "keep" ? ext : fmt;
+        if (optStr(o, "method") === "same") return undefined;
+        return target === "webm" ? undefined : "x264";
+      }),
     ],
     {
       mode: "all",
@@ -1754,7 +1771,8 @@ export const MERGE_VIDEO_DEFS: ConvDef[] = [
         ),
         ORDER_OPTION,
       ],
-      keywords: "merge concatenate combine join video crossfade transition chapters",
+      keywords:
+        "merge concatenate combine join video crossfade transition chapters",
     },
   ),
   vid(
@@ -1844,7 +1862,8 @@ export const MERGE_VIDEO_DEFS: ConvDef[] = [
         ),
         ORDER_OPTION,
       ],
-      keywords: "split screen collage grid hstack vstack xstack pip picture in picture",
+      keywords:
+        "split screen collage grid hstack vstack xstack pip picture in picture",
     },
   ),
   vid(
@@ -1892,7 +1911,12 @@ export const MERGE_VIDEO_DEFS: ConvDef[] = [
           "replace",
         ),
         numberOpt("bgVolume", "Added audio volume", "", 10, 200, 35, "%"),
-        toggleOpt("loopAudio", "Loop added audio if shorter than video", "", true),
+        toggleOpt(
+          "loopAudio",
+          "Loop added audio if shorter than video",
+          "",
+          true,
+        ),
         choiceOpt(
           "format",
           "Output format",
@@ -2049,7 +2073,9 @@ export const MERGE_VIDEO_DEFS: ConvDef[] = [
       minFiles: 2,
       checkFiles: (files) => {
         const vCount = files.filter((f) => VID_IN.has(extOfPath(f))).length;
-        const iCount = files.filter((f) => MERGE_IMG_IN.has(extOfPath(f))).length;
+        const iCount = files.filter((f) =>
+          MERGE_IMG_IN.has(extOfPath(f)),
+        ).length;
         if (vCount !== 1 || iCount !== 1) {
           return "Select exactly 1 video file and 1 image/logo file.";
         }
@@ -2181,7 +2207,8 @@ export const MERGE_SOUND_DEFS: ConvDef[] = [
         ),
         ORDER_OPTION,
       ],
-      keywords: "merge concatenate combine join audio crossfade gap normalize chapters",
+      keywords:
+        "merge concatenate combine join audio crossfade gap normalize chapters",
     },
   ),
   snd(
@@ -2190,9 +2217,7 @@ export const MERGE_SOUND_DEFS: ConvDef[] = [
     "Play 2 or more audio files at the same time — mix vocals over beats or auto-duck music under speech.",
     (o) => optStr(o, "format") || "mp3",
     "mixed",
-    [
-      ffEngine(buildAudioMixArgs, (_ext, o) => AUDIO_NEED[optStr(o, "format")]),
-    ],
+    [ffEngine(buildAudioMixArgs, (_ext, o) => AUDIO_NEED[optStr(o, "format")])],
     {
       mode: "all",
       allName: "Mixed audio",
@@ -2267,7 +2292,16 @@ export const MERGE_SOUND_DEFS: ConvDef[] = [
         return null;
       },
       options: [
-        numberOpt("gap", "Pause between chapters", "", 0, 10, 0.5, "seconds", 0.5),
+        numberOpt(
+          "gap",
+          "Pause between chapters",
+          "",
+          0,
+          10,
+          0.5,
+          "seconds",
+          0.5,
+        ),
         toggleOpt("normalize", "Match loudness across chapters", "", true),
         choiceOpt(
           "quality",
@@ -2418,14 +2452,17 @@ export const MERGE_STUDIO_DEFS: ConvDef[] = [
         ],
         "auto",
       ),
-      choiceOpt(
-        "transition",
-        "Transition",
+      choiceOpt("transition", "Transition", "", VIDEO_TRANSITIONS, "none"),
+      numberOpt(
+        "transitionDuration",
+        "Transition length",
         "",
-        VIDEO_TRANSITIONS,
-        "none",
+        0.2,
+        3,
+        0.75,
+        "s",
+        0.05,
       ),
-      numberOpt("transitionDuration", "Transition length", "", 0.2, 3, 0.75, "s", 0.05),
       numberOpt("crossfade", "Crossfade", "", 0, 15, 0, "s", 0.5),
       choiceOpt(
         "fadeCurve",

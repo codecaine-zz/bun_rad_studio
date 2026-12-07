@@ -14,6 +14,158 @@
 //
 // NOTE: the client code is a String.raw template: never use backticks, `${ }` or a closing script tag inside it.
 
+import {
+  PACK_AI_DEV_CSS,
+  PACK_AI_DEV_JS,
+  PACK_AI_DEV_SIZES,
+  CRON_PRESETS,
+  NODE_GRAPH_PRESETS,
+  compileQueryPredicate,
+  compileQuerySql,
+  describeCron,
+  getNextCronRuns,
+  type AiDevComponentType,
+  type ChatMessage,
+  type ChatRole,
+  type ChatStreamMeta,
+  type ChatThreadOptions,
+  type CompiledQuerySql,
+  type CronBuilderOptions,
+  type CronPresetName,
+  type HexViewerOptions,
+  type LogEntry,
+  type LogSeverity,
+  type LogViewerOptions,
+  type NodeGraphEdge,
+  type NodeGraphNode,
+  type NodeGraphOptions,
+  type NodeGraphPortSpec,
+  type NodeGraphPresetName,
+  type NodeGraphStatus,
+  type PromptAttachment,
+  type PromptComposerClickPayload,
+  type PromptComposerOptions,
+  type QueryBuilderOptions,
+  type QueryFieldSpec,
+  type QueryGroup,
+  type QueryOperator,
+  type QueryRule,
+  type SqlDialect,
+} from "./simplegui_pack_ai_dev.ts";
+import {
+  PACK_GRID_VIZ_CSS,
+  PACK_GRID_VIZ_JS,
+  PACK_GRID_VIZ_SIZES,
+  UNIT_PRESETS,
+  convertUnitValue,
+  encodeQrMatrix,
+  encodeQrSvg,
+  type ChartClickPayload,
+  type ChartSeries,
+  type ChartThreshold,
+  type ChartVariant,
+  type GanttChangePayload,
+  type GanttTask,
+  type GanttTimelineOptions,
+  type GridVizComponentType,
+  type ImageCropRect,
+  type ImageCropperAnnotation,
+  type ImageCropperAspect,
+  type ImageCropperOptions,
+  type ImageCropperState,
+  type ImageCropperTool,
+  type MicRecorderOptions,
+  type MicRecorderPayload,
+  type MicRecorderStateName,
+  type MultiSeriesChartOptions,
+  type QrCodeClickPayload,
+  type QrCodeOptions,
+  type QrEcLevel,
+  type QrSvgOptions,
+  type SpreadsheetChangePayload,
+  type SpreadsheetClickPayload,
+  type SpreadsheetColumn,
+  type SpreadsheetColumnType,
+  type SpreadsheetDirtyCell,
+  type SpreadsheetGridOptions,
+  type UnitInputOptions,
+  type UnitPresetName,
+  type UnitValuePayload,
+} from "./simplegui_pack_grid_viz.ts";
+
+export {
+  CRON_PRESETS,
+  NODE_GRAPH_PRESETS,
+  compileQueryPredicate,
+  compileQuerySql,
+  describeCron,
+  getNextCronRuns,
+  UNIT_PRESETS,
+  convertUnitValue,
+  encodeQrMatrix,
+  encodeQrSvg,
+};
+export type {
+  AiDevComponentType,
+  ChatRole,
+  ChatMessage,
+  ChatStreamMeta,
+  ChatThreadOptions,
+  PromptAttachment,
+  PromptComposerClickPayload,
+  PromptComposerOptions,
+  LogSeverity,
+  LogEntry,
+  LogViewerOptions,
+  QueryOperator,
+  QueryFieldSpec,
+  QueryRule,
+  QueryGroup,
+  SqlDialect,
+  CompiledQuerySql,
+  QueryBuilderOptions,
+  NodeGraphStatus,
+  NodeGraphPortSpec,
+  NodeGraphNode,
+  NodeGraphEdge,
+  NodeGraphOptions,
+  NodeGraphPresetName,
+  CronBuilderOptions,
+  CronPresetName,
+  HexViewerOptions,
+  GridVizComponentType,
+  QrEcLevel,
+  QrSvgOptions,
+  SpreadsheetColumnType,
+  SpreadsheetColumn,
+  SpreadsheetDirtyCell,
+  SpreadsheetChangePayload,
+  SpreadsheetClickPayload,
+  SpreadsheetGridOptions,
+  ChartVariant,
+  ChartSeries,
+  ChartThreshold,
+  ChartClickPayload,
+  MultiSeriesChartOptions,
+  GanttTask,
+  GanttChangePayload,
+  GanttTimelineOptions,
+  QrCodeClickPayload,
+  QrCodeOptions,
+  UnitPresetName,
+  UnitValuePayload,
+  UnitInputOptions,
+  ImageCropperTool,
+  ImageCropperAspect,
+  ImageCropRect,
+  ImageCropperAnnotation,
+  ImageCropperState,
+  ImageCropperOptions,
+  MicRecorderStateName,
+  MicRecorderPayload,
+  MicRecorderOptions,
+};
+
 /** Identifier for the supported enterprise UI component types in `SimpleGUI`. */
 export type UIComponentType =
   | "skeleton"
@@ -50,7 +202,9 @@ export type UIComponentType =
   | "chips"
   | "virtualList"
   | "anchor"
-  | "scrollProgress";
+  | "scrollProgress"
+  | AiDevComponentType
+  | GridVizComponentType;
 
 /** Default `[width, height]` for each component (overridable with `width` / `height` options). */
 export const UI_DEFAULT_SIZES: Record<UIComponentType, [number, number]> = {
@@ -89,6 +243,8 @@ export const UI_DEFAULT_SIZES: Record<UIComponentType, [number, number]> = {
   virtualList: [360, 280],
   anchor: [200, 150],
   scrollProgress: [200, 6],
+  ...PACK_AI_DEV_SIZES,
+  ...PACK_GRID_VIZ_SIZES,
 };
 
 const UI_CSS = String.raw`
@@ -723,7 +879,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 `;
 
 /** Style + script injected once into every SimpleWindow page. */
-export const UI_CLIENT_HTML = `<style id="sgu-style">${UI_CSS}</style><script id="sgu-script">${UI_JS}</script>`;
+export const UI_CLIENT_HTML = `<style id="sgu-style">${UI_CSS}\n${PACK_AI_DEV_CSS}\n${PACK_GRID_VIZ_CSS}</style><script id="sgu-script">${UI_JS}\n${PACK_AI_DEV_JS}\n${PACK_GRID_VIZ_JS}</script>`;
 
 /** Build the markup for one component (used by SimpleWindow.ui()). */
 export function renderUIComponent(
@@ -739,6 +895,9 @@ export function renderUIComponent(
     id: _i,
     ...clean
   } = cfg;
+  if (clean.bytes instanceof Uint8Array) {
+    clean.bytes = Array.from(clean.bytes);
+  }
   const json = JSON.stringify(clean)
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")

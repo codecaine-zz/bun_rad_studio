@@ -37,7 +37,7 @@ export function readSuiteVersion(): string {
       return pkg.version.trim();
     }
   } catch {}
-  return "1.6.8";
+  return "1.6.9";
 }
 
 interface WrapperDefinition {

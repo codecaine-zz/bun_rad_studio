@@ -1656,13 +1656,16 @@ win.openFiles({ native: "never" }, (paths) => {});   win.saveFile({ defaultName:
 
 ## Enterprise components (MUI/Ant-style, only what SimpleGUI did not already have)
 
-Demo: `bun run demos/27_enterprise_components_demo.ts`. All helpers accept `{ id, width, height, onChange, onClick }`.
+Demos: `bun run demos/27_enterprise_components_demo.ts` and `bun run demos/28_nextgen_rad_components_demo.ts` (`bun run demo:nextgen`). All helpers accept `{ id, width, height, onChange, onClick }`.
 
 | Group | Methods |
 | --- | --- |
 | Feedback / surfaces | `skeleton`, `paper`, `emptyState`, `result`, `backdrop` (+`showBackdrop`/`hideBackdrop`) |
 | Navigation | `appBar`, `bottomNav`, `fab`, `speedDial`, `backToTop`, `scrollProgress`, `drawer` (+`openDrawer`/`closeDrawer`/`toggleDrawer`), `popover`, `hoverCard`, `popconfirm`, `tour` (+`startTour`), `anchorLinks` |
-| Inputs | `autocomplete` (multi / free-solo / groups), `cascader`, `treeSelect`, `mentions`, `signaturePad`, `richText`, `copyButton`, `loadingButton` (+`setLoading`) |
-| Data display | `chips`, `avatarGroup`, `descriptions`, `statistic`, `countdown`, `watermark`, `masonry`, `imageCompare`, `marquee`, `typography`, `virtualList` |
+| Inputs | `autocomplete` (multi / free-solo / groups), `cascader`, `treeSelect`, `mentions`, `signaturePad`, `richText`, `copyButton`, `loadingButton` (+`setLoading`), `unitInput` (`addUnitInput`) |
+| Data display | `chips`, `avatarGroup`, `descriptions`, `statistic`, `countdown`, `watermark`, `masonry`, `imageCompare`, `marquee`, `typography`, `virtualList`, `qrCode` (`addQrCode`) |
+| AI & Power Dev | `chatThread` (`addChatView`, +`appendChatMessage`/`appendStreamChunk`/`finishChatStream`), `promptComposer` (`addPromptComposer`, +`setPromptGenerating`), `logViewer` (`addLogViewer`, +`appendLogEntry`/`appendLogEntries`), `queryBuilder` (`filterBuilder`), `nodeGraph` (`flowCanvas`, +`setNodeGraphStatus`), `cronBuilder` (`schedulePicker`), `hexViewer` (`byteInspector`) |
+| Grids, Charts & Media | `spreadsheetGrid` (`editableTable`), `multiSeriesChart`, `ganttTimeline` (`ganttChart`), `imageCropper` (`redactor`), `micRecorder` (`audioRecorder`) |
+| 1-Line Window DX | `autoForm` (`buildAutoForm`), `enableUndoRedo` (`undoStack`), `addShortcutHelpModal` (`hotkeyHelpModal`), `addHealthPill` (`healthIndicator`) |
 
-`win.ui("<type>", cfg)` is the generic entry point and `win.uiCall(id, method, ...args)` calls a component method at runtime.
+`win.ui("<type>", cfg)` is the generic entry point and `win.uiCall(id, method, ...args)` calls a component method at runtime. Pure TypeScript helpers (`compileQueryPredicate`, `compileQuerySql`, `describeCron`, `getNextCronRuns`, `UNIT_PRESETS`, `convertUnitValue`, `encodeQrMatrix`, `encodeQrSvg`) and built-in presets (`AUTOFORM_PRESETS`, `CRON_PRESETS`, `NODE_GRAPH_PRESETS`) are exported directly from `simplegui`. All 15 next-gen controls and 3 starter layouts (`AI Studio`, `DevOps Console`, `Analytics & Grid`) are also available in the Visual Designer IDE (`src/ide.html`) with live preview hydration and HTML, V, Bun TS, React+Tailwind, Vue 3, and Python CustomTkinter code generation.

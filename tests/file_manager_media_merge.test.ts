@@ -99,7 +99,7 @@ async function probe(file: string): Promise<{
 
 async function run(req: ConvertRequest) {
   const job = await startConvert(ctx, req);
-  while (job.state === "queued" || job.state === "running") {
+  while (job.state === "running") {
     await new Promise((r) => setTimeout(r, 40));
   }
   const msg = job.steps
@@ -308,7 +308,12 @@ describe.skipIf(!hasMediaTools)("Media Merge Suite with real ffmpeg", () => {
       await run({
         action: "aud-audiobook",
         paths: [lead, music, cover],
-        options: { gap: 0.5, normalize: false, quality: "compact", order: "name" },
+        options: {
+          gap: 0.5,
+          normalize: false,
+          quality: "compact",
+          order: "name",
+        },
       })
     ).outputs[0]!;
     expect(basename(book)).toBe("Audiobook.m4b");
@@ -425,8 +430,12 @@ describe.skipIf(!hasMediaTools)("Media Merge Suite with real ffmpeg", () => {
       })
     ).outputs[0]!;
     const silentProbe = await probe(silentOut);
-    expect(silentProbe.streams.some((s) => s.codec_type === "video")).toBe(true);
-    expect(silentProbe.streams.some((s) => s.codec_type === "audio")).toBe(false);
+    expect(silentProbe.streams.some((s) => s.codec_type === "video")).toBe(
+      true,
+    );
+    expect(silentProbe.streams.some((s) => s.codec_type === "audio")).toBe(
+      false,
+    );
     expect(silentProbe.duration).toBeGreaterThan(2.4);
   });
 
@@ -547,10 +556,42 @@ describe.skipIf(!hasMediaTools)("Media Merge Suite with real ffmpeg", () => {
     const aud = join(dir, "bg.mp3");
     const vid = join(dir, "clip.mp4");
 
-    await ff(["-f", "lavfi", "-i", "color=c=gold:s=640x480:d=1", "-frames:v", "1", i1]);
-    await ff(["-f", "lavfi", "-i", "color=c=teal:s=480x640:d=1", "-frames:v", "1", i2]);
-    await ff(["-f", "lavfi", "-i", "color=c=white:s=120x120:d=1", "-frames:v", "1", logo]);
-    await ff(["-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-c:a", "libmp3lame", aud]);
+    await ff([
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=gold:s=640x480:d=1",
+      "-frames:v",
+      "1",
+      i1,
+    ]);
+    await ff([
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=teal:s=480x640:d=1",
+      "-frames:v",
+      "1",
+      i2,
+    ]);
+    await ff([
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=white:s=120x120:d=1",
+      "-frames:v",
+      "1",
+      logo,
+    ]);
+    await ff([
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=440:duration=2",
+      "-c:a",
+      "libmp3lame",
+      aud,
+    ]);
     await ff([
       "-f",
       "lavfi",
@@ -573,7 +614,12 @@ describe.skipIf(!hasMediaTools)("Media Merge Suite with real ffmpeg", () => {
       await run({
         action: "vid-slideshow",
         paths: [i1, i2, aud],
-        options: { slideDuration: 1.5, transition: "fade", aspect: "16:9", fit: "blur" },
+        options: {
+          slideDuration: 1.5,
+          transition: "fade",
+          aspect: "16:9",
+          fit: "blur",
+        },
       })
     ).outputs[0]!;
     expect(basename(slideOut)).toBe("Photo slideshow.mp4");

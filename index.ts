@@ -20,6 +20,12 @@ import {
 } from "./src/shared/fxThemes";
 import { fxCss } from "./src/shared/fxCss";
 import { FX_POINTER_SOURCE } from "./src/shared/fxPointer";
+import {
+  UI_CLIENT_HTML,
+  renderUIComponent,
+  NODE_GRAPH_PRESETS as __NODE_GRAPH_PRESETS,
+  type UIComponentType,
+} from "./src/simplegui_components.ts";
 import type { SizeHint, Webview } from "webview-bun";
 import {
   readFileSync,
@@ -1695,8 +1701,98 @@ export {
   listShortThemes,
   list_short_themes,
   openUrl,
+  open_url,
   openExternal,
+  open_external,
+  getDisplays,
+  get_displays,
+  getPrimaryDisplay,
+  get_primary_display,
+  getSystemPlaces,
+  get_system_places,
+  buildOpenPathCommand,
+  buildRevealInFolderCommand,
+  buildOpenInTerminalCommand,
+  openPath,
+  open_path,
+  revealInFolder,
+  reveal_in_folder,
+  showItemInFolder,
+  openInTerminal,
+  open_in_terminal,
+  openInEditor,
+  open_in_editor,
+  moveToTrash,
+  move_to_trash,
+  trashItem,
+  copyToClipboard,
+  copy_to_clipboard,
+  readClipboardText,
+  read_clipboard_text,
+  clearClipboard,
+  clear_clipboard,
+  writeClipboardImage,
+  write_clipboard_image,
+  readClipboardImage,
+  read_clipboard_image,
+  clipboard,
+  pickFile,
+  pick_file,
+  pickFiles,
+  pick_files,
+  pickFolder,
+  pick_folder,
+  saveFileDialog,
+  save_file_dialog,
+  getSecret,
+  get_secret,
+  setSecret,
+  set_secret,
+  deleteSecret,
+  delete_secret,
+  isKeychainAvailable,
+  is_keychain_available,
+  secrets,
+  buildNotifyCommand,
+  notify,
+  send_notification,
+  watchPath,
+  watch_path,
+  parseMacAccentColor,
+  parseWindowsDwmAccent,
+  parseLinuxColorScheme,
+  getSystemAppearance,
+  get_system_appearance,
+  watchSystemAppearance,
+  watch_system_appearance,
+  requestSingleInstanceLock,
+  request_single_instance_lock,
+  preventSleep,
+  prevent_sleep,
+  setDockBadge,
+  set_dock_badge,
+  isScreenshotMode,
+  is_screenshot_mode,
+  redactSystemInfo,
+  redact_system_info,
+  getEnvInfo,
+  get_env_info,
   forceExit,
+  CRON_PRESETS,
+  NODE_GRAPH_PRESETS,
+  AUTOFORM_PRESETS,
+  compileQueryPredicate,
+  compileQuerySql,
+  describeCron,
+  getNextCronRuns,
+  UNIT_PRESETS,
+  convertUnitValue,
+  encodeQrMatrix,
+  encodeQrSvg,
+  buildAutoForm,
+  attachUndoRedo,
+  attachShortcutHelpModal,
+  attachHealthPill,
 } from "./src/simplegui.ts";
 
 export type {
@@ -1729,6 +1825,109 @@ export type {
   FileDialogOptions,
   UIComponentType,
   UIOpts,
+  AiDevComponentType,
+  ChatRole,
+  ChatMessage,
+  ChatStreamMeta,
+  ChatThreadOptions,
+  PromptAttachment,
+  PromptComposerClickPayload,
+  PromptComposerOptions,
+  LogSeverity,
+  LogEntry,
+  LogViewerOptions,
+  QueryOperator,
+  QueryFieldSpec,
+  QueryRule,
+  QueryGroup,
+  SqlDialect,
+  CompiledQuerySql,
+  QueryBuilderOptions,
+  NodeGraphStatus,
+  NodeGraphPortSpec,
+  NodeGraphNode,
+  NodeGraphEdge,
+  NodeGraphOptions,
+  NodeGraphPresetName,
+  CronBuilderOptions,
+  CronPresetName,
+  HexViewerOptions,
+  GridVizComponentType,
+  QrEcLevel,
+  QrSvgOptions,
+  SpreadsheetColumnType,
+  SpreadsheetColumn,
+  SpreadsheetDirtyCell,
+  SpreadsheetChangePayload,
+  SpreadsheetClickPayload,
+  SpreadsheetGridOptions,
+  ChartVariant,
+  ChartSeries,
+  ChartThreshold,
+  ChartClickPayload,
+  MultiSeriesChartOptions,
+  GanttTask,
+  GanttChangePayload,
+  GanttTimelineOptions,
+  QrCodeClickPayload,
+  QrCodeOptions,
+  UnitPresetName,
+  UnitValuePayload,
+  UnitInputOptions,
+  ImageCropperTool,
+  ImageCropperAspect,
+  ImageCropRect,
+  ImageCropperAnnotation,
+  ImageCropperState,
+  ImageCropperOptions,
+  MicRecorderStateName,
+  MicRecorderPayload,
+  MicRecorderOptions,
+  ValidationRule,
+  AutoFormFieldType,
+  AutoFormSelectOption,
+  AutoFormFieldSpec,
+  AutoFormSchema,
+  AutoFormPresetName,
+  AutoFormOptions,
+  AutoFormValidationResult,
+  AutoFormSubmitResult,
+  AutoFormController,
+  UndoRedoSnapshot,
+  UndoRedoOptions,
+  UndoRedoController,
+  ShortcutEntry,
+  ShortcutHelpOptions,
+  ShortcutHelpController,
+  HealthStatus,
+  HealthCheckOutcome,
+  HealthPillResult,
+  HealthCheckFn,
+  HealthPillOptions,
+  HealthPillController,
+  FrameInfo,
+  WindowBounds,
+  NativeWindowBackdrop,
+  WindowAppearanceOptions,
+  WindowNative,
+  DisplayInfo,
+  SystemPlace,
+  OsPlatform,
+  OsCommandSpec,
+  TrashResult,
+  NotifyOptions,
+  NotifyResult,
+  NotifyCommandSpec,
+  FileWatchEventType,
+  FileWatchEvent,
+  FileWatchOptions,
+  FileWatcherHandle,
+  SystemAppearance,
+  SingleInstancePayload,
+  SingleInstanceLock,
+  SingleInstanceOptions,
+  SleepBlockerHandle,
+  EnvInfo,
 } from "./src/simplegui.ts";
 
 export * from "./src/simplecli/index.ts";
@@ -2226,6 +2425,37 @@ export function generatePreviewHtml(spec: any): string {
 
   let controls = "";
   let hoverStyles = "";
+  let hasSguControls = false;
+  const sguTypeMap: Record<string, UIComponentType> = {
+    chat_thread: "chatThread",
+    chatThread: "chatThread",
+    prompt_composer: "promptComposer",
+    promptComposer: "promptComposer",
+    log_viewer: "logViewer",
+    logViewer: "logViewer",
+    query_builder: "queryBuilder",
+    queryBuilder: "queryBuilder",
+    node_graph: "nodeGraph",
+    nodeGraph: "nodeGraph",
+    cron_builder: "cronBuilder",
+    cronBuilder: "cronBuilder",
+    hex_viewer: "hexViewer",
+    hexViewer: "hexViewer",
+    spreadsheet_grid: "spreadsheetGrid",
+    spreadsheetGrid: "spreadsheetGrid",
+    multi_series_chart: "multiSeriesChart",
+    multiSeriesChart: "multiSeriesChart",
+    gantt_timeline: "ganttTimeline",
+    ganttTimeline: "ganttTimeline",
+    qr_code: "qrCode",
+    qrCode: "qrCode",
+    unit_input: "unitInput",
+    unitInput: "unitInput",
+    image_cropper: "imageCropper",
+    imageCropper: "imageCropper",
+    mic_recorder: "micRecorder",
+    micRecorder: "micRecorder",
+  };
   for (const c of spec.controls || []) {
     if (c.visible === false) continue;
     const t = c.control_type || c.type;
@@ -5656,6 +5886,177 @@ export function generatePreviewHtml(spec: any): string {
         .join(
           "",
         )}<button class="rad-slideshow-prev" onclick="const p=this.closest('.rad-slideshow');const slides=p.querySelectorAll('.slide-item');let idx=parseInt(p.dataset.slideIndex||'0');slides[idx].style.display='none';idx=(idx-1+slides.length)%slides.length;slides[idx].style.display='flex';p.dataset.slideIndex=idx;const cnt=p.querySelector('.slide-count');if(cnt)cnt.textContent=(idx+1)+' / '+slides.length;p.querySelectorAll('.slide-dot').forEach((d,i)=>{d.style.background=i===idx?'${accent}':'${dotInactive}';});const fn=window['${safeJsInner(c.id)}_onChange']||window['on_${safeJsInner(c.id)}_change'];if(fn)fn(idx);" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;z-index:2;">❮</button><button class="rad-slideshow-next" onclick="const p=this.closest('.rad-slideshow');const slides=p.querySelectorAll('.slide-item');let idx=parseInt(p.dataset.slideIndex||'0');slides[idx].style.display='none';idx=(idx+1)%slides.length;slides[idx].style.display='flex';p.dataset.slideIndex=idx;const cnt=p.querySelector('.slide-count');if(cnt)cnt.textContent=(idx+1)+' / '+slides.length;p.querySelectorAll('.slide-dot').forEach((d,i)=>{d.style.background=i===idx?'${accent}':'${dotInactive}';});const fn=window['${safeJsInner(c.id)}_onChange']||window['on_${safeJsInner(c.id)}_change'];if(fn)fn(idx);" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;z-index:2;">❯</button></div><div style="padding:4px 10px;background:${isLight ? "rgba(0,0,0,0.03)" : "rgba(255,255,255,0.04)"};border-top:1px solid ${cardBorder};display:flex;align-items:center;justify-content:space-between;font-size:10px;"><span class="slide-count" style="font-family:monospace;font-weight:bold;color:${accent};">1 / ${slides.length}</span><div style="display:flex;gap:5px;">${slides.map((_, dotIdx) => `<span class="slide-dot" onclick="const p=this.closest('.rad-slideshow');const slides=p.querySelectorAll('.slide-item');let oldIdx=parseInt(p.dataset.slideIndex||'0');slides[oldIdx].style.display='none';slides[${dotIdx}].style.display='flex';p.dataset.slideIndex='${dotIdx}';const cnt=p.querySelector('.slide-count');if(cnt)cnt.textContent='${dotIdx + 1} / '+slides.length;p.querySelectorAll('.slide-dot').forEach((d,i)=>{d.style.background=i===${dotIdx}?'${accent}':'${dotInactive}';});const fn=window['${safeJsInner(c.id)}_onChange']||window['on_${safeJsInner(c.id)}_change'];if(fn)fn(${dotIdx});" style="width:8px;height:8px;border-radius:50%;background:${dotIdx === 0 ? accent : dotInactive};cursor:pointer;transition:background 0.2s;"></span>`).join("")}</div></div></div>\n`;
+    } else if (t === "health_pill" || t === "healthPill") {
+      const pillLabel = String(text || "API Healthy · 14ms");
+      const pillRadius =
+        c.border_radius !== undefined &&
+        c.border_radius !== null &&
+        c.border_radius !== ""
+          ? `border-radius:${c.border_radius}px;`
+          : "border-radius:999px;";
+      controls += `<button type="button"${id}${titleAttr}${ev} class="rad-health-pill" onclick="const dot=this.querySelector('.hp-dot');const txt=this.querySelector('.hp-txt');if(dot){dot.style.transform='scale(1.35)';setTimeout(()=>dot.style.transform='',220);}const fn=window['${safeJsInner(c.id)}_onClick']||window['on_${safeJsInner(c.id)}_click'];if(fn)fn(txt?txt.textContent:'');" style="${base(c)}display:inline-flex;align-items:center;gap:8px;padding:0 14px;background:${cbg !== "transparent" ? cbg : isLight ? "#ecfdf5" : "rgba(16,185,129,0.14)"};border:1px solid ${isLight ? "#6ee7b7" : "rgba(16,185,129,0.42)"};${pillRadius}color:${isLight ? "#065f46" : "#6ee7b7"};font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15);"><span class="hp-dot" style="width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;flex-shrink:0;transition:transform 0.2s;"></span><span class="hp-txt" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escPlain(pillLabel)}</span></button>\n`;
+    } else if (t && sguTypeMap[t]) {
+      hasSguControls = true;
+      const sguType = sguTypeMap[t]!;
+      const rawId = String(c.id || `sgu_${sguType}`);
+      const sguOpts: Record<string, any> = { ...c };
+      const rawTxt = String(text || "").trim();
+      if (sguType === "chatThread" && !Array.isArray(sguOpts.messages)) {
+        const parts = rawTxt
+          ? rawTxt
+              .split("|")
+              .map((p) => p.trim())
+              .filter(Boolean)
+          : [];
+        sguOpts.messages =
+          parts.length > 0
+            ? parts.map((p, idx) => {
+                const m = p.match(/^(assistant|user|system|tool)\s*:\s*(.*)$/i);
+                return {
+                  id: `m_${idx}`,
+                  role: m
+                    ? m[1]!.toLowerCase()
+                    : idx % 2 === 0
+                      ? "assistant"
+                      : "user",
+                  content: m ? m[2]! : p,
+                };
+              })
+            : [
+                {
+                  id: "m1",
+                  role: "assistant",
+                  content: "Ready to inspect your RAD workflow and telemetry.",
+                },
+                {
+                  id: "m2",
+                  role: "user",
+                  content: "Summarize P99 latency across active workers.",
+                },
+              ];
+      } else if (sguType === "promptComposer") {
+        if (!Array.isArray(sguOpts.slashCommands) && rawTxt.includes("/")) {
+          sguOpts.slashCommands = rawTxt
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .map((cmd) => ({ command: cmd, description: `Run ${cmd}` }));
+        }
+        if (c.placeholder) sguOpts.placeholder = c.placeholder;
+      } else if (sguType === "logViewer" && !Array.isArray(sguOpts.entries)) {
+        const lines = rawTxt
+          ? rawTxt
+              .split("|")
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [
+              "[INFO] Worker pool initialized (8 threads)",
+              "[WARN] Retry backoff 120ms on shard-02",
+              "[ERROR] Upstream timeout after 2000ms",
+            ];
+        sguOpts.entries = lines.map((line, i) => {
+          const m = line.match(/^\[(DEBUG|INFO|WARN|ERROR)\]\s*(.*)$/i);
+          return {
+            ts: `12:00:0${i}`,
+            level: (m ? m[1]!.toLowerCase() : "info") as any,
+            source: "worker",
+            message: m ? m[2]! : line,
+          };
+        });
+      } else if (sguType === "queryBuilder" && !Array.isArray(sguOpts.fields)) {
+        sguOpts.fields = [
+          {
+            name: "status",
+            label: "Status",
+            type: "select",
+            options: ["active", "degraded", "paused"],
+          },
+          { name: "latency_ms", label: "Latency (ms)", type: "number" },
+          { name: "service", label: "Service", type: "string" },
+        ];
+      } else if (sguType === "nodeGraph" && !Array.isArray(sguOpts.nodes)) {
+        const preset = __NODE_GRAPH_PRESETS.etlPipeline();
+        sguOpts.nodes = preset.nodes;
+        sguOpts.edges = preset.edges;
+        sguOpts.height = Math.max(180, Number(c.height) || 250);
+      } else if (sguType === "cronBuilder" && !sguOpts.value) {
+        sguOpts.value =
+          rawTxt && rawTxt.split(/\s+/).length === 5 ? rawTxt : "*/15 * * * *";
+      } else if (sguType === "hexViewer" && !sguOpts.bytes) {
+        sguOpts.bytes = rawTxt || "Bun RAD Studio Binary Frame 0xCAFEBABE";
+      } else if (
+        sguType === "spreadsheetGrid" &&
+        !Array.isArray(sguOpts.columns)
+      ) {
+        sguOpts.columns = [
+          { key: "A", label: "Service", width: 130, pinned: true },
+          { key: "B", label: "RPS", type: "number", width: 85 },
+          { key: "C", label: "Errors", type: "number", width: 80 },
+          { key: "D", label: "Headroom", width: 110 },
+        ];
+        sguOpts.rows = [
+          ["Auth Gateway", 1420, 2, "=B1*0.15"],
+          ["Billing Engine", 890, 0, "=B2*0.15"],
+          ["Stream Router", 2310, 1, "=B3*0.15"],
+        ];
+      } else if (
+        sguType === "multiSeriesChart" &&
+        !Array.isArray(sguOpts.series)
+      ) {
+        sguOpts.labels = ["00:00", "04:00", "08:00", "12:00", "16:00"];
+        sguOpts.series = [
+          { name: "P50 ms", values: [18, 21, 19, 24, 20], color: "#38bdf8" },
+          { name: "P99 ms", values: [42, 58, 49, 64, 51], color: "#a855f7" },
+        ];
+        sguOpts.thresholds = [
+          { value: 60, label: "SLA 60ms", color: "#f59e0b" },
+        ];
+      } else if (sguType === "ganttTimeline" && !Array.isArray(sguOpts.tasks)) {
+        sguOpts.tasks = [
+          {
+            id: "t1",
+            label: "Schema Freeze",
+            start: 0,
+            duration: 3,
+            progress: 100,
+            milestone: false,
+          },
+          {
+            id: "t2",
+            label: "API Canary",
+            start: 3,
+            duration: 4,
+            progress: 65,
+            dependsOn: ["t1"],
+          },
+          {
+            id: "t3",
+            label: "GA Cutover",
+            start: 7,
+            duration: 3,
+            progress: 20,
+            dependsOn: ["t2"],
+          },
+        ];
+      } else if (sguType === "qrCode") {
+        sguOpts.value = rawTxt || "https://rad.example.com/pair";
+        sguOpts.size = Math.max(
+          88,
+          Math.min(Number(c.width || 180) - 36, Number(c.height || 205) - 52),
+        );
+      } else if (sguType === "unitInput") {
+        const um = rawTxt.match(/^(-?\d+(?:\.\d+)?)\s*([a-zA-Z%°]+)$/);
+        sguOpts.preset = "bytes";
+        sguOpts.value = um ? Number(um[1]) : 512;
+        sguOpts.unit = um ? um[2] : "MB";
+      } else if (sguType === "imageCropper") {
+        sguOpts.height = Math.max(150, (Number(c.height) || 220) - 44);
+      }
+      const renderedSgu = renderUIComponent(sguType as any, {
+        id: rawId,
+        ...sguOpts,
+      });
+      controls += `<div id="${esc(rawId)}_wrap"${titleAttr} data-sgu-host="${esc(sguType)}" style="${base(c)}overflow:auto;">${renderedSgu}</div>\n`;
     } else {
       // Fallback for any other type
       controls += `<div${id}${titleAttr}${ev} style="${base(c)}background:${cbg};color:${color};${defBorder}${defRadius}display:flex;align-items:center;justify-content:center;">${renderCtrlText(c, text)}</div>\n`;
@@ -5993,10 +6394,11 @@ export function generatePreviewHtml(spec: any): string {
     padding: 8px 12px !important;
   }
   .ctx-item:hover { background: rgba(56, 189, 248, 0.2) !important; }
+  ${hasSguControls ? `:root { --rad-surface: ${cardBg}; --rad-border: ${cardBorder}; --rad-fg: ${fg}; --rad-muted: ${isLight ? "#64748b" : "#94a3b8"}; --rad-accent: ${accent}; }` : ""}
   ${hoverStyles}
 </style>
 ${fxHead}<body spellcheck="false" autocapitalize="none" autocorrect="off" oncontextmenu="return false;">
-${controls}
+${controls}${hasSguControls ? `\n${UI_CLIENT_HTML}` : ""}
 <script>
   window.showOpenDialog = function(id) { const el = document.getElementById(id); if (el) el.click(); };
   window.showSaveDialog = function(id) { const el = document.getElementById(id); if (el) el.click(); };

@@ -99,6 +99,36 @@
 					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800 border border-white/10 rounded-xl p-3 flex flex-col gap-2 text-xs"><div className="font-bold text-sky-400">⚡ Activity Stream</div></div>\n`;
 				} else if (c.control_type === 'file_tree_tabs') {
 					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-white/5 rounded-lg p-1 flex gap-1 text-xs"><div className="bg-sky-600 text-white px-2 py-1 rounded font-bold">⚡ index.ts*</div></div>\n`;
+				} else if (c.control_type === 'chat_thread') {
+					code += `      <section id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs overflow-hidden"><div className="font-bold text-sky-400 border-b border-white/10 pb-1">💬 Chat Thread</div><div className="space-y-1.5 overflow-y-auto py-1">${String(c.text || 'Assistant: Ready').split('|').map(m => `<div className="bg-white/5 rounded-lg px-2.5 py-1.5">${escJsx(m.trim())}</div>`).join('')}</div></section>\n`;
+				} else if (c.control_type === 'prompt_composer') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-2.5 flex flex-col justify-between gap-1.5 text-xs"><div className="flex gap-1 flex-wrap font-mono text-[10px] text-sky-400">${escJsx(c.text || '/explain,/sql,/fix')}</div><div className="flex gap-2"><input type="text" className="flex-1 bg-white/5 border border-white/15 rounded-lg px-2.5 py-1 outline-none" placeholder="${escAttr(c.placeholder || 'Ask assistant or type / for commands...')}" /><button type="button" className="bg-sky-600 text-white px-3 py-1 rounded-lg font-semibold">Send</button></div></div>\n`;
+				} else if (c.control_type === 'log_viewer') {
+					code += `      <pre id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-950 border border-white/10 rounded-xl p-3 font-mono text-[11px] text-sky-300 overflow-auto">${escJsx(c.text || '[INFO] Worker pool ready')}</pre>\n`;
+				} else if (c.control_type === 'query_builder') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs"><div className="font-bold text-sky-400">🔎 Query Builder</div><code className="bg-slate-950 text-emerald-300 px-2 py-1 rounded font-mono text-[11px]">WHERE ${escJsx(c.text || 'status = active')}</code></div>\n`;
+				} else if (c.control_type === 'node_graph') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-950 border border-white/10 rounded-xl p-3 flex items-center justify-around gap-2 text-xs font-semibold text-sky-300">🕸️ ${escJsx(c.text || 'Source -> Transform -> Sink')}</div>\n`;
+				} else if (c.control_type === 'cron_builder') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs"><div className="font-bold text-sky-400">⏱️ Cron Schedule</div><code className="font-mono text-emerald-400 text-sm">${escJsx(c.text || '*/15 * * * *')}</code></div>\n`;
+				} else if (c.control_type === 'hex_viewer') {
+					code += `      <pre id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-950 border border-white/10 rounded-xl p-3 font-mono text-[11px] text-emerald-300 overflow-auto">00000000  ${escJsx(c.text || 'CAFEBABE 00000034')}</pre>\n`;
+				} else if (c.control_type === 'health_pill') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 rounded-full px-3 flex items-center justify-between text-xs font-semibold"><span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-emerald-400"></span>${escJsx(c.text || 'API Healthy · 14ms')}</span></div>\n`;
+				} else if (c.control_type === 'spreadsheet_grid') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-2.5 flex flex-col gap-1.5 text-xs overflow-auto"><div className="font-mono text-[10px] text-emerald-400">🧮 Spreadsheet Grid</div><div className="font-mono opacity-85">${escJsx(c.text || 'A1:D3')}</div></div>\n`;
+				} else if (c.control_type === 'multi_series_chart') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs"><div className="font-bold text-sky-400">📈 Multi-Series Chart</div><div className="font-mono text-[11px] opacity-80">${escJsx(c.text || 'P50 / P99')}</div></div>\n`;
+				} else if (c.control_type === 'gantt_timeline') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-3 flex flex-col justify-between text-xs"><div className="font-bold text-sky-400">📅 Gantt Timeline</div><div className="opacity-85">${escJsx(c.text || 'Milestones')}</div></div>\n`;
+				} else if (c.control_type === 'qr_code') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl p-2.5 flex flex-col items-center justify-center gap-1.5 text-[10px] font-mono"><span>🔳 QR Matrix</span><span className="truncate max-w-full">${escJsx(c.text || 'https://rad.example.com/pair')}</span></div>\n`;
+				} else if (c.control_type === 'unit_input') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-white/5 border border-white/15 rounded-lg px-3 flex items-center justify-between text-xs font-mono"><span>📏 ${escJsx(c.text || '512 MB')}</span><span className="text-sky-400 font-bold">▾</span></div>\n`;
+				} else if (c.control_type === 'image_cropper') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-950 border border-dashed border-sky-400 rounded-xl p-3 flex items-center justify-center text-xs text-sky-300">✂️ ${escJsx(c.text || '16:9 Crop + Redact')}</div>\n`;
+				} else if (c.control_type === 'mic_recorder') {
+					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="bg-slate-800/90 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-mono"><span className="text-rose-400 font-bold">● REC</span><span>${escJsx(c.text || '00:14 · Ready to record')}</span></div>\n`;
 				} else {
 					code += `      <div id="${cid}" style={{ position: 'absolute', ${style} }} className="border border-white/10 rounded-lg p-2 flex items-center">${escJsx(c.text || c.id)}</div>\n`;
 				}
@@ -153,6 +183,36 @@
 					code += `    <textarea id="${cid}" style="${style}" class="rad-input" placeholder="${attrPh}">${escVue(c.text || '')}</textarea>\n`;
 				} else if (c.control_type === 'checkbox') {
 					code += `    <label id="${cid}" style="${style}" class="rad-checkbox"><input type="checkbox" ${c.checked ? 'checked' : ''} /> <span>${escVue(c.text || '')}</span></label>\n`;
+				} else if (c.control_type === 'chat_thread') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-chat-thread"><strong>💬 Chat Thread</strong><div>${escVue(c.text || '')}</div></section>\n`;
+				} else if (c.control_type === 'prompt_composer') {
+					code += `    <div id="${cid}" style="${style}" class="rad-card rad-prompt-composer"><span>${escVue(c.text || '/explain,/sql,/fix')}</span><input type="text" class="rad-input" placeholder="${escAttr(c.placeholder || 'Ask assistant or type / for commands...')}" /></div>\n`;
+				} else if (c.control_type === 'log_viewer') {
+					code += `    <pre id="${cid}" style="${style}" class="rad-log-viewer">${escVue(c.text || '')}</pre>\n`;
+				} else if (c.control_type === 'query_builder') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-query-builder"><strong>🔎 Query Builder</strong><code>WHERE ${escVue(c.text || '')}</code></section>\n`;
+				} else if (c.control_type === 'node_graph') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-node-graph">🕸️ ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'cron_builder') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-cron-builder">⏱️ <code>${escVue(c.text || '*/15 * * * *')}</code></section>\n`;
+				} else if (c.control_type === 'hex_viewer') {
+					code += `    <pre id="${cid}" style="${style}" class="rad-hex-viewer">${escVue(c.text || '')}</pre>\n`;
+				} else if (c.control_type === 'health_pill') {
+					code += `    <span id="${cid}" style="${style}" class="rad-health-pill">🩺 ${escVue(c.text || '')}</span>\n`;
+				} else if (c.control_type === 'spreadsheet_grid') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-spreadsheet-grid">🧮 ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'multi_series_chart') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-multi-series-chart">📈 ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'gantt_timeline') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-gantt-timeline">📅 ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'qr_code') {
+					code += `    <figure id="${cid}" style="${style}" class="rad-card rad-qr-code"><span>🔳</span><figcaption>${escVue(c.text || '')}</figcaption></figure>\n`;
+				} else if (c.control_type === 'unit_input') {
+					code += `    <div id="${cid}" style="${style}" class="rad-unit-input"><input type="text" class="rad-input" value="${escVue(c.text || '')}" /></div>\n`;
+				} else if (c.control_type === 'image_cropper') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-image-cropper">✂️ ${escVue(c.text || '')}</section>\n`;
+				} else if (c.control_type === 'mic_recorder') {
+					code += `    <section id="${cid}" style="${style}" class="rad-card rad-mic-recorder">🎙️ ${escVue(c.text || '')}</section>\n`;
 				} else {
 					code += `    <div id="${cid}" style="${style}" class="rad-ctrl">${escVue(c.text || c.id)}</div>\n`;
 				}
@@ -200,6 +260,24 @@
 					code += `# ${comment}\nseg_${ident} = ctk.CTkSegmentedButton(root, values=[${segVals}])\nseg_${ident}.place(x=${cx}, y=${cy})\n\n`;
 				} else if (c.control_type === 'stat_chart' || c.control_type === 'toast_card' || c.control_type === 'accordion') {
 					code += `# ${comment}\nframe_${ident} = ctk.CTkFrame(root, width=${cw}, height=${ch})\nframe_${ident}.place(x=${cx}, y=${cy})\nctk.CTkLabel(frame_${ident}, text=${pyStr(c.text || c.id)}).pack(padx=10, pady=10)\n\n`;
+				} else if (c.control_type === 'chat_thread' || c.control_type === 'log_viewer' || c.control_type === 'hex_viewer') {
+					code += `# ${comment} (${pyComment(c.control_type)})\ntxt_${ident} = ctk.CTkTextbox(root, width=${cw}, height=${ch})\ntxt_${ident}.insert("0.0", ${pyStr(c.text || c.id)})\ntxt_${ident}.place(x=${cx}, y=${cy})\n\n`;
+				} else if (c.control_type === 'prompt_composer' || c.control_type === 'unit_input') {
+					code += `# ${comment} (${pyComment(c.control_type)})\ninp_${ident} = ctk.CTkEntry(root, width=${cw}, height=${ch}, placeholder_text=${pyStr(c.placeholder || c.text || '')})\ninp_${ident}.insert(0, ${pyStr(c.text || '')})\ninp_${ident}.place(x=${cx}, y=${cy})\n\n`;
+				} else if (c.control_type === 'health_pill') {
+					code += `# ${comment} (health_pill)\npill_${ident} = ctk.CTkLabel(root, text=${pyStr(c.text || 'API Healthy · 14ms')}, width=${cw}, height=${ch}, corner_radius=18)\npill_${ident}.place(x=${cx}, y=${cy})\n\n`;
+				} else if (
+					c.control_type === 'query_builder' ||
+					c.control_type === 'node_graph' ||
+					c.control_type === 'cron_builder' ||
+					c.control_type === 'spreadsheet_grid' ||
+					c.control_type === 'multi_series_chart' ||
+					c.control_type === 'gantt_timeline' ||
+					c.control_type === 'qr_code' ||
+					c.control_type === 'image_cropper' ||
+					c.control_type === 'mic_recorder'
+				) {
+					code += `# ${comment} (${pyComment(c.control_type)})\npanel_${ident} = ctk.CTkFrame(root, width=${cw}, height=${ch})\npanel_${ident}.place(x=${cx}, y=${cy})\nctk.CTkLabel(panel_${ident}, text=${pyStr(c.text || c.id)}).pack(padx=8, pady=8)\n\n`;
 				} else {
 					code += `# ${comment}\nwidget_${ident} = ctk.CTkLabel(root, text=${pyStr(c.text || c.id)})\nwidget_${ident}.place(x=${cx}, y=${cy})\n\n`;
 				}

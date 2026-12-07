@@ -79,6 +79,19 @@
 			updatePaletteCollapseButtonLabel();
 		}
 
+		function toggleCategory(headerOrCat) {
+			const cat = headerOrCat && headerOrCat.closest ? headerOrCat.closest(".palette-category") : null;
+			if (!cat) return;
+			cat.classList.toggle("collapsed");
+			const header = cat.querySelector(".palette-cat-header");
+			if (header) header.setAttribute("aria-expanded", cat.classList.contains("collapsed") ? "false" : "true");
+			updatePaletteCollapseButtonLabel();
+		}
+
+		function quickAddControl(type) {
+			spawnControl(type);
+		}
+
 		function toggleAllPaletteCategories() {
 			const categories = Array.from(document.querySelectorAll(".palette-category"));
 			if (categories.length === 0) return;
@@ -266,12 +279,27 @@
 			if (type === "count_badge" || type === "circular_badge" || type === "w3_badge") { defaultW = 32; defaultH = 32; }
 			if (type === "button_group" || type === "button_bar" || type === "w3_button_group") { defaultW = 240; defaultH = 36; }
 			if (type === "slideshow" || type === "carousel" || type === "w3_slideshow") { defaultW = 300; defaultH = 180; }
+			if (type === "chat_thread") { defaultW = 420; defaultH = 260; }
+			if (type === "prompt_composer") { defaultW = 420; defaultH = 116; }
+			if (type === "log_viewer") { defaultW = 480; defaultH = 220; }
+			if (type === "query_builder") { defaultW = 460; defaultH = 190; }
+			if (type === "node_graph") { defaultW = 480; defaultH = 250; }
+			if (type === "cron_builder") { defaultW = 400; defaultH = 195; }
+			if (type === "hex_viewer") { defaultW = 460; defaultH = 195; }
+			if (type === "health_pill") { defaultW = 210; defaultH = 36; }
+			if (type === "spreadsheet_grid") { defaultW = 480; defaultH = 220; }
+			if (type === "multi_series_chart") { defaultW = 440; defaultH = 230; }
+			if (type === "gantt_timeline") { defaultW = 480; defaultH = 210; }
+			if (type === "qr_code") { defaultW = 180; defaultH = 205; }
+			if (type === "unit_input") { defaultW = 240; defaultH = 44; }
+			if (type === "image_cropper") { defaultW = 340; defaultH = 220; }
+			if (type === "mic_recorder") { defaultW = 340; defaultH = 110; }
 
 			const themeSelect = document.getElementById("propFormTheme");
 			const activeTheme = themeSelect ? themeSelect.value : "Dark";
 			const themeColors = getThemeColors(activeTheme);
 
-			const transparentTypes = ["label", "checkbox", "switch", "radio", "rating", "status_indicator", "circular_progress", "slider", "mode", "divider", "badge", "form_link", "alert_banner", "path", "form_field", "form_textarea", "form_password", "form_number", "form_slider", "form_dropdown", "form_date", "form_progress", "form_switch", "form_checkbox", "form_radio", "form_search", "form_color", "form_time", "form_stepper", "form_code", "form_drop_zone", "tabs", "tool_bar", "status_bar", "split_pane", "pagination", "command_palette", "toggle_button", "stepper", "tag", "metric_meter", "progress", "number", "date", "search", "segmented_control", "tree_view", "avatar_group", "breadcrumb", "timeline", "time_picker", "rich_select", "color_swatch", "file_path_bar", "kanban_board", "shortcut_recorder", "split_button", "sparkline_table", "metric_comparison", "activity_feed", "file_tree_tabs", "dropdown_menu", "tooltip_box", "animated_input", "count_badge", "button_group", "w3_dropdown", "w3_tooltip", "w3_animated_input", "w3_badge", "w3_button_group"];
+			const transparentTypes = ["label", "checkbox", "switch", "radio", "rating", "status_indicator", "circular_progress", "slider", "mode", "divider", "badge", "form_link", "alert_banner", "path", "form_field", "form_textarea", "form_password", "form_number", "form_slider", "form_dropdown", "form_date", "form_progress", "form_switch", "form_checkbox", "form_radio", "form_search", "form_color", "form_time", "form_stepper", "form_code", "form_drop_zone", "tabs", "tool_bar", "status_bar", "split_pane", "pagination", "command_palette", "toggle_button", "stepper", "tag", "metric_meter", "progress", "number", "date", "search", "segmented_control", "tree_view", "avatar_group", "breadcrumb", "timeline", "time_picker", "rich_select", "color_swatch", "file_path_bar", "kanban_board", "shortcut_recorder", "split_button", "sparkline_table", "metric_comparison", "activity_feed", "file_tree_tabs", "dropdown_menu", "tooltip_box", "animated_input", "count_badge", "button_group", "w3_dropdown", "w3_tooltip", "w3_animated_input", "w3_badge", "w3_button_group", "health_pill", "unit_input"];
 			let defaultBg = themeColors.ctrlBg;
 			if (transparentTypes.includes(type)) {
 				defaultBg = "transparent";
@@ -279,7 +307,33 @@
 				defaultBg = themeColors.btnBg;
 			} else if (type === "panel") {
 				defaultBg = themeColors.panelBg;
+			} else if (type === "log_viewer" || type === "hex_viewer") {
+				defaultBg = "#0d1117";
 			}
+
+			const presetTexts = {
+				chat_thread: "Assistant: Ready to inspect your pipeline! | User: Summarize P99 latency",
+				prompt_composer: "/explain,/sql,/fix",
+				log_viewer: "[INFO] Worker pool ready | [WARN] Retry backoff 120ms | [ERROR] Upstream timeout",
+				query_builder: "status = active AND latency_ms < 250",
+				node_graph: "Ingest Stream -> Schema Guard -> SQLite WAL Sink",
+				cron_builder: "*/15 * * * *",
+				hex_viewer: "CAFEBABE 00000034 42554E5F 52414400",
+				health_pill: "API Healthy · 14ms",
+				spreadsheet_grid: "Service,RPS,Errors,Budget | Auth API,1420,2,=B1*0.05 | Billing,890,0,=B2*0.05",
+				multi_series_chart: "P50 Latency: 18,21,19,24,20 | P99 Latency: 42,58,49,64,51",
+				gantt_timeline: "Schema Freeze (100%) -> API Canary (65%) -> GA Cutover (20%)",
+				qr_code: "https://rad.example.com/pair",
+				unit_input: "512 MB",
+				image_cropper: "16:9 Crop + Redact",
+				mic_recorder: "00:14 · Ready to record"
+			};
+			const presetPlaceholders = {
+				prompt_composer: "Ask assistant or type / for commands...",
+				log_viewer: "Filter logs by severity or keyword...",
+				query_builder: "Enter SQL filter condition...",
+				unit_input: "Enter value + unit..."
+			};
 
 			let defaultTooltip = "";
 			const allPaletteItems = document.querySelectorAll ? document.querySelectorAll(".palette-item") : [];
@@ -297,7 +351,7 @@
 				y: y,
 				width: defaultW,
 				height: defaultH,
-				text: capitalize(type) + " " + count,
+				text: Object.prototype.hasOwnProperty.call(presetTexts, type) ? presetTexts[type] : (capitalize(type) + " " + count),
 				font_size: 13,
 				font_color: type === "button" ? themeColors.btnFg : (type === "label" ? themeColors.formFg : themeColors.ctrlFg),
 				background_color: defaultBg,
@@ -309,6 +363,9 @@
 					"onClick": "on_" + id + "_click"
 				}
 			};
+			if (Object.prototype.hasOwnProperty.call(presetPlaceholders, type)) {
+				newControl.placeholder = presetPlaceholders[type];
+			}
 
 			formSpec.controls.push(newControl);
 			selectedIndices = [formSpec.controls.length - 1];

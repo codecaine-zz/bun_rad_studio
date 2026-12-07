@@ -13,7 +13,7 @@ export * from "./features/theme-studio/index.ts";
 // The `rad` versions stay available through their module namespaces: `logutils.Logger`, `logutils.LogLevel`,
 // `cacheutils.LRUCache`, `fileutils.writeFileAtomic` (asynchronous, unlike SimpleGUI's).
 export { LRUCache, Logger, LogLevel, TreeNode } from "./simplecli/index.ts";
-export { writeFileAtomic } from "./simplegui.ts";
+export { writeFileAtomic, copyToClipboard } from "./simplegui.ts";
 export {
   type RGB,
   type HSL,

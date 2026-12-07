@@ -975,10 +975,12 @@ export const DIALOG_CLIENT_HTML = `<style id="sgd-style">${DIALOG_CLIENT_CSS}</s
 // TypeScript API
 // ---------------------------------------------------------------------------------------------------------------------
 
-type NativeResult =
+/** Result returned by `runNativeFileDialog`. */
+export type NativeFileDialogResult =
   | { status: "ok"; paths: string[] }
   | { status: "cancel" }
   | { status: "unavailable" };
+type NativeResult = NativeFileDialogResult;
 
 function parseExts(filter?: string | string[]): string[] {
   const raw = Array.isArray(filter)
@@ -1004,6 +1006,14 @@ const cleanPath = (p: string) =>
   p.length > 1 && /[\\/]$/.test(p) && !/^[A-Za-z]:[\\/]$/.test(p)
     ? p.replace(/[\\/]+$/, "")
     : p;
+
+/** Runs the platform's native OS file/folder picker dialog synchronously without requiring a `SimpleWindow`. */
+export function runNativeFileDialog(
+  mode: FileDialogMode,
+  o: FileDialogOptions = {},
+): NativeFileDialogResult {
+  return runNative(mode, o);
+}
 
 function runNative(mode: FileDialogMode, o: FileDialogOptions): NativeResult {
   if (typeof Bun === "undefined") return { status: "unavailable" };
@@ -1131,6 +1141,50 @@ function runNative(mode: FileDialogMode, o: FileDialogOptions): NativeResult {
   } catch {
     return { status: "unavailable" };
   }
+}
+
+/** An OS-level quick-access folder or mounted drive entry. */
+export interface SystemPlace {
+  name: string;
+  path: string;
+  icon: string;
+}
+
+/** Returns standard OS user places and mounted drives/volumes (`Home`, `Desktop`, `Documents`, `Downloads`, drive letters, `/Volumes`, etc.). */
+export function getSystemPlaces(): SystemPlace[] {
+  const home = os.homedir();
+  const out: SystemPlace[] = [{ name: "Home", path: home, icon: "\u{1F3E0}" }];
+  for (const [n, ic] of [
+    ["Desktop", "\u{1F5A5}"],
+    ["Documents", "\u{1F4C4}"],
+    ["Downloads", "\u2B07"],
+    ["Pictures", "\u{1F5BC}"],
+    ["Projects", "\u{1F4BB}"],
+  ] as const) {
+    const p = path.join(home, n);
+    try {
+      if (fs.statSync(p).isDirectory())
+        out.push({ name: n, path: p, icon: ic });
+    } catch {
+      /* skip */
+    }
+  }
+  out.push({ name: "Working dir", path: process.cwd(), icon: "\u{1F4C2}" });
+  if (process.platform === "win32") {
+    for (let c = 67; c <= 90; c++) {
+      const d = `${String.fromCharCode(c)}:\\`;
+      try {
+        if (fs.existsSync(d)) out.push({ name: d, path: d, icon: "\u{1F4BD}" });
+      } catch {
+        /* skip */
+      }
+    }
+  } else {
+    out.push({ name: "Computer", path: "/", icon: "\u{1F4BD}" });
+    if (process.platform === "darwin")
+      out.push({ name: "Volumes", path: "/Volumes", icon: "\u{1F4BE}" });
+  }
+  return out;
 }
 
 /**
@@ -1769,43 +1823,8 @@ export class SimpleDialogs {
     }
   }
 
-  private places(): Array<{ name: string; path: string; icon: string }> {
-    const home = os.homedir();
-    const out: Array<{ name: string; path: string; icon: string }> = [
-      { name: "Home", path: home, icon: "\u{1F3E0}" },
-    ];
-    for (const [n, ic] of [
-      ["Desktop", "\u{1F5A5}"],
-      ["Documents", "\u{1F4C4}"],
-      ["Downloads", "\u2B07"],
-      ["Pictures", "\u{1F5BC}"],
-      ["Projects", "\u{1F4BB}"],
-    ] as const) {
-      const p = path.join(home, n);
-      try {
-        if (fs.statSync(p).isDirectory())
-          out.push({ name: n, path: p, icon: ic });
-      } catch {
-        /* skip */
-      }
-    }
-    out.push({ name: "Working dir", path: process.cwd(), icon: "\u{1F4C2}" });
-    if (process.platform === "win32") {
-      for (let c = 67; c <= 90; c++) {
-        const d = `${String.fromCharCode(c)}:\\`;
-        try {
-          if (fs.existsSync(d))
-            out.push({ name: d, path: d, icon: "\u{1F4BD}" });
-        } catch {
-          /* skip */
-        }
-      }
-    } else {
-      out.push({ name: "Computer", path: "/", icon: "\u{1F4BD}" });
-      if (process.platform === "darwin")
-        out.push({ name: "Volumes", path: "/Volumes", icon: "\u{1F4BE}" });
-    }
-    return out;
+  private places(): SystemPlace[] {
+    return getSystemPlaces();
   }
 
   private browseDir(dirPath: string, showHidden: boolean): any {

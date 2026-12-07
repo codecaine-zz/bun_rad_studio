@@ -122,10 +122,409 @@ import {
   UI_CLIENT_HTML,
   UI_DEFAULT_SIZES,
   renderUIComponent,
+  CRON_PRESETS,
+  NODE_GRAPH_PRESETS,
+  compileQueryPredicate,
+  compileQuerySql,
+  describeCron,
+  getNextCronRuns,
+  UNIT_PRESETS,
+  convertUnitValue,
+  encodeQrMatrix,
+  encodeQrSvg,
   type UIComponentType,
+  type AiDevComponentType,
+  type ChatRole,
+  type ChatMessage,
+  type ChatStreamMeta,
+  type ChatThreadOptions,
+  type PromptAttachment,
+  type PromptComposerClickPayload,
+  type PromptComposerOptions,
+  type LogSeverity,
+  type LogEntry,
+  type LogViewerOptions,
+  type QueryOperator,
+  type QueryFieldSpec,
+  type QueryRule,
+  type QueryGroup,
+  type SqlDialect,
+  type CompiledQuerySql,
+  type QueryBuilderOptions,
+  type NodeGraphStatus,
+  type NodeGraphPortSpec,
+  type NodeGraphNode,
+  type NodeGraphEdge,
+  type NodeGraphOptions,
+  type NodeGraphPresetName,
+  type CronBuilderOptions,
+  type CronPresetName,
+  type HexViewerOptions,
+  type GridVizComponentType,
+  type QrEcLevel,
+  type QrSvgOptions,
+  type SpreadsheetColumnType,
+  type SpreadsheetColumn,
+  type SpreadsheetDirtyCell,
+  type SpreadsheetChangePayload,
+  type SpreadsheetClickPayload,
+  type SpreadsheetGridOptions,
+  type ChartVariant,
+  type ChartSeries,
+  type ChartThreshold,
+  type ChartClickPayload,
+  type MultiSeriesChartOptions,
+  type GanttTask,
+  type GanttChangePayload,
+  type GanttTimelineOptions,
+  type QrCodeClickPayload,
+  type QrCodeOptions,
+  type UnitPresetName,
+  type UnitValuePayload,
+  type UnitInputOptions,
+  type ImageCropperTool,
+  type ImageCropperAspect,
+  type ImageCropRect,
+  type ImageCropperAnnotation,
+  type ImageCropperState,
+  type ImageCropperOptions,
+  type MicRecorderStateName,
+  type MicRecorderPayload,
+  type MicRecorderOptions,
 } from "./simplegui_components.ts";
-export type { UIComponentType };
+import {
+  AUTOFORM_PRESETS,
+  buildAutoForm,
+  attachUndoRedo,
+  attachShortcutHelpModal,
+  attachHealthPill,
+  type AutoFormPresetName,
+  type ValidationRule,
+  type AutoFormFieldType,
+  type AutoFormSelectOption,
+  type AutoFormFieldSpec,
+  type AutoFormSchema,
+  type AutoFormOptions,
+  type AutoFormValidationResult,
+  type AutoFormSubmitResult,
+  type AutoFormController,
+  type UndoRedoSnapshot,
+  type UndoRedoOptions,
+  type UndoRedoController,
+  type ShortcutEntry,
+  type ShortcutHelpOptions,
+  type ShortcutHelpController,
+  type HealthStatus,
+  type HealthCheckOutcome,
+  type HealthPillResult,
+  type HealthCheckFn,
+  type HealthPillOptions,
+  type HealthPillController,
+} from "./simplegui_dx_helpers.ts";
+export {
+  CRON_PRESETS,
+  NODE_GRAPH_PRESETS,
+  AUTOFORM_PRESETS,
+  compileQueryPredicate,
+  compileQuerySql,
+  describeCron,
+  getNextCronRuns,
+  UNIT_PRESETS,
+  convertUnitValue,
+  encodeQrMatrix,
+  encodeQrSvg,
+  buildAutoForm,
+  attachUndoRedo,
+  attachShortcutHelpModal,
+  attachHealthPill,
+};
+export type {
+  UIComponentType,
+  AiDevComponentType,
+  ChatRole,
+  ChatMessage,
+  ChatStreamMeta,
+  ChatThreadOptions,
+  PromptAttachment,
+  PromptComposerClickPayload,
+  PromptComposerOptions,
+  LogSeverity,
+  LogEntry,
+  LogViewerOptions,
+  QueryOperator,
+  QueryFieldSpec,
+  QueryRule,
+  QueryGroup,
+  SqlDialect,
+  CompiledQuerySql,
+  QueryBuilderOptions,
+  NodeGraphStatus,
+  NodeGraphPortSpec,
+  NodeGraphNode,
+  NodeGraphEdge,
+  NodeGraphOptions,
+  NodeGraphPresetName,
+  CronBuilderOptions,
+  CronPresetName,
+  HexViewerOptions,
+  GridVizComponentType,
+  QrEcLevel,
+  QrSvgOptions,
+  SpreadsheetColumnType,
+  SpreadsheetColumn,
+  SpreadsheetDirtyCell,
+  SpreadsheetChangePayload,
+  SpreadsheetClickPayload,
+  SpreadsheetGridOptions,
+  ChartVariant,
+  ChartSeries,
+  ChartThreshold,
+  ChartClickPayload,
+  MultiSeriesChartOptions,
+  GanttTask,
+  GanttChangePayload,
+  GanttTimelineOptions,
+  QrCodeClickPayload,
+  QrCodeOptions,
+  UnitPresetName,
+  UnitValuePayload,
+  UnitInputOptions,
+  ImageCropperTool,
+  ImageCropperAspect,
+  ImageCropRect,
+  ImageCropperAnnotation,
+  ImageCropperState,
+  ImageCropperOptions,
+  MicRecorderStateName,
+  MicRecorderPayload,
+  MicRecorderOptions,
+  ValidationRule,
+  AutoFormFieldType,
+  AutoFormSelectOption,
+  AutoFormFieldSpec,
+  AutoFormSchema,
+  AutoFormPresetName,
+  AutoFormOptions,
+  AutoFormValidationResult,
+  AutoFormSubmitResult,
+  AutoFormController,
+  UndoRedoSnapshot,
+  UndoRedoOptions,
+  UndoRedoController,
+  ShortcutEntry,
+  ShortcutHelpOptions,
+  ShortcutHelpController,
+  HealthStatus,
+  HealthCheckOutcome,
+  HealthPillResult,
+  HealthCheckFn,
+  HealthPillOptions,
+  HealthPillController,
+};
 import { writeClipboardSync, readClipboardSync } from "./localGuard.ts";
+import {
+  createWindowNative,
+  requestAttentionNative,
+  type WindowNative,
+  type FrameInfo,
+  type WindowBounds,
+  type NativeWindowBackdrop,
+  type WindowAppearanceOptions,
+} from "./windowNative.ts";
+import {
+  getDisplays,
+  get_displays,
+  getPrimaryDisplay,
+  get_primary_display,
+  getSystemPlaces,
+  get_system_places,
+  buildOpenPathCommand,
+  buildRevealInFolderCommand,
+  buildOpenInTerminalCommand,
+  openPath,
+  open_path,
+  openExternalTarget,
+  revealInFolder,
+  reveal_in_folder,
+  showItemInFolder,
+  openInTerminal,
+  open_in_terminal,
+  openInEditor,
+  open_in_editor,
+  moveToTrash,
+  move_to_trash,
+  trashItem,
+  copyToClipboard,
+  copy_to_clipboard,
+  readClipboardText,
+  read_clipboard_text,
+  clearClipboard,
+  clear_clipboard,
+  writeClipboardImage,
+  write_clipboard_image,
+  readClipboardImage,
+  read_clipboard_image,
+  clipboard,
+  pickFile,
+  pick_file,
+  pickFiles,
+  pick_files,
+  pickFolder,
+  pick_folder,
+  saveFileDialog,
+  save_file_dialog,
+  getSecret,
+  get_secret,
+  setSecret,
+  set_secret,
+  deleteSecret,
+  delete_secret,
+  isKeychainAvailable,
+  is_keychain_available,
+  secrets,
+  buildNotifyCommand,
+  notify,
+  send_notification,
+  watchPath,
+  watch_path,
+  parseMacAccentColor,
+  parseWindowsDwmAccent,
+  parseLinuxColorScheme,
+  getSystemAppearance,
+  get_system_appearance,
+  watchSystemAppearance,
+  watch_system_appearance,
+  requestSingleInstanceLock,
+  request_single_instance_lock,
+  preventSleep,
+  prevent_sleep,
+  setDockBadge,
+  set_dock_badge,
+  isScreenshotMode,
+  is_screenshot_mode,
+  redactSystemInfo,
+  redact_system_info,
+  getEnvInfo,
+  get_env_info,
+  type DisplayInfo,
+  type SystemPlace,
+  type OsPlatform,
+  type OsCommandSpec,
+  type TrashResult,
+  type NotifyOptions,
+  type NotifyResult,
+  type NotifyCommandSpec,
+  type FileWatchEventType,
+  type FileWatchEvent,
+  type FileWatchOptions,
+  type FileWatcherHandle,
+  type SystemAppearance,
+  type SingleInstancePayload,
+  type SingleInstanceLock,
+  type SingleInstanceOptions,
+  type SleepBlockerHandle,
+  type EnvInfo,
+} from "./simplegui_system.ts";
+export {
+  getDisplays,
+  get_displays,
+  getPrimaryDisplay,
+  get_primary_display,
+  getSystemPlaces,
+  get_system_places,
+  buildOpenPathCommand,
+  buildRevealInFolderCommand,
+  buildOpenInTerminalCommand,
+  openPath,
+  open_path,
+  revealInFolder,
+  reveal_in_folder,
+  showItemInFolder,
+  openInTerminal,
+  open_in_terminal,
+  openInEditor,
+  open_in_editor,
+  moveToTrash,
+  move_to_trash,
+  trashItem,
+  copyToClipboard,
+  copy_to_clipboard,
+  readClipboardText,
+  read_clipboard_text,
+  clearClipboard,
+  clear_clipboard,
+  writeClipboardImage,
+  write_clipboard_image,
+  readClipboardImage,
+  read_clipboard_image,
+  clipboard,
+  pickFile,
+  pick_file,
+  pickFiles,
+  pick_files,
+  pickFolder,
+  pick_folder,
+  saveFileDialog,
+  save_file_dialog,
+  getSecret,
+  get_secret,
+  setSecret,
+  set_secret,
+  deleteSecret,
+  delete_secret,
+  isKeychainAvailable,
+  is_keychain_available,
+  secrets,
+  buildNotifyCommand,
+  notify,
+  send_notification,
+  watchPath,
+  watch_path,
+  parseMacAccentColor,
+  parseWindowsDwmAccent,
+  parseLinuxColorScheme,
+  getSystemAppearance,
+  get_system_appearance,
+  watchSystemAppearance,
+  watch_system_appearance,
+  requestSingleInstanceLock,
+  request_single_instance_lock,
+  preventSleep,
+  prevent_sleep,
+  setDockBadge,
+  set_dock_badge,
+  isScreenshotMode,
+  is_screenshot_mode,
+  redactSystemInfo,
+  redact_system_info,
+  getEnvInfo,
+  get_env_info,
+};
+export type {
+  FrameInfo,
+  WindowBounds,
+  NativeWindowBackdrop,
+  WindowAppearanceOptions,
+  WindowNative,
+  DisplayInfo,
+  SystemPlace,
+  OsPlatform,
+  OsCommandSpec,
+  TrashResult,
+  NotifyOptions,
+  NotifyResult,
+  NotifyCommandSpec,
+  FileWatchEventType,
+  FileWatchEvent,
+  FileWatchOptions,
+  FileWatcherHandle,
+  SystemAppearance,
+  SingleInstancePayload,
+  SingleInstanceLock,
+  SingleInstanceOptions,
+  SleepBlockerHandle,
+  EnvInfo,
+};
 
 /** Immediately terminates the current process with the specified exit status code. */
 export function forceExit(code = 0): void {
@@ -1953,6 +2352,28 @@ export class SimpleWindow {
     }
   }
   private webview: Webview | null = null;
+  private _windowNative: WindowNative | null = null;
+  private _nativeBackdrop: NativeWindowBackdrop = "none";
+  private _hasExplicitPosition = false;
+  private _activeWatchers: FileWatcherHandle[] = [];
+  private _pendingFileWatchers: Array<{
+    target: string | string[];
+    opts: FileWatchOptions;
+    onChange: (ev: FileWatchEvent) => void;
+  }> = [];
+  private _sleepBlockers: SleepBlockerHandle[] = [];
+  private _appearanceStop: (() => void) | null = null;
+  private _followSystemThemeOpts: {
+    lightTheme: string;
+    darkTheme: string;
+    syncNativeChrome: boolean;
+  } | null = null;
+  private _singleInstanceLock: SingleInstanceLock | null = null;
+  private _focusListeners: Array<(win: SimpleWindow) => void> = [];
+  private _blurListeners: Array<(win: SimpleWindow) => void> = [];
+  private _resizeListeners: Array<
+    (win: SimpleWindow, size: { width: number; height: number }) => void
+  > = [];
   private isWindowRunning = false;
   /** Set by hostInBrowser(): makes show() build a web-page-backed "webview" instead of a native window. */
   private hostedFactory: (() => unknown) | null = null;
@@ -2781,7 +3202,12 @@ export class SimpleWindow {
                 })();
             `);
     }
-    if (this.isWindowRunning) this.syncFx(previousThemeName);
+    if (this.isWindowRunning) {
+      this.syncFx(previousThemeName);
+      if (!isHosted(this.webview)) {
+        this.syncNativeWindowAppearance();
+      }
+    }
     return this;
   }
   /** Snake_case alias of `setTheme`: applies a registered SimpleGUI theme by name or key, updating window/control palettes in place (including live DOM CSS variables when running) and optionally persisting the selection. */
@@ -3116,6 +3542,12 @@ export class SimpleWindow {
     if (subtitle) {
       const cap = this.addCaption(subtitle);
       cap.spec.is_card_subtitle = true;
+      if (this._currentCardSection) {
+        (this._currentCardSection as any).subtitleControlId = cap.spec.id;
+        this._currentCardSection.items = (
+          this._currentCardSection.items || []
+        ).filter((itemId) => itemId !== cap.spec.id);
+      }
     }
     return this;
   }
@@ -9785,6 +10217,49 @@ export class SimpleWindow {
     return new SimpleControlRef(spec, this);
   }
 
+  /**
+   * Registers a non-visual filesystem watcher control that invokes `onChange` when files or folders
+   * change. Starts automatically when `show()` runs (or immediately if already running) and disposes on close.
+   */
+  public addFileWatcher(
+    target: string | string[],
+    optsOrOnChange: FileWatchOptions | ((ev: FileWatchEvent) => void),
+    onChange?: (ev: FileWatchEvent) => void,
+  ): SimpleControlRef {
+    const opts: FileWatchOptions =
+      typeof optsOrOnChange === "function" ? {} : optsOrOnChange || {};
+    const cb: (ev: FileWatchEvent) => void =
+      typeof optsOrOnChange === "function"
+        ? optsOrOnChange
+        : onChange || (() => {});
+    const id = this.generateUniqueId("file_watcher");
+    const spec: any = {
+      id,
+      control_type: "file_watcher",
+      type: "file_watcher",
+      paths: Array.isArray(target) ? target : [target],
+      recursive: opts.recursive !== false,
+      debounce_ms: opts.debounceMs ?? 120,
+    };
+    this.nonVisualControls.push(spec);
+    this._indexControl(spec);
+    if (this.isWindowRunning) {
+      const handle = watchPath(target, opts, cb);
+      this._activeWatchers.push(handle);
+    } else {
+      this._pendingFileWatchers.push({ target, opts, onChange: cb });
+    }
+    return new SimpleControlRef(spec, this);
+  }
+  /** Snake_case alias of `addFileWatcher`: registers a non-visual filesystem watcher control. */
+  public add_file_watcher(
+    target: string | string[],
+    optsOrOnChange: FileWatchOptions | ((ev: FileWatchEvent) => void),
+    onChange?: (ev: FileWatchEvent) => void,
+  ): SimpleControlRef {
+    return this.addFileWatcher(target, optsOrOnChange, onChange);
+  }
+
   // ==============================================================
   // ✨ STUDIO EXTENDED CONTROLS: MODERN ERGONOMIC FLUENT APIS
   // ==============================================================
@@ -11017,6 +11492,10 @@ export class SimpleWindow {
       return;
     }
     if (SimpleWindow._VALUE_DISTINCT_FROM_TEXT_TYPES.has(type)) {
+      ctrl.value = val;
+      return;
+    }
+    if (ctrl._sguComponent) {
       ctrl.value = val;
       return;
     }
@@ -12578,6 +13057,38 @@ export class SimpleWindow {
                 window.addEventListener("unload", function() {
                     if (window.handleWindowCloseIPC) window.handleWindowCloseIPC();
                 });
+                window.addEventListener("focus", function() {
+                    if (typeof window.handleWindowLifecycleIPC === "function") {
+                        try { window.handleWindowLifecycleIPC("focus"); } catch (e) {}
+                    }
+                });
+                window.addEventListener("blur", function() {
+                    if (typeof window.handleWindowLifecycleIPC === "function") {
+                        try { window.handleWindowLifecycleIPC("blur"); } catch (e) {}
+                    }
+                });
+                var __sgResizeTimer = null;
+                window.addEventListener("resize", function() {
+                    clearTimeout(__sgResizeTimer);
+                    __sgResizeTimer = setTimeout(function() {
+                        if (typeof window.handleWindowLifecycleIPC === "function") {
+                            try { window.handleWindowLifecycleIPC("resize", window.innerWidth, window.innerHeight); } catch (e) {}
+                        }
+                    }, 80);
+                });
+                if (typeof window.matchMedia === "function") {
+                    try {
+                        var __sgDarkMq = window.matchMedia("(prefers-color-scheme: dark)");
+                        var __sgOnScheme = function(ev) {
+                            if (typeof window.handleSystemThemeIPC === "function") {
+                                try { window.handleSystemThemeIPC(Boolean(ev.matches)); } catch (e) {}
+                            }
+                        };
+                        if (typeof __sgDarkMq.addEventListener === "function") {
+                            __sgDarkMq.addEventListener("change", __sgOnScheme);
+                        }
+                    } catch (e) {}
+                }
 
                 ${(this as any)._globalContextMenuItems ? `window.globalContextMenuItems = ${safeScriptJson((this as any)._globalContextMenuItems)};` : ""}
                 window.__simpleguiShortcuts = ${safeScriptJson(registeredShortcuts)};
@@ -13008,6 +13519,12 @@ export class SimpleWindow {
                             gap: 10px !important;
                             box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 8%, transparent), var(--sg-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.2)) !important;
                         }
+                        .rad-card[hidden] {
+                            display: none !important;
+                        }
+                        .rad-grid-container:not(:has(> .rad-card:not([hidden]))) {
+                            display: none !important;
+                        }
                         .rad-card-header {
                             font-size: 11px !important;
                             font-weight: 700 !important;
@@ -13221,11 +13738,17 @@ export class SimpleWindow {
                     root.id = "rad_responsive_root";
 
                     function hideOldCardFieldsets(s) {
-                        if (s.type === "card" && s.id) {
-                            const oldFs = document.getElementById(s.id);
-                            if (oldFs) {
-                                if (oldFs.style.display === "none") s.hidden = true;
-                                oldFs.style.display = "none";
+                        if (s.type === "card") {
+                            if (s.id) {
+                                const oldFs = document.getElementById(s.id);
+                                if (oldFs) {
+                                    if (oldFs.style.display === "none") s.hidden = true;
+                                    oldFs.style.display = "none";
+                                }
+                            }
+                            if (s.subtitleControlId) {
+                                const oldSub = document.getElementById(s.subtitleControlId);
+                                if (oldSub) oldSub.style.display = "none";
                             }
                         } else if (s.type === "grid" && s.cards) {
                             for (const c of s.cards) hideOldCardFieldsets(c);
@@ -13239,7 +13762,10 @@ export class SimpleWindow {
                         const card = document.createElement("div");
                         card.className = "rad-card";
                         if (cardSec.id) card.id = "rad_card_" + cardSec.id;
-                        if (cardSec.hidden) card.style.display = "none";
+                        if (cardSec.hidden) {
+                            card.hidden = true;
+                            card.style.display = "none";
+                        }
                         if (cardSec.title) {
                             const h = document.createElement("div");
                             h.className = "rad-card-header";
@@ -13490,6 +14016,18 @@ export class SimpleWindow {
 
     this.isWindowRunning = true;
 
+    if (!isHosted(this.webview)) {
+      if (this._hasExplicitPosition) {
+        this.getWindowNative()?.setBounds({
+          width: this.width,
+          height: this.height,
+          x: this._winX,
+          y: this._winY,
+        });
+      }
+      this.syncNativeWindowAppearance();
+    }
+
     if (this.alwaysOnTop) {
       setAlwaysOnTopNative(this.webview, true);
     }
@@ -13530,6 +14068,32 @@ export class SimpleWindow {
     this.webview.bind("handleWindowCloseIPC", () => {
       this.handleClose();
     });
+
+    this.webview.bind(
+      "handleWindowLifecycleIPC",
+      (eventName: string, w?: number, h?: number) => {
+        if (
+          eventName === "focus" ||
+          eventName === "blur" ||
+          eventName === "resize"
+        ) {
+          this._dispatchLifecycleEventForTest(eventName, w, h);
+        }
+      },
+    );
+
+    this.webview.bind("handleSystemThemeIPC", (isDark: boolean) => {
+      this.applySystemThemeChange(Boolean(isDark));
+    });
+
+    if (this._pendingFileWatchers.length > 0) {
+      const pending = this._pendingFileWatchers.splice(0);
+      for (const item of pending) {
+        this._activeWatchers.push(
+          watchPath(item.target, item.opts, item.onChange),
+        );
+      }
+    }
 
     this.webview.bind("minimizeWindow", () => {
       if (this.webview) minimizeWindowNative(this.webview);
@@ -14024,6 +14588,29 @@ export class SimpleWindow {
     return this.center();
   }
 
+  private getWindowNative(): WindowNative | null {
+    if (this._windowNative) return this._windowNative;
+    if (!this.webview || isHosted(this.webview)) return null;
+    this._windowNative = createWindowNative(this.webview, () => this.title);
+    return this._windowNative;
+  }
+
+  /** @internal Test seam to inject a mock `WindowNative` implementation without creating a native webview. */
+  public _setWindowNativeForTest(native: WindowNative | null): void {
+    this._windowNative = native;
+  }
+
+  private syncNativeWindowAppearance(): boolean {
+    if (isHosted(this.webview)) return false;
+    return (
+      this.getWindowNative()?.setWindowAppearance?.({
+        dark: this.isDarkTheme(),
+        backdrop: this._nativeBackdrop,
+        roundedCorners: this._cornerRadius > 0,
+      }) ?? false
+    );
+  }
+
   /** Opens an external URL in the user's default system browser. */
   public openUrl(url: string): boolean {
     return Sys.openUrl(url);
@@ -14034,9 +14621,143 @@ export class SimpleWindow {
     return this.openUrl(url);
   }
 
-  /** Alias of `openUrl`: opens an external URL in the user's default system browser. */
-  public openExternal(url: string): boolean {
-    return this.openUrl(url);
+  /** Opens an external URL or local file/folder path in the user's default system application. */
+  public openExternal(target: string): boolean {
+    return openExternalTarget(target);
+  }
+
+  /** Snake_case alias of `openExternal`: opens an external URL or local file/folder path in the default application. */
+  public open_external(target: string): boolean {
+    return this.openExternal(target);
+  }
+
+  /** Opens a local file, folder, or external URI with the OS default application. */
+  public openPath(filePath: string): boolean {
+    return openPath(filePath);
+  }
+  /** Snake_case alias of `openPath`: opens a local file, folder, or external URI with the OS default application. */
+  public open_path(filePath: string): boolean {
+    return this.openPath(filePath);
+  }
+
+  /** Reveals and selects a file or folder in the OS file manager (Finder / Explorer / Linux file manager). */
+  public revealInFolder(filePath: string): boolean {
+    return revealInFolder(filePath);
+  }
+  /** Snake_case alias of `revealInFolder`: reveals and selects a file or folder in the OS file manager. */
+  public reveal_in_folder(filePath: string): boolean {
+    return this.revealInFolder(filePath);
+  }
+
+  /** Opens a system terminal window at `dirPath` (defaults to the current working directory). */
+  public openInTerminal(dirPath?: string): boolean {
+    return openInTerminal(dirPath);
+  }
+  /** Snake_case alias of `openInTerminal`: opens a system terminal window at `dirPath`. */
+  public open_in_terminal(dirPath?: string): boolean {
+    return this.openInTerminal(dirPath);
+  }
+
+  /** Opens a file in the user's preferred code editor (`Bun.openInEditor` with `openPath` fallback). */
+  public openInEditor(
+    filePath: string,
+    opts?: { editor?: string; line?: number; column?: number },
+  ): boolean {
+    return openInEditor(filePath, opts);
+  }
+  /** Snake_case alias of `openInEditor`: opens a file in the user's preferred code editor. */
+  public open_in_editor(
+    filePath: string,
+    opts?: { editor?: string; line?: number; column?: number },
+  ): boolean {
+    return this.openInEditor(filePath, opts);
+  }
+
+  /** Moves one or more files or folders safely to the OS Trash / Recycle Bin. */
+  public moveToTrash(paths: string | string[]): Promise<TrashResult> {
+    return moveToTrash(paths);
+  }
+  /** Snake_case alias of `moveToTrash`: moves one or more files or folders to the OS Trash / Recycle Bin. */
+  public move_to_trash(paths: string | string[]): Promise<TrashResult> {
+    return this.moveToTrash(paths);
+  }
+
+  /** Enumerates connected OS displays and usable work areas (primary display first). */
+  public getDisplays(): DisplayInfo[] {
+    return getDisplays();
+  }
+  /** Snake_case alias of `getDisplays`: enumerates connected OS displays and usable work areas. */
+  public get_displays(): DisplayInfo[] {
+    return this.getDisplays();
+  }
+
+  /** Returns standard OS user places and mounted drives/volumes. */
+  public getSystemPlaces(): SystemPlace[] {
+    return getSystemPlaces();
+  }
+  /** Snake_case alias of `getSystemPlaces`: returns standard OS user places and mounted drives/volumes. */
+  public get_system_places(): SystemPlace[] {
+    return this.getSystemPlaces();
+  }
+
+  /** Top-level system clipboard namespace providing text and image read/write/clear helpers. */
+  public get clipboard(): typeof clipboard {
+    return clipboard;
+  }
+
+  /** Writes PNG/image bytes or an image file path to the OS system clipboard. */
+  public copyImageToClipboard(
+    pngBytesOrPath: Uint8Array | string,
+    mime = "image/png",
+  ): Promise<boolean> {
+    return writeClipboardImage(pngBytesOrPath, mime);
+  }
+  /** Snake_case alias of `copyImageToClipboard`: writes an image to the OS system clipboard. */
+  public copy_image_to_clipboard(
+    pngBytesOrPath: Uint8Array | string,
+    mime = "image/png",
+  ): Promise<boolean> {
+    return this.copyImageToClipboard(pngBytesOrPath, mime);
+  }
+
+  /** Reads PNG image bytes from the OS system clipboard, or `null` if none is present. */
+  public getClipboardImage(): Promise<Uint8Array | null> {
+    return readClipboardImage();
+  }
+  /** Snake_case alias of `getClipboardImage`: reads PNG image bytes from the OS system clipboard. */
+  public get_clipboard_image(): Promise<Uint8Array | null> {
+    return this.getClipboardImage();
+  }
+
+  private getSecretServiceName(): string {
+    return `simplegui.${this.getAppId() || "app"}`;
+  }
+
+  /** Retrieves an app-scoped secret from the OS credential store (Keychain / Credential Manager / libsecret). */
+  public getSecret(key: string): Promise<string | null> {
+    return getSecret(this.getSecretServiceName(), key);
+  }
+  /** Snake_case alias of `getSecret`: retrieves an app-scoped secret from the OS credential store. */
+  public get_secret(key: string): Promise<string | null> {
+    return this.getSecret(key);
+  }
+
+  /** Stores an app-scoped secret in the OS credential store (Keychain / Credential Manager / libsecret). */
+  public setSecret(key: string, value: string): Promise<boolean> {
+    return setSecret(this.getSecretServiceName(), key, value);
+  }
+  /** Snake_case alias of `setSecret`: stores an app-scoped secret in the OS credential store. */
+  public set_secret(key: string, value: string): Promise<boolean> {
+    return this.setSecret(key, value);
+  }
+
+  /** Deletes an app-scoped secret from the OS credential store. */
+  public deleteSecret(key: string): Promise<boolean> {
+    return deleteSecret(this.getSecretServiceName(), key);
+  }
+  /** Snake_case alias of `deleteSecret`: deletes an app-scoped secret from the OS credential store. */
+  public delete_secret(key: string): Promise<boolean> {
+    return this.deleteSecret(key);
   }
 
   /** Positions the window using a named screen alignment preset (`"center"`, `"top-left"`, `"bottom-right"`, etc.). */
@@ -14063,35 +14784,149 @@ export class SimpleWindow {
     return this.setSize(width, height);
   }
 
-  /** Returns the current width of the window in pixels. */
+  /** Returns the current live frame `{ x, y, width, height, maximized, fullscreen }` from the native window when available, or `null`. */
+  public getFrame(): FrameInfo | null {
+    if (!this.isWindowRunning) return null;
+    return this.getWindowNative()?.getFrame() ?? null;
+  }
+  /** Snake_case alias of `getFrame`: returns the current live native window frame or `null`. */
+  public get_frame(): FrameInfo | null {
+    return this.getFrame();
+  }
+
+  /** Returns the current width of the window in pixels (reading live native frame when running). */
   public getWidth(): number {
+    const f = this.getFrame();
+    if (f && f.width > 0) return f.width;
     return this.width;
   }
 
-  /** Returns the current height of the window in pixels. */
+  /** Returns the current height of the window in pixels (reading live native frame when running). */
   public getHeight(): number {
+    const f = this.getFrame();
+    if (f && f.height > 0) return f.height;
     return this.height;
   }
 
-  /** Sets the screen `(x, y)` position coordinates of the window. */
+  /** Sets the screen `(x, y)` position coordinates of the window, moving the native window immediately if running. */
   public setPosition(x: number, y: number): this {
     this._winX = Number(x) || 0;
     this._winY = Number(y) || 0;
+    this._hasExplicitPosition = true;
+    if (this.isWindowRunning) {
+      this.getWindowNative()?.setBounds({
+        width: this.width,
+        height: this.height,
+        x: this._winX,
+        y: this._winY,
+      });
+    }
     return this;
   }
 
-  /** Returns the window's `[x, y]` screen position coordinates. */
+  /** Returns the window's `[x, y]` screen position coordinates (reading live native frame when running). */
   public getPosition(): [number, number] {
+    const f = this.getFrame();
+    if (f) return [f.x, f.y];
     return [this._winX, this._winY];
   }
 
   /** Returns the horizontal `x` screen coordinate of the window. */
   public getX(): number {
-    return this._winX;
+    return this.getPosition()[0];
   }
   /** Returns the vertical `y` screen coordinate of the window. */
   public getY(): number {
-    return this._winY;
+    return this.getPosition()[1];
+  }
+
+  /** Maximizes (zooms) the native window to fill the active display's usable work area. */
+  public maximize(): this {
+    if (this.isWindowRunning) this.getWindowNative()?.maximize();
+    return this;
+  }
+  /** Snake_case alias of `maximize`: maximizes (zooms) the native window. */
+  public maximize_window(): this {
+    return this.maximize();
+  }
+
+  /** Restores the native window from its maximized/zoomed state. */
+  public unmaximize(): this {
+    if (this.isWindowRunning) this.getWindowNative()?.unmaximize();
+    return this;
+  }
+  /** Snake_case alias of `unmaximize`: restores the native window from its maximized state. */
+  public unmaximize_window(): this {
+    return this.unmaximize();
+  }
+
+  /** Minimizes the native window to the dock or taskbar. */
+  public minimize(): this {
+    if (this.isWindowRunning && this.webview) {
+      minimizeWindowNative(this.webview);
+    }
+    return this;
+  }
+  /** Snake_case alias of `minimize`: minimizes the native window to the dock or taskbar. */
+  public minimize_window(): this {
+    return this.minimize();
+  }
+
+  /** Hides the native window from screen without closing or terminating the app. */
+  public hide(): this {
+    if (this.isWindowRunning) this.getWindowNative()?.hide();
+    return this;
+  }
+
+  /** Hides the macOS `NSApplication` natively, returning `true` when handled. */
+  public hideApp(): boolean {
+    if (!this.isWindowRunning || !this.webview || isHosted(this.webview))
+      return false;
+    return Boolean(hideAppNative(this.webview));
+  }
+  /** Snake_case alias of `hideApp`: hides the macOS `NSApplication` natively. */
+  public hide_app(): boolean {
+    return this.hideApp();
+  }
+
+  /** Brings the native window to the front, restores it if minimized, and activates keyboard focus. */
+  public focusWindow(): this {
+    if (this.isWindowRunning) this.getWindowNative()?.show();
+    return this;
+  }
+  /** Snake_case alias of `focusWindow`: brings the native window to the front and activates focus. */
+  public focus_window(): this {
+    return this.focusWindow();
+  }
+  /** Alias of `focusWindow`: shows and activates an already-running native window. */
+  public showWindow(): this {
+    return this.focusWindow();
+  }
+  /** Snake_case alias of `showWindow`: shows and activates an already-running native window. */
+  public show_window(): this {
+    return this.focusWindow();
+  }
+
+  /** Returns `true` if the window is currently maximized/zoomed. */
+  public isMaximized(): boolean {
+    return this.getFrame()?.maximized ?? false;
+  }
+
+  /** Returns `true` if the window is currently minimized to the dock or taskbar. */
+  public isMinimized(): boolean {
+    if (!this.isWindowRunning) return false;
+    return this.getWindowNative()?.isMinimized?.() ?? false;
+  }
+
+  /** Configures native OS window appearance (dark/light titlebar, macOS vibrancy, Windows 11 Mica/Acrylic, rounded corners). */
+  public setWindowAppearance(opts: WindowAppearanceOptions): boolean {
+    if (opts.backdrop !== undefined) this._nativeBackdrop = opts.backdrop;
+    if (!this.isWindowRunning || isHosted(this.webview)) return false;
+    return this.getWindowNative()?.setWindowAppearance?.(opts) ?? false;
+  }
+  /** Snake_case alias of `setWindowAppearance`: configures native OS window appearance and backdrop material. */
+  public set_window_appearance(opts: WindowAppearanceOptions): boolean {
+    return this.setWindowAppearance(opts);
   }
 
   /** Sets the overall visual opacity (`0.0` to `1.0`) of the window body. */
@@ -14158,8 +14993,269 @@ export class SimpleWindow {
     return this;
   }
 
+  private applySystemThemeChange(isDark: boolean): void {
+    const cfg = this._followSystemThemeOpts;
+    if (!cfg) return;
+    const target = isDark ? cfg.darkTheme : cfg.lightTheme;
+    if (target && target !== this.theme) {
+      this._applyTheme(target, false);
+    } else if (
+      cfg.syncNativeChrome &&
+      this.isWindowRunning &&
+      !isHosted(this.webview)
+    ) {
+      this.getWindowNative()?.setWindowAppearance?.({
+        dark: isDark,
+        backdrop: this._nativeBackdrop,
+        roundedCorners: this._cornerRadius > 0,
+      });
+    }
+  }
+
+  /** @internal Dispatches window lifecycle events (`focus`, `blur`, `resize`) for webview IPC and unit tests. */
+  public _dispatchLifecycleEventForTest(
+    eventName: "focus" | "blur" | "resize",
+    w?: number,
+    h?: number,
+  ): void {
+    if (eventName === "focus") {
+      for (const cb of this._focusListeners) {
+        try {
+          cb(this);
+        } catch (e) {
+          console.error("Error in onFocus listener:", e);
+        }
+      }
+    } else if (eventName === "blur") {
+      for (const cb of this._blurListeners) {
+        try {
+          cb(this);
+        } catch (e) {
+          console.error("Error in onBlur listener:", e);
+        }
+      }
+    } else if (eventName === "resize") {
+      const nw = Number(w);
+      const nh = Number(h);
+      const width = Number.isFinite(nw) && nw > 0 ? Math.round(nw) : this.width;
+      const height =
+        Number.isFinite(nh) && nh > 0 ? Math.round(nh) : this.height;
+      this.width = width;
+      this.height = height;
+      for (const cb of this._resizeListeners) {
+        try {
+          cb(this, { width, height });
+        } catch (e) {
+          console.error("Error in onResize listener:", e);
+        }
+      }
+    }
+  }
+
+  /** Sends a native OS desktop notification (or falls back to an in-window toast when hosted in a browser). */
+  public async notify(
+    optsOrTitle: string | NotifyOptions,
+    body?: string,
+  ): Promise<NotifyResult> {
+    const opts: NotifyOptions =
+      typeof optsOrTitle === "string"
+        ? { title: optsOrTitle, body }
+        : { ...optsOrTitle };
+    if (isHosted(this.webview)) {
+      const msg = [opts.title, opts.body].filter(Boolean).join(" — ");
+      if (!msg.trim()) {
+        return {
+          ok: false,
+          backend: "none",
+          error: "Empty notification title",
+        };
+      }
+      this.toast(msg);
+      return { ok: true, backend: "fallback" };
+    }
+    if (!opts.appName && this.title) opts.appName = this.title;
+    return notify(opts);
+  }
+  /** Snake_case alias of `notify`: sends a native OS desktop notification. */
+  public send_notification(
+    optsOrTitle: string | NotifyOptions,
+    body?: string,
+  ): Promise<NotifyResult> {
+    return this.notify(optsOrTitle, body);
+  }
+
+  /** Watches one or more file or directory paths with debouncing and automatically closes the watcher on window close. */
+  public watchPath(
+    target: string | string[],
+    optsOrCb: FileWatchOptions | ((ev: FileWatchEvent) => void),
+    cb?: (ev: FileWatchEvent) => void,
+  ): FileWatcherHandle {
+    const handle = watchPath(target, optsOrCb, cb);
+    this._activeWatchers.push(handle);
+    return handle;
+  }
+  /** Snake_case alias of `watchPath`: watches files or directories and auto-disposes on window close. */
+  public watch_path(
+    target: string | string[],
+    optsOrCb: FileWatchOptions | ((ev: FileWatchEvent) => void),
+    cb?: (ev: FileWatchEvent) => void,
+  ): FileWatcherHandle {
+    return this.watchPath(target, optsOrCb, cb);
+  }
+
+  /** Syncs the window theme to the OS dark/light mode and automatically switches when the OS appearance changes. */
+  public followSystemTheme(
+    opts: {
+      lightTheme?: string;
+      darkTheme?: string;
+      syncNativeChrome?: boolean;
+    } = {},
+  ): this {
+    const lightTheme = opts.lightTheme || "apple_light";
+    const darkTheme = opts.darkTheme || "monokai_pro";
+    const syncNativeChrome = opts.syncNativeChrome !== false;
+    this._followSystemThemeOpts = { lightTheme, darkTheme, syncNativeChrome };
+
+    if (this._appearanceStop) {
+      this._appearanceStop();
+      this._appearanceStop = null;
+    }
+
+    const initial = getSystemAppearance();
+    this.applySystemThemeChange(initial.dark);
+
+    if (!this.hostedFactory && !isHosted(this.webview)) {
+      this._appearanceStop = watchSystemAppearance((next) => {
+        this.applySystemThemeChange(next.dark);
+      });
+    }
+    return this;
+  }
+  /** Snake_case alias of `followSystemTheme`: syncs the window theme to live OS dark/light mode changes. */
+  public follow_system_theme(
+    opts: {
+      lightTheme?: string;
+      darkTheme?: string;
+      syncNativeChrome?: boolean;
+    } = {},
+  ): this {
+    return this.followSystemTheme(opts);
+  }
+
+  /**
+   * Acquires an OS single-instance lock for this window's `appId`. When a second instance starts,
+   * automatically focuses this window and invokes `onSecondInstance`. Auto-released on close.
+   */
+  public async singleInstance(
+    onSecondInstance?: (payload: SingleInstancePayload) => void,
+    opts?: SingleInstanceOptions,
+  ): Promise<SingleInstanceLock | null> {
+    const id = this.getAppId() || this.title || "simplegui_app";
+    const lock = await requestSingleInstanceLock(
+      id,
+      (payload) => {
+        this.focusWindow();
+        if (onSecondInstance) onSecondInstance(payload);
+      },
+      opts,
+    );
+    if (lock) {
+      this._singleInstanceLock = lock;
+    }
+    return lock;
+  }
+  /** Snake_case alias of `singleInstance`: enforces a single running instance and forwards subsequent launches. */
+  public single_instance(
+    onSecondInstance?: (payload: SingleInstancePayload) => void,
+    opts?: SingleInstanceOptions,
+  ): Promise<SingleInstanceLock | null> {
+    return this.singleInstance(onSecondInstance, opts);
+  }
+
+  /** Prevents the display or system from sleeping while the window performs work; auto-released on close. */
+  public preventSleep(
+    reason = "Application activity",
+    mode: "display" | "system" = "display",
+  ): SleepBlockerHandle {
+    const handle = preventSleep(reason, mode);
+    this._sleepBlockers.push(handle);
+    return handle;
+  }
+  /** Snake_case alias of `preventSleep`: prevents display or system sleep until released or window closed. */
+  public prevent_sleep(
+    reason = "Application activity",
+    mode: "display" | "system" = "display",
+  ): SleepBlockerHandle {
+    return this.preventSleep(reason, mode);
+  }
+
+  /** Sets or clears the application dock tile badge count/label (`null`, `""`, or `<= 0` clears it). */
+  public setBadgeCount(countOrLabel: number | string | null): boolean {
+    if (isHosted(this.webview)) return false;
+    let label: string | null = null;
+    if (typeof countOrLabel === "number") {
+      label =
+        countOrLabel > 0 && Number.isFinite(countOrLabel)
+          ? String(countOrLabel)
+          : null;
+    } else if (typeof countOrLabel === "string") {
+      label = countOrLabel.trim() ? countOrLabel : null;
+    }
+    const native = this.getWindowNative();
+    if (native?.setBadgeLabel) {
+      return native.setBadgeLabel(label);
+    }
+    return setDockBadge(countOrLabel);
+  }
+  /** Snake_case alias of `setBadgeCount`: sets or clears the application dock badge label. */
+  public set_badge_count(countOrLabel: number | string | null): boolean {
+    return this.setBadgeCount(countOrLabel);
+  }
+
+  /** Registers a callback invoked when the window gains input focus. */
+  public onFocus(cb: (win: SimpleWindow) => void): this {
+    this._focusListeners.push(cb);
+    return this;
+  }
+  /** Snake_case alias of `onFocus`: registers a callback invoked when the window gains focus. */
+  public on_focus(cb: (win: SimpleWindow) => void): this {
+    return this.onFocus(cb);
+  }
+
+  /** Registers a callback invoked when the window loses input focus. */
+  public onBlur(cb: (win: SimpleWindow) => void): this {
+    this._blurListeners.push(cb);
+    return this;
+  }
+  /** Snake_case alias of `onBlur`: registers a callback invoked when the window loses focus. */
+  public on_blur(cb: (win: SimpleWindow) => void): this {
+    return this.onBlur(cb);
+  }
+
+  /** Registers a callback invoked when the window is resized, receiving `{ width, height }`. */
+  public onResize(
+    cb: (win: SimpleWindow, size: { width: number; height: number }) => void,
+  ): this {
+    this._resizeListeners.push(cb);
+    return this;
+  }
+  /** Snake_case alias of `onResize`: registers a callback invoked when the window is resized. */
+  public on_resize(
+    cb: (win: SimpleWindow, size: { width: number; height: number }) => void,
+  ): this {
+    return this.onResize(cb);
+  }
+
   /** Requests user attention by bouncing the application dock icon (macOS) or flashing the taskbar button. */
   public bounceDockIcon(critical = false): this {
+    if (this.isWindowRunning && !isHosted(this.webview)) {
+      const native = this.getWindowNative();
+      if (native?.requestAttention) {
+        native.requestAttention(critical);
+      } else {
+        requestAttentionNative(this.webview, critical);
+      }
+    }
     return this;
   }
 
@@ -14234,14 +15330,39 @@ export class SimpleWindow {
   public snapToEdge(edge: string): this {
     return this.setPositionPreset(edge);
   }
-  /** Sets the window's bounding rectangle `(x, y, width, height)` in pixels. */
+  /** Sets the window's bounding rectangle `(x, y, width, height)` in pixels, updating the native window immediately if running. */
   public setBounds(x: number, y: number, w: number, h: number): this {
-    this.setPosition(x, y);
-    return this.setSize(w, h);
+    this._winX = Number(x) || 0;
+    this._winY = Number(y) || 0;
+    this._hasExplicitPosition = true;
+    this.width = w;
+    this.height = h;
+    if (!this.isWindowRunning) {
+      this._explicitWindowOptions.width = true;
+      this._explicitWindowOptions.height = true;
+    }
+    if (this.isWindowRunning && !isHosted(this.webview)) {
+      const native = this.getWindowNative();
+      if (native) {
+        native.setBounds({
+          width: this.width,
+          height: this.height,
+          x: this._winX,
+          y: this._winY,
+        });
+        return this;
+      }
+    }
+    if (this.webview) {
+      this.webview.size = { width: w, height: h, hint: SIZE_HINT_NONE };
+    }
+    return this;
   }
 
-  /** Returns the window's `[x, y, width, height]` screen bounding rectangle. */
+  /** Returns the window's `[x, y, width, height]` screen bounding rectangle (reading live native frame when running). */
   public getBounds(): [number, number, number, number] {
+    const f = this.getFrame();
+    if (f) return [f.x, f.y, f.width, f.height];
     return [this._winX, this._winY, this.width, this.height];
   }
 
@@ -16014,10 +17135,14 @@ export class SimpleWindow {
     this.close();
   }
 
-  /** Hides or closes the active browser/webview window via `window.close()`. */
+  /** Hides the native window when running natively, or closes the active browser/webview window via `window.close()` when hosted. */
   public hide_window(): void {
     if (this.isWindowRunning) {
-      this.evalJS(`if(window.close) window.close();`);
+      if (this.getWindowNative()) {
+        this.hide();
+      } else {
+        this.evalJS(`if(window.close) window.close();`);
+      }
     }
   }
 
@@ -16216,11 +17341,11 @@ export class SimpleWindow {
 
   /** Snake_case alias of `getWidth`: returns the current window width in pixels. */
   public get_width(): number {
-    return this.width;
+    return this.getWidth();
   }
   /** Snake_case alias of `getHeight`: returns the current window height in pixels. */
   public get_height(): number {
-    return this.height;
+    return this.getHeight();
   }
 
   /** Snake_case alias of `setPosition`: sets the `(x, y)` screen coordinates of the window. */
@@ -16296,11 +17421,11 @@ export class SimpleWindow {
   }
   /** Returns `true` if the window is currently minimized to the dock/taskbar. */
   public is_minimized(): boolean {
-    return false;
+    return this.isMinimized();
   }
   /** Returns `true` if the window is currently maximized/zoomed. */
   public is_maximized(): boolean {
-    return false;
+    return this.isMaximized();
   }
   /** Returns `true` when the window is currently running and active. */
   public is_active(): boolean {
@@ -16309,15 +17434,15 @@ export class SimpleWindow {
 
   /** Snake_case alias of `bounceDockIcon`: bounces the dock icon to request user attention. */
   public bounce_dock(critical = false): this {
-    return this;
+    return this.bounceDockIcon(critical);
   }
   /** Snake_case alias of `bounceDockIcon`: bounces the application dock icon. */
   public bounce_dock_icon(critical = false): this {
-    return this;
+    return this.bounceDockIcon(critical);
   }
   /** Snake_case alias of `requestAttention`: requests user attention via dock bounce or taskbar flash. */
   public request_attention(critical = false): this {
-    return this;
+    return this.bounceDockIcon(critical);
   }
 
   /** Snake_case alias of `setBounds`: sets the window's bounding rectangle `(x, y, w, h)` in pixels. */
@@ -16344,13 +17469,29 @@ export class SimpleWindow {
     return this._hasAspectRatio;
   }
 
-  /** Configures native OS background vibrancy/mica material (`"ultra-dark"`, `"hud"`, `"sidebar"`, etc.) on the window. */
+  /** Configures native OS background vibrancy/mica material (`"ultra-dark"`, `"hud"`, `"sidebar"`, `"mica"`, `"mica-alt"`, `"acrylic"`, `"none"`, etc.) on the window. */
   public set_vibrancy(material: string): this {
+    const m = String(material ?? "")
+      .trim()
+      .toLowerCase();
+    if (!m || m === "none" || m === "off") {
+      this._nativeBackdrop = "none";
+    } else if (m === "mica" || m === "mica-alt" || m === "acrylic") {
+      this._nativeBackdrop = m;
+    } else {
+      this._nativeBackdrop = "vibrancy";
+    }
+    if (this.isWindowRunning && !isHosted(this.webview)) {
+      this.syncNativeWindowAppearance();
+    }
     return this;
   }
-  /** Sets the outer corner radius (in pixels) of the window frame. */
+  /** Sets the outer corner radius (in pixels) of the window frame (updating Windows 11 DWM corner preference when running). */
   public set_corner_radius(r: number): this {
     this._cornerRadius = Number(r) || 0;
+    if (this.isWindowRunning && !isHosted(this.webview)) {
+      this.syncNativeWindowAppearance();
+    }
     return this;
   }
   /** Returns the outer corner radius (in pixels) of the window frame. */
@@ -16539,6 +17680,7 @@ export class SimpleWindow {
         (function() {
           const cardEl = document.getElementById("rad_card_" + ${safeId});
           if (cardEl) {
+            cardEl.hidden = ${!visible};
             cardEl.style.display = ${visible ? '""' : '"none"'};
             return;
           }
@@ -16604,7 +17746,7 @@ export class SimpleWindow {
           for (let i = 0; i < ids.length; i++) {
             const id = ids[i];
             const cardEl = document.getElementById("rad_card_" + id);
-            if (cardEl) { cardEl.style.display = ""; continue; }
+            if (cardEl) { cardEl.hidden = false; cardEl.style.display = ""; continue; }
             const el = document.getElementById(id);
             if (el) {
               el.style.display = (el.dataset && el.dataset.sgOrigDisplay) || "";
@@ -16643,7 +17785,7 @@ export class SimpleWindow {
           for (let i = 0; i < ids.length; i++) {
             const id = ids[i];
             const cardEl = document.getElementById("rad_card_" + id);
-            if (cardEl) { cardEl.style.display = "none"; continue; }
+            if (cardEl) { cardEl.hidden = true; cardEl.style.display = "none"; continue; }
             const el = document.getElementById(id);
             if (el) {
               if (el.style.display && el.style.display !== "none" && el.dataset) {
@@ -17223,9 +18365,9 @@ export class SimpleWindow {
   public set_focus(id: string): this {
     return this.setFocus(id);
   }
-  /** Alias of `setFocus`: moves DOM keyboard focus to the control element identified by `id`. */
-  public focus(id: string): this {
-    return this.setFocus(id);
+  /** Moves DOM keyboard focus to control `id`, or focuses the native window when `id` is omitted. */
+  public focus(id?: string): this {
+    return id !== undefined ? this.setFocus(id) : this.focusWindow();
   }
 
   // 4. List Box & Dynamic Item Management
@@ -18373,6 +19515,52 @@ export class SimpleWindow {
       applyTabView(val, true);
     });
 
+    const safeMapJson = JSON.stringify(viewGroupsMap).replace(/</g, "\\u003c");
+    const safeTabsIdJson = JSON.stringify(tabsId).replace(/</g, "\\u003c");
+    this.addScript(`
+      (function() {
+        var map = ${safeMapJson};
+        function syncTabViews(activeTab, activeIndex) {
+          var showList = map[activeTab] || map[String(activeIndex)] || [];
+          var showSet = {};
+          for (var i = 0; i < showList.length; i++) showSet[showList[i]] = true;
+          var keys = Object.keys(map);
+          for (var k = 0; k < keys.length; k++) {
+            var g = map[keys[k]] || [];
+            for (var j = 0; j < g.length; j++) {
+              var id = g[j];
+              var vis = !!showSet[id];
+              var cardEl = document.getElementById("rad_card_" + id);
+              if (cardEl) {
+                cardEl.hidden = !vis;
+                cardEl.style.display = vis ? "" : "none";
+                continue;
+              }
+              var el = document.getElementById(id);
+              if (el) el.style.display = vis ? "" : "none";
+            }
+          }
+          window.dispatchEvent(new Event("resize"));
+        }
+        function attach() {
+          var bar = document.getElementById(${safeTabsIdJson});
+          if (!bar || bar.__sgTabViewsBound) return;
+          bar.__sgTabViewsBound = true;
+          bar.addEventListener("click", function(e) {
+            var btn = e.target && e.target.closest ? e.target.closest(".rad-tab-btn,[data-tab]") : null;
+            if (!btn || !bar.contains(btn)) return;
+            var btns = Array.prototype.slice.call(bar.querySelectorAll(".rad-tab-btn,[data-tab]"));
+            var idx = Math.max(0, btns.indexOf(btn));
+            var tab = btn.getAttribute("data-tab") || btn.textContent || String(idx);
+            syncTabViews(tab, idx);
+          });
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach);
+        else attach();
+        setTimeout(attach, 40);
+      })();
+    `);
+
     return this;
   }
   /** Snake_case alias of `bindTabViews`: binds a Tabs control to a map of tab names -> control/card IDs. */
@@ -18934,8 +20122,31 @@ export class SimpleWindow {
     if (this.autoSaveState) {
       this.saveAppFormStateOr();
     }
+    for (const w of this._activeWatchers.splice(0)) {
+      try {
+        w.close();
+      } catch {}
+    }
+    this._pendingFileWatchers.length = 0;
+    for (const sb of this._sleepBlockers.splice(0)) {
+      try {
+        sb.release();
+      } catch {}
+    }
+    if (this._appearanceStop) {
+      try {
+        this._appearanceStop();
+      } catch {}
+      this._appearanceStop = null;
+    }
+    if (this._singleInstanceLock) {
+      const lock = this._singleInstanceLock;
+      this._singleInstanceLock = null;
+      lock.release().catch(() => {});
+    }
     this.isWindowRunning = false;
     const hosted = this.hostedFactory !== null;
+    this._windowNative = null;
     this.webview = null;
     if (!hosted) forceExit(0);
   }
@@ -19674,7 +20885,10 @@ export class SimpleWindow {
       dw = Math.max(dw, 150);
       dh = 38;
     }
-    const opts: Record<string, any> = { text: renderUIComponent(type, cfg) };
+    const opts: Record<string, any> = {
+      text: renderUIComponent(type, cfg),
+      _sguComponent: type,
+    };
     if (cfg.id) opts.id = cfg.id;
     if (cfg.width !== undefined) opts.width = cfg.width;
     if (cfg.height !== undefined) opts.height = cfg.height;
@@ -19894,6 +21108,370 @@ export class SimpleWindow {
   /** Windowed list that stays fast with 100k+ items. `virtualList(items, { itemHeight: 36, search: true })`. */
   public virtualList(items: any[], opts: UIOpts = {}) {
     return this.ui("virtualList", { items, ...opts });
+  }
+
+  // --- Next-Gen AI & Developer Components (Pack 1) ---
+  /** Streaming AI/agent conversation view with Markdown, fenced code copy, and collapsible `<think>` blocks. */
+  public chatThread(
+    messages: ChatMessage[] = [],
+    opts: ChatThreadOptions & UIOpts = {},
+  ) {
+    return this.ui("chatThread", { messages, ...opts });
+  }
+  /** Alias of `chatThread`: adds a streaming AI/agent conversation view. */
+  public addChatView(
+    messages: ChatMessage[] = [],
+    opts: ChatThreadOptions & UIOpts = {},
+  ) {
+    return this.chatThread(messages, opts);
+  }
+  /** Appends a single `ChatMessage` to a hydrated `chatThread` component. */
+  public appendChatMessage(id: string, message: ChatMessage) {
+    return this.uiCall(id, "appendMessage", message);
+  }
+  /** Streams a text delta into the active assistant turn of a hydrated `chatThread` component. */
+  public appendStreamChunk(id: string, delta: string, meta?: ChatStreamMeta) {
+    return this.uiCall(id, "appendStreamChunk", delta, meta);
+  }
+  /** Marks the active streamed assistant message complete on a hydrated `chatThread` component. */
+  public finishChatStream(id: string, meta?: ChatStreamMeta) {
+    return this.uiCall(id, "finishStream", meta);
+  }
+
+  /** Auto-growing prompt input (`Enter` to send, `Shift+Enter` newline) with attachment chips, model pill, and Send ↔ Stop toggle. */
+  public promptComposer(opts: PromptComposerOptions & UIOpts = {}) {
+    return this.ui("promptComposer", opts);
+  }
+  /** Alias of `promptComposer`: adds an auto-growing AI prompt composer control. */
+  public addPromptComposer(opts: PromptComposerOptions & UIOpts = {}) {
+    return this.promptComposer(opts);
+  }
+  /** Toggles the `Send` ↔ `Stop` button state on a hydrated `promptComposer` component. */
+  public setPromptGenerating(id: string, generating = true) {
+    return this.uiCall(id, "setGenerating", generating);
+  }
+
+  /** Virtualized 100k+ line structured log tailer with severity pills, `/regex/` highlighting, JSON metadata expanders, and Follow Tail. */
+  public logViewer(
+    logs: Array<LogEntry | string> = [],
+    opts: LogViewerOptions & UIOpts = {},
+  ) {
+    return this.ui("logViewer", { logs, ...opts });
+  }
+  /** Alias of `logViewer`: adds a virtualized structured log viewer control. */
+  public addLogViewer(
+    logs: Array<LogEntry | string> = [],
+    opts: LogViewerOptions & UIOpts = {},
+  ) {
+    return this.logViewer(logs, opts);
+  }
+  /** Appends a single log line or `LogEntry` to a hydrated `logViewer` component. */
+  public appendLogEntry(id: string, entry: LogEntry | string) {
+    return this.uiCall(id, "appendLog", entry);
+  }
+  /** Appends a batch of log lines or `LogEntry` items to a hydrated `logViewer` component. */
+  public appendLogEntries(id: string, entries: Array<LogEntry | string>) {
+    return this.uiCall(id, "appendLogs", entries);
+  }
+
+  /** Visual `AND`/`OR` rule-group builder emitting `{ group, sql, params }` (pair with `compileQueryPredicate` or `compileQuerySql`). */
+  public queryBuilder(
+    fields: Array<string | QueryFieldSpec>,
+    opts: QueryBuilderOptions & UIOpts = {},
+  ) {
+    return this.ui("queryBuilder", { fields, ...opts });
+  }
+  /** Alias of `queryBuilder`: adds a visual structured filter/query rule builder. */
+  public filterBuilder(
+    fields: Array<string | QueryFieldSpec>,
+    opts: QueryBuilderOptions & UIOpts = {},
+  ) {
+    return this.queryBuilder(fields, opts);
+  }
+  /** Alias of `queryBuilder`: adds a visual structured query rule builder. */
+  public addQueryBuilder(
+    fields: Array<string | QueryFieldSpec>,
+    opts: QueryBuilderOptions & UIOpts = {},
+  ) {
+    return this.queryBuilder(fields, opts);
+  }
+
+  /** Interactive pan/zoom DAG workflow canvas with draggable node cards, bezier port wires, and live node status glow. */
+  public nodeGraph(
+    nodes: NodeGraphNode[] = [],
+    edges: NodeGraphEdge[] = [],
+    opts: NodeGraphOptions & UIOpts = {},
+  ) {
+    return this.ui("nodeGraph", { nodes, edges, ...opts });
+  }
+  /** Alias of `nodeGraph`: adds an interactive workflow DAG node canvas. */
+  public flowCanvas(
+    nodes: NodeGraphNode[] = [],
+    edges: NodeGraphEdge[] = [],
+    opts: NodeGraphOptions & UIOpts = {},
+  ) {
+    return this.nodeGraph(nodes, edges, opts);
+  }
+  /** Alias of `nodeGraph`: adds an interactive workflow DAG node canvas. */
+  public addNodeGraph(
+    nodes: NodeGraphNode[] = [],
+    edges: NodeGraphEdge[] = [],
+    opts: NodeGraphOptions & UIOpts = {},
+  ) {
+    return this.nodeGraph(nodes, edges, opts);
+  }
+  /** Updates the execution status glow and optional badge of a node in a hydrated `nodeGraph`. */
+  public setNodeGraphStatus(
+    id: string,
+    nodeId: string,
+    status: NodeGraphStatus,
+    badge?: string,
+  ) {
+    return this.uiCall(id, "setNodeStatus", nodeId, status, badge);
+  }
+
+  /** Human-readable visual schedule picker synced two-way with a 5-field cron expression and Next 5 Runs preview. */
+  public cronBuilder(
+    value = "*/5 * * * *",
+    opts: CronBuilderOptions & UIOpts = {},
+  ) {
+    return this.ui("cronBuilder", { value, ...opts });
+  }
+  /** Alias of `cronBuilder`: adds a visual cron schedule picker. */
+  public schedulePicker(
+    value = "*/5 * * * *",
+    opts: CronBuilderOptions & UIOpts = {},
+  ) {
+    return this.cronBuilder(value, opts);
+  }
+  /** Alias of `cronBuilder`: adds a visual cron schedule picker. */
+  public addCronBuilder(
+    value = "*/5 * * * *",
+    opts: CronBuilderOptions & UIOpts = {},
+  ) {
+    return this.cronBuilder(value, opts);
+  }
+
+  /** Virtualized 16-byte-per-row `Offset | Hex | ASCII` binary inspector with search and multi-endian Data Inspector. */
+  public hexViewer(
+    data: Uint8Array | number[] | string = "",
+    opts: HexViewerOptions & UIOpts = {},
+  ) {
+    const payload: Record<string, any> = { ...opts };
+    if (data instanceof Uint8Array || Array.isArray(data)) {
+      payload.bytes = data instanceof Uint8Array ? Array.from(data) : data;
+    } else if (
+      typeof data === "string" &&
+      data.length > 0 &&
+      payload.bytes === undefined &&
+      payload.hex === undefined &&
+      payload.text === undefined
+    ) {
+      payload.text = data;
+    }
+    return this.ui("hexViewer", payload);
+  }
+  /** Alias of `hexViewer`: adds a virtualized binary hex/ASCII byte inspector. */
+  public byteInspector(
+    data: Uint8Array | number[] | string = "",
+    opts: HexViewerOptions & UIOpts = {},
+  ) {
+    return this.hexViewer(data, opts);
+  }
+  /** Alias of `hexViewer`: adds a virtualized binary hex/ASCII byte inspector. */
+  public addHexViewer(
+    data: Uint8Array | number[] | string = "",
+    opts: HexViewerOptions & UIOpts = {},
+  ) {
+    return this.hexViewer(data, opts);
+  }
+
+  // --- Next-Gen Data Grid, Charts & Media/Inputs (Pack 2) ---
+  /** Virtualized 2D inline-editable spreadsheet grid with sticky columns, keyboard navigation, TSV/Excel copy-paste, and dirty tracking. */
+  public spreadsheetGrid(
+    columns: Array<string | SpreadsheetColumn>,
+    rows: any[][] | Record<string, any>[] = [],
+    opts: SpreadsheetGridOptions & UIOpts = {},
+  ) {
+    return this.ui("spreadsheetGrid", { columns, rows, ...opts });
+  }
+  /** Alias of `spreadsheetGrid`: adds a virtualized inline-editable 2D data table. */
+  public editableTable(
+    columns: Array<string | SpreadsheetColumn>,
+    rows: any[][] | Record<string, any>[] = [],
+    opts: SpreadsheetGridOptions & UIOpts = {},
+  ) {
+    return this.spreadsheetGrid(columns, rows, opts);
+  }
+  /** Alias of `spreadsheetGrid`: adds a virtualized inline-editable 2D spreadsheet grid. */
+  public addSpreadsheetGrid(
+    columns: Array<string | SpreadsheetColumn>,
+    rows: any[][] | Record<string, any>[] = [],
+    opts: SpreadsheetGridOptions & UIOpts = {},
+  ) {
+    return this.spreadsheetGrid(columns, rows, opts);
+  }
+
+  /** Multi-series SVG chart (`line`, `area`, `bar`, `stackedBar`) with interactive legend toggles, reference thresholds, and hover crosshair tooltip. */
+  public multiSeriesChart(
+    series: ChartSeries[],
+    opts: MultiSeriesChartOptions & UIOpts = {},
+  ) {
+    return this.ui("multiSeriesChart", { series, ...opts });
+  }
+  /** Alias of `multiSeriesChart`: adds a multi-series chart with interactive legend and crosshair tooltip. */
+  public addMultiSeriesChart(
+    series: ChartSeries[],
+    opts: MultiSeriesChartOptions & UIOpts = {},
+  ) {
+    return this.multiSeriesChart(series, opts);
+  }
+
+  /** Horizontal Gantt / time-span scheduler with swimlane groups, dependency arrows, Today marker, and draggable task bars. */
+  public ganttTimeline(
+    tasks: GanttTask[],
+    opts: GanttTimelineOptions & UIOpts = {},
+  ) {
+    return this.ui("ganttTimeline", { tasks, ...opts });
+  }
+  /** Alias of `ganttTimeline`: adds a horizontal Gantt timeline scheduler. */
+  public ganttChart(
+    tasks: GanttTask[],
+    opts: GanttTimelineOptions & UIOpts = {},
+  ) {
+    return this.ganttTimeline(tasks, opts);
+  }
+  /** Alias of `ganttTimeline`: adds a horizontal Gantt timeline scheduler. */
+  public addGanttTimeline(
+    tasks: GanttTask[],
+    opts: GanttTimelineOptions & UIOpts = {},
+  ) {
+    return this.ganttTimeline(tasks, opts);
+  }
+
+  /** Zero-dependency ISO/IEC 18004 SVG QR Code card with optional title, caption, and Copy/SVG actions. */
+  public qrCode(text: string, opts: QrCodeOptions & UIOpts = {}) {
+    return this.ui("qrCode", { text, ...opts });
+  }
+  /** Alias of `qrCode`: adds a scannable SVG QR Code card. */
+  public addQrCode(text: string, opts: QrCodeOptions & UIOpts = {}) {
+    return this.qrCode(text, opts);
+  }
+
+  /** Numeric input paired with an inline unit converter (`duration`, `bytes`, `length`, `temperature`, `frequency`, or custom map) emitting normalized base values. */
+  public unitInput(value = 0, opts: UnitInputOptions & UIOpts = {}) {
+    return this.ui("unitInput", { value, ...opts });
+  }
+  /** Alias of `unitInput`: adds a numeric input with an inline unit converter. */
+  public addUnitInput(value = 0, opts: UnitInputOptions & UIOpts = {}) {
+    return this.unitInput(value, opts);
+  }
+
+  /** Interactive HTML5 canvas image cropper and privacy redaction/annotation studio (`Crop`, `Pixelate`, `Blackout`, `Box`, `Arrow`). */
+  public imageCropper(src = "", opts: ImageCropperOptions & UIOpts = {}) {
+    return this.ui("imageCropper", { src, ...opts });
+  }
+  /** Alias of `imageCropper`: adds an interactive image cropper and privacy redaction canvas. */
+  public redactor(src = "", opts: ImageCropperOptions & UIOpts = {}) {
+    return this.imageCropper(src, opts);
+  }
+  /** Alias of `imageCropper`: adds an interactive image cropper and privacy redaction canvas. */
+  public addImageCropper(src = "", opts: ImageCropperOptions & UIOpts = {}) {
+    return this.imageCropper(src, opts);
+  }
+
+  /** Compact microphone voice recorder with live 16-bar level visualizer, timer, playback preview, and 16-bit PCM WAV export. */
+  public micRecorder(opts: MicRecorderOptions & UIOpts = {}) {
+    return this.ui("micRecorder", opts);
+  }
+  /** Alias of `micRecorder`: adds a compact microphone voice recorder emitting 16-bit PCM WAV data URLs. */
+  public audioRecorder(opts: MicRecorderOptions & UIOpts = {}) {
+    return this.micRecorder(opts);
+  }
+  /** Alias of `micRecorder`: adds a compact microphone voice recorder emitting 16-bit PCM WAV data URLs. */
+  public addMicRecorder(opts: MicRecorderOptions & UIOpts = {}) {
+    return this.micRecorder(opts);
+  }
+
+  // --- "1-Line Magic" Window DX Helpers (Pack 3) ---
+  /** Generates a complete labeled form with validation rules, typed value coercion, Reset, and Submit from a declarative `AutoFormSchema`. */
+  public autoForm(
+    schema: AutoFormSchema,
+    onSubmit?: (
+      win: SimpleWindow,
+      values: Record<string, any>,
+    ) => void | Promise<void>,
+    opts?: AutoFormOptions,
+  ): AutoFormController<Record<string, any>>;
+  public autoForm<T extends Record<string, any>>(
+    schema: AutoFormSchema,
+    onSubmit?: (win: SimpleWindow, values: T) => void | Promise<void>,
+    opts?: AutoFormOptions,
+  ): AutoFormController<T>;
+  public autoForm<T extends Record<string, any> = Record<string, any>>(
+    schema: AutoFormSchema,
+    onSubmit?: (win: SimpleWindow, values: T) => void | Promise<void>,
+    opts?: AutoFormOptions,
+  ): AutoFormController<T> {
+    return buildAutoForm<T>(this, schema, onSubmit, opts);
+  }
+  /** Alias of `autoForm`: generates a complete labeled form with validation and typed submit values from a schema. */
+  public addAutoForm(
+    schema: AutoFormSchema,
+    onSubmit?: (
+      win: SimpleWindow,
+      values: Record<string, any>,
+    ) => void | Promise<void>,
+    opts?: AutoFormOptions,
+  ): AutoFormController<Record<string, any>>;
+  public addAutoForm<T extends Record<string, any>>(
+    schema: AutoFormSchema,
+    onSubmit?: (win: SimpleWindow, values: T) => void | Promise<void>,
+    opts?: AutoFormOptions,
+  ): AutoFormController<T>;
+  public addAutoForm<T extends Record<string, any> = Record<string, any>>(
+    schema: AutoFormSchema,
+    onSubmit?: (win: SimpleWindow, values: T) => void | Promise<void>,
+    opts?: AutoFormOptions,
+  ): AutoFormController<T> {
+    return buildAutoForm<T>(this, schema, onSubmit, opts);
+  }
+
+  /** Attaches automatic `Ctrl/Cmd+Z` and `Ctrl/Cmd+Shift+Z` undo/redo snapshot tracking across non-sensitive form controls and optional `stateStore` keys. */
+  public enableUndoRedo(opts?: UndoRedoOptions): UndoRedoController {
+    return attachUndoRedo(this, opts);
+  }
+  /** Alias of `enableUndoRedo`: attaches an automatic form and state undo/redo controller. */
+  public undoStack(opts?: UndoRedoOptions): UndoRedoController {
+    return attachUndoRedo(this, opts);
+  }
+
+  /** Auto-discovers window shortcuts and menu accelerators and binds a categorized `<kbd>` keyboard-shortcut cheat-sheet modal (`Ctrl+/` or `F1`). */
+  public addShortcutHelpModal(
+    opts?: ShortcutHelpOptions,
+  ): ShortcutHelpController {
+    return attachShortcutHelpModal(this, opts);
+  }
+  /** Alias of `addShortcutHelpModal`: binds an auto-discovered keyboard-shortcut help overlay. */
+  public hotkeyHelpModal(opts?: ShortcutHelpOptions): ShortcutHelpController {
+    return attachShortcutHelpModal(this, opts);
+  }
+
+  /** Adds a clickable background-polling status indicator pill (`Healthy` / `Degraded` / `Offline` + latency in ms) for a service, CLI, or database check. */
+  public addHealthPill(
+    label: string,
+    checkFn: HealthCheckFn,
+    opts?: HealthPillOptions,
+  ): HealthPillController {
+    return attachHealthPill(this, label, checkFn, opts);
+  }
+  /** Alias of `addHealthPill`: adds a background-polling health status indicator pill. */
+  public healthIndicator(
+    label: string,
+    checkFn: HealthCheckFn,
+    opts?: HealthPillOptions,
+  ): HealthPillController {
+    return attachHealthPill(this, label, checkFn, opts);
   }
 
   /** Adds a single-line text input with explicit ID `name`, `placeholder`, `defaultVal`, and optional `onChange` handler. */
@@ -20799,13 +22377,17 @@ export function new_simple_window(
 export function openUrl(url: string): boolean {
   return Sys.openUrl(url);
 }
+/** Snake_case alias of `openUrl`: opens an external URL or URI in the user's default system browser. */
+export const open_url = openUrl;
 
-/** Alias of `openUrl` that launches an external URL or file in the system's default application. */
-export function openExternal(url: string): boolean {
-  return Sys.openUrl(url);
+/** Opens an external URL (`http:`/`https:`/`mailto:`) or local file/folder path in the user's default system application. */
+export function openExternal(target: string): boolean {
+  return openExternalTarget(target);
 }
+/** Snake_case alias of `openExternal`: opens an external URL or local file/folder path in the default application. */
+export const open_external = openExternal;
 
-/** Namespace facade aggregating window factories, theme utilities, XDG/OS directory helpers, state persistence functions, and core SimpleGUI classes. */
+/** Namespace facade aggregating window factories, theme utilities, XDG/OS directory helpers, system/desktop APIs, state persistence functions, and core SimpleGUI classes. */
 export const simplegui = {
   createWindow,
   newWindow,
@@ -20885,9 +22467,96 @@ export const simplegui = {
   load_state_from_file,
   shouldPersistControl,
   should_persist_control,
+  getDisplays,
+  get_displays,
+  getPrimaryDisplay,
+  get_primary_display,
+  getSystemPlaces,
+  get_system_places,
   openUrl,
+  open_url,
   openExternal,
+  open_external,
+  openPath,
+  open_path,
+  revealInFolder,
+  reveal_in_folder,
+  showItemInFolder,
+  openInTerminal,
+  open_in_terminal,
+  openInEditor,
+  open_in_editor,
+  moveToTrash,
+  move_to_trash,
+  trashItem,
+  copyToClipboard,
+  copy_to_clipboard,
+  readClipboardText,
+  read_clipboard_text,
+  clearClipboard,
+  clear_clipboard,
+  writeClipboardImage,
+  write_clipboard_image,
+  readClipboardImage,
+  read_clipboard_image,
+  clipboard,
+  pickFile,
+  pick_file,
+  pickFiles,
+  pick_files,
+  pickFolder,
+  pick_folder,
+  saveFileDialog,
+  save_file_dialog,
+  getSecret,
+  get_secret,
+  setSecret,
+  set_secret,
+  deleteSecret,
+  delete_secret,
+  isKeychainAvailable,
+  is_keychain_available,
+  secrets,
+  buildNotifyCommand,
+  notify,
+  send_notification,
+  watchPath,
+  watch_path,
+  parseMacAccentColor,
+  parseWindowsDwmAccent,
+  parseLinuxColorScheme,
+  getSystemAppearance,
+  get_system_appearance,
+  watchSystemAppearance,
+  watch_system_appearance,
+  requestSingleInstanceLock,
+  request_single_instance_lock,
+  preventSleep,
+  prevent_sleep,
+  setDockBadge,
+  set_dock_badge,
+  isScreenshotMode,
+  is_screenshot_mode,
+  redactSystemInfo,
+  redact_system_info,
+  getEnvInfo,
+  get_env_info,
   forceExit,
+  CRON_PRESETS,
+  NODE_GRAPH_PRESETS,
+  AUTOFORM_PRESETS,
+  compileQueryPredicate,
+  compileQuerySql,
+  describeCron,
+  getNextCronRuns,
+  UNIT_PRESETS,
+  convertUnitValue,
+  encodeQrMatrix,
+  encodeQrSvg,
+  buildAutoForm,
+  attachUndoRedo,
+  attachShortcutHelpModal,
+  attachHealthPill,
   SimpleDialogs,
   SimpleWindow,
   SimpleControlRef,

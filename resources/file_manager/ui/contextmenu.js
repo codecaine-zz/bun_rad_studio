@@ -1164,9 +1164,7 @@ function studioMenuItems(entries) {
   const playable = entries.filter(
     (x) => !x.isDir && isPlayableOrPlaylist(x.name),
   );
-  const mergeable = entries.filter(
-    (x) => !x.isDir && isMergeableMedia(x.name),
-  );
+  const mergeable = entries.filter((x) => !x.isDir && isMergeableMedia(x.name));
   return [
     playable.length
       ? {

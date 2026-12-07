@@ -8,7 +8,14 @@ import { currentPath } from "./pane.js";
 import { registerPowerTab } from "./power.js";
 import { selectedEntries } from "./selection.js";
 import { emit } from "./state.js";
-import { baseName, extOf, group, select, slider, toggle } from "./studioCommon.js";
+import {
+  baseName,
+  extOf,
+  group,
+  select,
+  slider,
+  toggle,
+} from "./studioCommon.js";
 
 const VIDEO_EXTS = new Set([
   "mp4",
@@ -36,7 +43,15 @@ const AUDIO_EXTS = new Set([
   "aiff",
   "aif",
 ]);
-const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff"]);
+const IMAGE_EXTS = new Set([
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "bmp",
+  "tif",
+  "tiff",
+]);
 
 export const isMergeableMedia = (name) => {
   const e = extOf(name);
@@ -65,39 +80,135 @@ const MODES = [
 
 const MODE_PRESETS = {
   "video-join": [
-    ["Smart Auto Join", { method: "auto", transition: "none", normalize: false }],
+    [
+      "Smart Auto Join",
+      { method: "auto", transition: "none", normalize: false },
+    ],
     ["Fast Lossless Copy", { method: "same", transition: "none" }],
-    ["Smooth Crossfade", { method: "reencode", transition: "fade", transitionDuration: 0.75, normalize: true }],
-    ["Reels 9:16 Blur-Fill", { method: "reencode", size: "1080x1920", fit: "blur", normalize: true }],
-    ["Chaptered Compilation", { method: "reencode", chapters: true, normalize: true }],
+    [
+      "Smooth Crossfade",
+      {
+        method: "reencode",
+        transition: "fade",
+        transitionDuration: 0.75,
+        normalize: true,
+      },
+    ],
+    [
+      "Reels 9:16 Blur-Fill",
+      { method: "reencode", size: "1080x1920", fit: "blur", normalize: true },
+    ],
+    [
+      "Chaptered Compilation",
+      { method: "reencode", chapters: true, normalize: true },
+    ],
   ],
   "audio-join": [
-    ["Smart Auto Join", { method: "auto", crossfade: 0, gap: 0, normalize: false }],
-    ["Seamless Crossfade", { method: "reencode", crossfade: 2, fadeCurve: "qsin", normalize: true }],
-    ["Podcast Episode", { method: "reencode", gap: 1, normalize: true, trimSilence: true, chapters: true, format: "mp3" }],
-    ["Audiobook (M4B)", { method: "reencode", gap: 0.5, normalize: true, chapters: true, format: "m4b", quality: "compact" }],
+    [
+      "Smart Auto Join",
+      { method: "auto", crossfade: 0, gap: 0, normalize: false },
+    ],
+    [
+      "Seamless Crossfade",
+      { method: "reencode", crossfade: 2, fadeCurve: "qsin", normalize: true },
+    ],
+    [
+      "Podcast Episode",
+      {
+        method: "reencode",
+        gap: 1,
+        normalize: true,
+        trimSilence: true,
+        chapters: true,
+        format: "mp3",
+      },
+    ],
+    [
+      "Audiobook (M4B)",
+      {
+        method: "reencode",
+        gap: 0.5,
+        normalize: true,
+        chapters: true,
+        format: "m4b",
+        quality: "compact",
+      },
+    ],
   ],
   "audio-mix": [
-    ["Equal Layer Mix", { balance: "equal", duration: "longest", normalize: true }],
-    ["Voiceover + Auto-Duck", { balance: "duck", duration: "longest", normalize: true }],
-    ["Lead + Soft Backing", { balance: "lead", duration: "shortest", normalize: true }],
+    [
+      "Equal Layer Mix",
+      { balance: "equal", duration: "longest", normalize: true },
+    ],
+    [
+      "Voiceover + Auto-Duck",
+      { balance: "duck", duration: "longest", normalize: true },
+    ],
+    [
+      "Lead + Soft Backing",
+      { balance: "lead", duration: "shortest", normalize: true },
+    ],
   ],
   "video-layout": [
-    ["Side-by-Side (16:9)", { layout: "hstack", size: "1280x720", audioMode: "first" }],
-    ["Top & Bottom (9:16)", { layout: "vstack", size: "1080x1920", audioMode: "first" }],
+    [
+      "Side-by-Side (16:9)",
+      { layout: "hstack", size: "1280x720", audioMode: "first" },
+    ],
+    [
+      "Top & Bottom (9:16)",
+      { layout: "vstack", size: "1080x1920", audioMode: "first" },
+    ],
     ["2×2 Quad Grid", { layout: "grid", size: "1920x1080", audioMode: "mix" }],
-    ["Reaction PiP", { layout: "pip", pipCorner: "bottom-right", pipScale: 28, audioMode: "mix" }],
+    [
+      "Reaction PiP",
+      {
+        layout: "pip",
+        pipCorner: "bottom-right",
+        pipScale: 28,
+        audioMode: "mix",
+      },
+    ],
   ],
   "video-mux": [
     ["Replace Audio (Fast)", { muxMode: "replace", loopAudio: true }],
-    ["Auto-Duck Background Music", { muxMode: "duck", bgVolume: 35, loopAudio: true }],
+    [
+      "Auto-Duck Background Music",
+      { muxMode: "duck", bgVolume: 35, loopAudio: true },
+    ],
     ["Mix Equal + Loop", { muxMode: "mix", bgVolume: 50, loopAudio: true }],
     ["Multi-Track Selectable (MKV)", { muxMode: "multitrack", format: "mkv" }],
   ],
   slideshow: [
-    ["Classic 16:9 Crossfade", { slideDuration: 3, transition: "fade", aspect: "16:9", fit: "blur", kenBurns: false }],
-    ["Reels 9:16 Ken Burns", { slideDuration: 3, transition: "fade", aspect: "9:16", fit: "blur", kenBurns: true }],
-    ["Square 1:1 Crisp", { slideDuration: 2.5, transition: "dissolve", aspect: "1:1", fit: "crop", kenBurns: false }],
+    [
+      "Classic 16:9 Crossfade",
+      {
+        slideDuration: 3,
+        transition: "fade",
+        aspect: "16:9",
+        fit: "blur",
+        kenBurns: false,
+      },
+    ],
+    [
+      "Reels 9:16 Ken Burns",
+      {
+        slideDuration: 3,
+        transition: "fade",
+        aspect: "9:16",
+        fit: "blur",
+        kenBurns: true,
+      },
+    ],
+    [
+      "Square 1:1 Crisp",
+      {
+        slideDuration: 2.5,
+        transition: "dissolve",
+        aspect: "1:1",
+        fit: "crop",
+        kenBurns: false,
+      },
+    ],
   ],
 };
 
@@ -110,7 +221,9 @@ function fmtDur(sec) {
   if (hrs > 0) {
     return `${hrs}:${String(mins).padStart(2, "0")}:${String(Math.floor(total % 60)).padStart(2, "0")}`;
   }
-  return mins > 0 ? `${mins}:${String(Math.floor(total % 60)).padStart(2, "0")}` : `${rem}s`;
+  return mins > 0
+    ? `${mins}:${String(Math.floor(total % 60)).padStart(2, "0")}`
+    : `${rem}s`;
 }
 
 function demoProbeFixture() {
@@ -215,12 +328,19 @@ function mount(root) {
   let dragFrom = -1;
 
   const isDemo =
-    typeof window !== "undefined" &&
-    window.location.search.includes("demo=1");
+    typeof window !== "undefined" && window.location.search.includes("demo=1");
 
-  const statusEl = h("p", { class: "pw-status", role: "status", "aria-live": "polite" });
+  const statusEl = h("p", {
+    class: "pw-status",
+    role: "status",
+    "aria-live": "polite",
+  });
   const savedLink = h("span", { class: "pw-mono mm-saved" });
-  const queueList = h("div", { class: "mm-queue", role: "list", "aria-label": "Merge clip queue" });
+  const queueList = h("div", {
+    class: "mm-queue",
+    role: "list",
+    "aria-label": "Merge clip queue",
+  });
   const compatBanner = h("div", { class: "mm-compat" });
   const presetsRow = h("div", { class: "pw-row st-presets mm-presets" });
   const customNameInput = h("input", {
@@ -281,7 +401,8 @@ function mount(root) {
     if (idx < 0) return;
     let next = -1;
     if (e.key === "ArrowRight") next = (idx + 1) % MODES.length;
-    else if (e.key === "ArrowLeft") next = (idx - 1 + MODES.length) % MODES.length;
+    else if (e.key === "ArrowLeft")
+      next = (idx - 1 + MODES.length) % MODES.length;
     else if (e.key === "Home") next = 0;
     else if (e.key === "End") next = MODES.length - 1;
     if (next >= 0) {
@@ -653,7 +774,15 @@ function mount(root) {
 
     if (isVidJoin) {
       joinVideoGroup.querySelector(".st-controls").prepend(ctl.method.el);
-      joinVideoGroup.querySelector(".st-controls").append(ctl.size.el, ctl.fit.el, ctl.fps.el, ctl.transition.el, ctl.transitionDuration.el);
+      joinVideoGroup
+        .querySelector(".st-controls")
+        .append(
+          ctl.size.el,
+          ctl.fit.el,
+          ctl.fps.el,
+          ctl.transition.el,
+          ctl.transitionDuration.el,
+        );
       ctl.transitionDuration.el.hidden = ctl.transition.get() === "none";
     } else if (isAudJoin) {
       audioJoinGroup.querySelector(".st-controls").prepend(ctl.method.el);
@@ -664,12 +793,15 @@ function mount(root) {
       ctl.pipCorner.el.hidden = !isPip;
       ctl.pipScale.el.hidden = !isPip;
     } else if (isSlide) {
-      slideGroup.querySelector(".st-controls").append(ctl.transition.el, ctl.fit.el);
+      slideGroup
+        .querySelector(".st-controls")
+        .append(ctl.transition.el, ctl.fit.el);
     }
 
     ctl.normalize.el.hidden = isLayout || isMux || isSlide;
     ctl.chapters.el.hidden = !(isVidJoin || isAudJoin);
-    ctl.bgVolume.el.hidden = ctl.muxMode.get() === "replace" || ctl.muxMode.get() === "multitrack";
+    ctl.bgVolume.el.hidden =
+      ctl.muxMode.get() === "replace" || ctl.muxMode.get() === "multitrack";
 
     // Enable/disable format options cleanly based on mode.
     const audioOnly = isAudJoin || isAudMix;
@@ -679,7 +811,15 @@ function mount(root) {
       } else if (audioOnly) {
         opt.hidden = ["mp4", "mkv", "mov", "webm"].includes(opt.value);
       } else {
-        opt.hidden = ["mp3", "m4a", "m4b", "wav", "flac", "ogg", "opus"].includes(opt.value);
+        opt.hidden = [
+          "mp3",
+          "m4a",
+          "m4b",
+          "wav",
+          "flac",
+          "ogg",
+          "opus",
+        ].includes(opt.value);
       }
     }
     const selOpt = ctl.format.input.selectedOptions[0];
@@ -716,7 +856,8 @@ function mount(root) {
     clear(compatBanner);
     if (probing) {
       compatBanner.className = "mm-compat mm-compat-probing";
-      compatBanner.textContent = "Analyzing codecs, resolutions, frame rates & audio channels…";
+      compatBanner.textContent =
+        "Analyzing codecs, resolutions, frame rates & audio channels…";
       return;
     }
     if (queue.length === 0) {
@@ -791,15 +932,26 @@ function mount(root) {
       if (probe?.hasVideo && probe.width && probe.height) {
         const fpsStr = probe.fps ? ` @ ${probe.fps}fps` : "";
         badges.push(
-          h("span", { class: "mm-pill" }, `${probe.width}×${probe.height}${fpsStr}`),
+          h(
+            "span",
+            { class: "mm-pill" },
+            `${probe.width}×${probe.height}${fpsStr}`,
+          ),
         );
       }
       if (probe?.videoCodec) {
         badges.push(h("span", { class: "mm-pill" }, probe.videoCodec));
       }
       if (probe?.hasAudio) {
-        const sr = probe.sampleRate ? `${Math.round(probe.sampleRate / 100) / 10}kHz` : "";
-        const ch = probe.channels === 1 ? "mono" : probe.channels ? `${probe.channels}ch` : "";
+        const sr = probe.sampleRate
+          ? `${Math.round(probe.sampleRate / 100) / 10}kHz`
+          : "";
+        const ch =
+          probe.channels === 1
+            ? "mono"
+            : probe.channels
+              ? `${probe.channels}ch`
+              : "";
         badges.push(
           h(
             "span",
@@ -813,7 +965,8 @@ function mount(root) {
             "span",
             {
               class: "mm-pill mm-pill-warn",
-              title: "Silent video — Smart Auto synthesizes silence if merged with clips that have audio",
+              title:
+                "Silent video — Smart Auto synthesizes silence if merged with clips that have audio",
             },
             "🔇 Silent",
           ),
@@ -911,9 +1064,9 @@ function mount(root) {
       row.addEventListener("dragend", () => {
         dragFrom = -1;
         row.classList.remove("mm-dragging");
-        queueList.querySelectorAll(".mm-drag-over").forEach((el) =>
-          el.classList.remove("mm-drag-over"),
-        );
+        queueList
+          .querySelectorAll(".mm-drag-over")
+          .forEach((el) => el.classList.remove("mm-drag-over"));
       });
       row.addEventListener("dragover", (e) => {
         e.preventDefault();
@@ -1039,7 +1192,9 @@ function mount(root) {
     try {
       const r = await call("typedpath", { text, cwd: currentPath() });
       if (!r.exists || r.isDir || !isMergeableMedia(r.path)) {
-        throw new Error("That file is not a supported audio, video, or image file.");
+        throw new Error(
+          "That file is not a supported audio, video, or image file.",
+        );
       }
       pathInput.value = "";
       appendQueue([r.path]);
@@ -1064,9 +1219,7 @@ function mount(root) {
     }));
     if (by === "reverse") zipped.reverse();
     else if (by === "duration") {
-      zipped.sort(
-        (a, b) => (a.pr?.duration ?? 0) - (b.pr?.duration ?? 0),
-      );
+      zipped.sort((a, b) => (a.pr?.duration ?? 0) - (b.pr?.duration ?? 0));
     } else {
       const collator = new Intl.Collator(undefined, {
         numeric: true,
@@ -1247,13 +1400,7 @@ function mount(root) {
           h(
             "div",
             { class: "pw-card mm-savecard" },
-            h(
-              "div",
-              { class: "pw-row" },
-              customNameInput,
-              mergeBtn,
-              savedLink,
-            ),
+            h("div", { class: "pw-row" }, customNameInput, mergeBtn, savedLink),
             statusEl,
           ),
         ),

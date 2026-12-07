@@ -1,6 +1,19 @@
 # Changelog
 
-All notable changes. Version 1.6.8 is the thirty-fifth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6 and 1.6.7 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.9 is the thirty-sixth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7 and 1.6.8 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.9 (6 December 2026)
+
+### Added
+
+- **Next-Gen SimpleGUI RAD Components, DX Helpers & High-Level System APIs (`src/simplegui_pack_ai_dev.ts`, `src/simplegui_pack_grid_viz.ts`, `src/simplegui_dx_helpers.ts`, `src/simplegui_system.ts`, `src/simplegui_components.ts`, `src/simplegui.ts`, `src/simplegui_dialogs.ts`, `src/windowNative.ts`, `demos/28_nextgen_rad_components_demo.ts`).**
+  - Added 14 next-generation enterprise UI components across AI/Dev (`chatThread`, `promptComposer`, `logViewer`, `queryBuilder`, `nodeGraph`, `cronBuilder`, `hexViewer`) and Grid/Viz (`pivotTable`, `ganttChart`, `calendarView`, `propertyGrid`, `radialGauge`, `unitInput`, `imageCropper`), wired into `SimpleWindow`, the Visual Designer IDE (`src/ide/` & `src/ide.html`), and multi-framework code generation.
+  - Added Pack 3 DX Helpers (`buildAutoForm`, `attachUndoRedo`, `attachShortcutHelpModal`, `attachHealthPill`) and high-level cross-platform System APIs (notifications, file watching, OS appearance tracking, single-instance locking, sleep prevention, and `SCREENSHOT_MODE` redaction).
+
+### Fixed
+
+- **CI TypeScript & Formatting (`index.ts`, `src/features/filemanager/fmConvMerge.ts`, `tests/file_manager_media_merge.test.ts`, `.prettierignore`).**
+  - Fixed `renderUIComponent` call signature in `index.ts`, added undefined guards in `parseFrameRate` (`fmConvMerge.ts`), removed invalid `"queued"` `JobState` comparison in `tests/file_manager_media_merge.test.ts`, ignored split HTML fragments in `resources/lolo/chunks/`, and formatted all repository files.
 
 ## 1.6.8 (6 December 2026)
 

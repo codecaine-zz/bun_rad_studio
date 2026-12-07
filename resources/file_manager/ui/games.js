@@ -119,7 +119,8 @@ export const CODECAINE_GAMES = [
     icon: "👾",
     category: "Puzzle & Logic",
     note: "100-stage cyberpunk puzzle remaster with 10-Floor Roguelike Cyber Gauntlet, Original Lolo 8-Bit audio & 16 tracks, Branching Timeline Scrubber, PB Shadow Ghost, Random Lab & Architect.",
-    controls: "Arrows/WASD: Move • Space: Egg Shot • Z: Undo • ,/.: Timeline Scrub • H: Ghost",
+    controls:
+      "Arrows/WASD: Move • Space: Egg Shot • Z: Undo • ,/.: Timeline Scrub • H: Ghost",
   },
   {
     id: "maze_generator",

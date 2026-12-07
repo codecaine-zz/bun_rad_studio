@@ -77,6 +77,9 @@
 				<span class="template-chip" onclick="loadTemplate('media')" title="Load Hi-Fi Audio Media Player Controls preset form layout">Media Player</span>
 				<span class="template-chip" onclick="loadTemplate('settings')" title="Load System Settings & Preferences preset form layout">Settings</span>
 				<span class="template-chip" onclick="loadTemplate('checkout')" title="Load E-Commerce Order Checkout & Payment preset form layout">Checkout</span>
+				<button type="button" class="template-chip" onclick="loadTemplate('ai_studio')" title="Load AI Studio Workspace Layout">AI Studio</button>
+				<button type="button" class="template-chip" onclick="loadTemplate('devops_console')" title="Load DevOps &amp; Log Triage Console Layout">DevOps Console</button>
+				<button type="button" class="template-chip" onclick="loadTemplate('analytics_grid')" title="Load Analytics &amp; Spreadsheet Grid Layout">Analytics &amp; Grid</button>
 			</div>
 
 			<hr style="border: 0; border-top: 1px solid var(--border-color); margin: 4px 0;">
@@ -564,6 +567,80 @@
 					<div class="palette-item" draggable="true" onclick="spawnControl('slideshow')" ondragstart="onDragStart(event, 'slideshow')" title="Slideshow Carousel: Interactive content carousel with arrows and dot indicators">
 						<span class="palette-icon">🎠</span>
 						<span>Slideshow</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Category 10: 🤖 AI & Developer Power -->
+			<div class="palette-category">
+				<div class="palette-cat-header">🤖 AI &amp; Developer Power</div>
+				<div class="palette-grid">
+					<div class="palette-item" draggable="true" onclick="spawnControl('chat_thread')" ondragstart="onDragStart(event, 'chat_thread')" title="Chat Thread: Streaming AI &amp; User Chat Thread">
+						<span class="palette-icon">💬</span>
+						<span>Chat Thread</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('prompt_composer')" ondragstart="onDragStart(event, 'prompt_composer')" title="Prompt Composer: Slash-Command &amp; Attachment Prompt Input">
+						<span class="palette-icon">✨</span>
+						<span>Prompt Composer</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('log_viewer')" ondragstart="onDragStart(event, 'log_viewer')" title="Log Viewer: Filterable ANSI &amp; Severity Log Stream">
+						<span class="palette-icon">📜</span>
+						<span>Log Viewer</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('query_builder')" ondragstart="onDragStart(event, 'query_builder')" title="Query Builder: Visual AND/OR Rule &amp; SQL Filter Builder">
+						<span class="palette-icon">🔎</span>
+						<span>Query Builder</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('node_graph')" ondragstart="onDragStart(event, 'node_graph')" title="Node Graph: Interactive Bezier Port DAG Canvas">
+						<span class="palette-icon">🕸️</span>
+						<span>Node Graph</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('cron_builder')" ondragstart="onDragStart(event, 'cron_builder')" title="Cron Builder: 5-Field Cron Schedule Picker &amp; Run Preview">
+						<span class="palette-icon">⏱️</span>
+						<span>Cron Builder</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('hex_viewer')" ondragstart="onDragStart(event, 'hex_viewer')" title="Hex Viewer: Binary Offset, Hex &amp; ASCII Byte Inspector">
+						<span class="palette-icon">🧬</span>
+						<span>Hex Viewer</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('health_pill')" ondragstart="onDragStart(event, 'health_pill')" title="Health Pill: Live Latency &amp; Heartbeat Status Pill">
+						<span class="palette-icon">🩺</span>
+						<span>Health Pill</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Category 11: 📐 Grids, Charts & Smart Media -->
+			<div class="palette-category">
+				<div class="palette-cat-header">📐 Grids, Charts &amp; Smart Media</div>
+				<div class="palette-grid">
+					<div class="palette-item" draggable="true" onclick="spawnControl('spreadsheet_grid')" ondragstart="onDragStart(event, 'spreadsheet_grid')" title="Spreadsheet Grid: Editable Formula &amp; Pinned-Column Data Grid">
+						<span class="palette-icon">🧮</span>
+						<span>Spreadsheet Grid</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('multi_series_chart')" ondragstart="onDragStart(event, 'multi_series_chart')" title="Multi-Series Chart: Multi-Series Line, Area &amp; Bar Chart with Threshold">
+						<span class="palette-icon">📈</span>
+						<span>Multi-Series Chart</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('gantt_timeline')" ondragstart="onDragStart(event, 'gantt_timeline')" title="Gantt Timeline: Dependency-Linked Project Milestone Timeline">
+						<span class="palette-icon">📅</span>
+						<span>Gantt Timeline</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('qr_code')" ondragstart="onDragStart(event, 'qr_code')" title="QR Code: Zero-Dependency ISO 18004 SVG QR Matrix">
+						<span class="palette-icon">🔳</span>
+						<span>QR Code</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('unit_input')" ondragstart="onDragStart(event, 'unit_input')" title="Unit Input: Auto-Converting Physical &amp; Digital Unit Input">
+						<span class="palette-icon">📏</span>
+						<span>Unit Input</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('image_cropper')" ondragstart="onDragStart(event, 'image_cropper')" title="Image Cropper: Aspect-Locked Crop &amp; Redaction Box Canvas">
+						<span class="palette-icon">✂️</span>
+						<span>Image Cropper</span>
+					</div>
+					<div class="palette-item" draggable="true" onclick="spawnControl('mic_recorder')" ondragstart="onDragStart(event, 'mic_recorder')" title="Mic Recorder: Live Waveform Level Meter &amp; Audio Recorder">
+						<span class="palette-icon">🎙️</span>
+						<span>Mic Recorder</span>
 					</div>
 				</div>
 			</div>

@@ -130,10 +130,7 @@ import {
   startInstall,
   openToolWebsite,
 } from "./fmBatch";
-import {
-  analyzeMergeCompatibility,
-  probeMediaStreams,
-} from "./fmConvMerge";
+import { analyzeMergeCompatibility, probeMediaStreams } from "./fmConvMerge";
 import { resolveTool } from "./fmToolDetect";
 import { openItem, revealItem } from "./fmOpen";
 import { openViaAssociation, openWithOperations } from "./fmOpenWith";
