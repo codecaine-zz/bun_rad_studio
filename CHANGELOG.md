@@ -1,6 +1,15 @@
 # Changelog
 
-All notable changes. Version 1.6.9 is the thirty-sixth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7 and 1.6.8 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.10 is the thirty-seventh release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8 and 1.6.9 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.10 (7 December 2026)
+
+### Fixed
+
+- **Codecaine File Manager Terminal Keyboard Copy & Paste on macOS & Linux (`resources/file_manager/ui/terminalClipboard.js`, `resources/file_manager/ui/copyclip.js`, `resources/file_manager/ui/keys.js`, `resources/file_manager/ui/textInputs.js`, `src/shared/desktopShortcuts.ts`, `src/localGuard.ts`, `applications/file_manager_studio.ts`, `tests/file_manager_terminal_clipboard.test.ts`).**
+  - Added capture-phase terminal keyboard routing with `WeakSet` deduplication, `e.code`/`e.keyCode` matching for Linux WebKitGTK / X11 / Wayland / non-Latin layouts, smart `Ctrl+C` (copies active terminal selection and clears it, then passes the next `Ctrl+C` as `SIGINT`), `Cmd+Shift+C`/`Cmd+Shift+V`, `Ctrl+Insert`, and focus-drift handling when the terminal is restored on startup or expanded (`#app.term-max`).
+  - Excluded `#terminal-panel`, `#terminal-host`, and `.xterm` from file-list and desktop-window editing shortcuts (`keys.js`, `textInputs.js`, `desktopShortcuts.ts`) and bound `__radClipboardWrite`/`__radClipboardRead` on the File Manager native webview.
+  - Added `document.execCommand("copy" | "paste")` fallbacks in `copyclip.js`, `WAYLAND_DISPLAY`-aware Linux clipboard tool ordering (`wl-copy`/`wl-paste` vs `xclip`/`xsel`) with WSL `clip.exe`/`powershell.exe` fallbacks, and `/usr/bin/pbcopy`/`/usr/bin/pbpaste` fallbacks in `localGuard.ts`.
 
 ## 1.6.9 (6 December 2026)
 

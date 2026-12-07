@@ -440,6 +440,15 @@ function desktopShortcutsClient() {
         : event.ctrlKey && !event.metaKey;
       if (!mod || event.altKey) return;
       const el = doc.activeElement as any;
+      const targetEl = (event as any).target;
+      if (
+        (typeof el?.closest === "function" &&
+          el.closest("#terminal-panel, #terminal-host, .xterm")) ||
+        (typeof targetEl?.closest === "function" &&
+          targetEl.closest("#terminal-panel, #terminal-host, .xterm"))
+      ) {
+        return;
+      }
       const editable =
         !!el &&
         (el.tagName === "TEXTAREA" ||

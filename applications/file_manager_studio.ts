@@ -45,6 +45,7 @@ import {
 import { createWindowNative } from "../src/windowNative";
 import { openCommand } from "../src/features/filemanager/fmOpen";
 import { DESKTOP_SHORTCUTS_SCRIPT } from "../src/shared/desktopShortcuts";
+import { readClipboardTextSync, writeClipboardSync } from "../src/localGuard";
 import {
   ensureValidWindowsWebViewLoader,
   ensureWindowsX64Bun,
@@ -399,6 +400,10 @@ export function createFileManagerStudio(
           persistCurrentFrame();
           stop();
         });
+        webview.bind("__radClipboardWrite", (text: unknown) =>
+          writeClipboardSync(typeof text === "string" ? text : String(text ?? "")),
+        );
+        webview.bind("__radClipboardRead", () => readClipboardTextSync() ?? "");
         webview.navigate(app.url);
         if (process.platform === "win32") {
           const desktopName = await getWindowsThreadDesktopName();

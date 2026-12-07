@@ -4,12 +4,16 @@ import { readFileSync } from "node:fs";
 interface KeyEvent {
   type: string;
   key: string;
+  code?: string;
+  keyCode?: number;
+  which?: number;
   ctrlKey?: boolean;
   metaKey?: boolean;
   shiftKey?: boolean;
   altKey?: boolean;
   preventDefault(): void;
   stopPropagation(): void;
+  stopImmediatePropagation?(): void;
 }
 
 interface MenuItem {
@@ -123,6 +127,8 @@ function fixture(platform = "linux") {
   };
   return {
     term,
+    host,
+    handler,
     buttons,
     copied,
     notices,
@@ -246,5 +252,91 @@ describe("terminal selection and clipboard controls", () => {
     f.key("c", { ctrlKey: true, shiftKey: true });
     expect(f.copied).toEqual([]);
     expect(f.notices[0]).toContain("Select terminal text first");
+  });
+
+  test("Ctrl+Insert copies, Cmd+Shift+V pastes, and physical e.code/keyCode works when e.key is Unidentified (Linux WebKitGTK / non-Latin layouts)", async () => {
+    const f = fixture("linux");
+    f.click("select-all");
+    expect(f.key("Insert", { ctrlKey: true }).result).toBe(false);
+    await Promise.resolve();
+    expect(f.copied).toEqual(["all output\nincluding scrollback"]);
+
+    expect(
+      f.key("Unidentified", { ctrlKey: true, shiftKey: true, code: "KeyC" })
+        .result,
+    ).toBe(false);
+    await Promise.resolve();
+    expect(f.copied).toHaveLength(2);
+
+    expect(
+      f.key("Unidentified", { ctrlKey: true, shiftKey: true, code: "KeyV" })
+        .result,
+    ).toBe(false);
+    expect(f.key("\x16", { ctrlKey: true, keyCode: 86 }).result).toBe(false);
+    expect(f.key("V", { metaKey: true, shiftKey: true }).result).toBe(false);
+    await Promise.resolve();
+    expect(f.pasted).toEqual([
+      "clipboard\ntext",
+      "clipboard\ntext",
+      "clipboard\ntext",
+    ]);
+
+    const mac = fixture("darwin");
+    mac.click("select-all");
+    expect(mac.key("Unidentified", { metaKey: true, code: "KeyC" }).result).toBe(
+      false,
+    );
+    await Promise.resolve();
+    expect(mac.copied).toEqual(["all output\nincluding scrollback"]);
+  });
+
+  test("host capture listener handles shortcuts without double-firing when focus is on host", async () => {
+    const f = fixture("linux");
+    f.click("select-all");
+    const ev = Object.assign(new Event("keydown", { cancelable: true }), {
+      key: "C",
+      code: "KeyC",
+      ctrlKey: true,
+      shiftKey: true,
+      altKey: false,
+      metaKey: false,
+    });
+    f.host.dispatchEvent(ev);
+    // If xterm's attachCustomKeyEventHandler also sees the exact same event, it must not copy twice.
+    expect(f.handler(ev as unknown as KeyEvent)).toBe(false);
+    await Promise.resolve();
+    expect(ev.defaultPrevented).toBe(true);
+    expect(f.copied).toEqual(["all output\nincluding scrollback"]);
+  });
+
+  test("smart Ctrl+C copies and clears active selection, then passes second Ctrl+C through to shell as SIGINT; Cmd+Shift+C copies on macOS", async () => {
+    for (const platform of ["linux", "darwin", "win32"]) {
+      const f = fixture(platform);
+      // No selection -> passes through to shell (^C)
+      expect(f.key("c", { ctrlKey: true })).toEqual({
+        result: true,
+        prevented: false,
+        stopped: false,
+      });
+      // Active selection -> copies and clears selection
+      f.click("select-all");
+      expect(f.term.hasSelection()).toBe(true);
+      expect(f.key("c", { ctrlKey: true })).toEqual({
+        result: false,
+        prevented: true,
+        stopped: true,
+      });
+      await Promise.resolve();
+      expect(f.copied).toEqual(["all output\nincluding scrollback"]);
+      expect(f.term.hasSelection()).toBe(false);
+      // Next Ctrl+C immediately goes to shell (^C)
+      expect(f.key("c", { ctrlKey: true }).result).toBe(true);
+    }
+
+    const mac = fixture("darwin");
+    mac.click("select-all");
+    expect(mac.key("C", { metaKey: true, shiftKey: true }).result).toBe(false);
+    await Promise.resolve();
+    expect(mac.copied).toEqual(["all output\nincluding scrollback"]);
   });
 });

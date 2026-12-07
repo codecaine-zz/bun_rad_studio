@@ -440,10 +440,10 @@ export function wireKeys() {
       target.closest("button, [role=tab], [role=radio], a[href]")
     )
       return;
-    // The other panes (tools, Home, the view switcher) have their own keys; Dual pane controls still honor file/nav shortcuts.
+    // The other panes (tools, Home, the view switcher, the terminal) have their own keys; Dual pane controls still honor file/nav shortcuts.
     if (
       target instanceof Element &&
-      target.closest("#power-panel, #home, #viewbar, #splitter")
+      target.closest("#power-panel, #home, #viewbar, #splitter, #terminal-panel")
     ) {
       const inPane = actionFor(e, IN_PANES);
       if (inPane) {

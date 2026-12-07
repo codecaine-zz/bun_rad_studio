@@ -13,7 +13,11 @@ const TEXT_TYPES = new Set([
 ]);
 
 function isTextBox(el) {
-  if (el instanceof Element && el.closest("#terminal-host")) return false;
+  if (
+    el instanceof Element &&
+    el.closest("#terminal-panel, #terminal-host, .xterm")
+  )
+    return false;
   return (
     el instanceof HTMLTextAreaElement ||
     (el instanceof HTMLInputElement && TEXT_TYPES.has(el.type))
@@ -41,7 +45,8 @@ export function wireTextInputs() {
     (e) => {
       if (
         e.defaultPrevented ||
-        (e.target instanceof Element && e.target.closest("#terminal-host"))
+        (e.target instanceof Element &&
+          e.target.closest("#terminal-panel, #terminal-host, .xterm"))
       )
         return;
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;

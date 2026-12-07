@@ -42,6 +42,36 @@ export async function copyToClipboard(
       done = false;
     }
   }
+  if (
+    !done &&
+    typeof document !== "undefined" &&
+    document.body &&
+    typeof document.execCommand === "function"
+  ) {
+    const prevFocus = document.activeElement;
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText =
+      "position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;";
+    document.body.appendChild(ta);
+    try {
+      ta.focus({ preventScroll: true });
+      ta.select();
+      done = Boolean(document.execCommand("copy"));
+    } catch {
+      done = false;
+    } finally {
+      ta.remove();
+      if (prevFocus && typeof prevFocus.focus === "function") {
+        try {
+          prevFocus.focus({ preventScroll: true });
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+  }
   if (!done) {
     say(
       "Couldn't copy to the clipboard. Select the text and copy it yourself (Ctrl+C or ⌘C).",
@@ -82,11 +112,46 @@ export async function readFromClipboard() {
       return await navigator.clipboard.readText();
     } catch (err) {
       if (serverOk) return serverText;
+      const domText = domPasteFallback();
+      if (domText !== null) return domText;
       throw err;
     }
   }
   if (serverOk) return serverText;
+  const domText = domPasteFallback();
+  if (domText !== null) return domText;
   throw new Error("Couldn't read the clipboard.");
+}
+
+function domPasteFallback() {
+  if (
+    typeof document === "undefined" ||
+    !document.body ||
+    typeof document.execCommand !== "function"
+  ) {
+    return null;
+  }
+  const prevFocus = document.activeElement;
+  const ta = document.createElement("textarea");
+  ta.style.cssText =
+    "position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;";
+  document.body.appendChild(ta);
+  try {
+    ta.focus({ preventScroll: true });
+    const ok = Boolean(document.execCommand("paste"));
+    return ok ? ta.value : null;
+  } catch {
+    return null;
+  } finally {
+    ta.remove();
+    if (prevFocus && typeof prevFocus.focus === "function") {
+      try {
+        prevFocus.focus({ preventScroll: true });
+      } catch {
+        /* ignore */
+      }
+    }
+  }
 }
 
 /** Shows "Copied ✓" on a button for a moment, then puts its words back. */

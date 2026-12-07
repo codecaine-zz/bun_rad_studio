@@ -102,11 +102,16 @@ export function writeClipboardSync(text: string): boolean {
   try {
     const inputBuf = Buffer.from(text, "utf8");
     if (process.platform === "darwin") {
-      const proc = Bun.spawnSync(["pbcopy"], {
-        stdin: inputBuf,
-        timeout: 3000,
-      });
-      return proc.exitCode === 0;
+      for (const bin of ["pbcopy", "/usr/bin/pbcopy"]) {
+        try {
+          const proc = Bun.spawnSync([bin], {
+            stdin: inputBuf,
+            timeout: 3000,
+          });
+          if (proc.exitCode === 0) return true;
+        } catch {}
+      }
+      return false;
     } else if (process.platform === "win32") {
       if (text.length > 0 && /^[\t\r\n\x20-\x7e]+$/.test(text)) {
         const clip = Bun.spawnSync(["clip"], {
@@ -140,11 +145,18 @@ export function writeClipboardSync(text: string): boolean {
       });
       return clip.exitCode === 0;
     } else {
-      const candidates: string[][] = [
-        ["wl-copy"],
-        ["xclip", "-selection", "clipboard"],
-        ["xsel", "--clipboard", "--input"],
-      ];
+      const waylandFirst = Boolean(process.env.WAYLAND_DISPLAY);
+      const candidates: string[][] = waylandFirst
+        ? [
+            ["wl-copy"],
+            ["xclip", "-selection", "clipboard"],
+            ["xsel", "--clipboard", "--input"],
+          ]
+        : [
+            ["xclip", "-selection", "clipboard"],
+            ["xsel", "--clipboard", "--input"],
+            ["wl-copy"],
+          ];
       for (const cmd of candidates) {
         try {
           // Output is not captured: xclip and wl-copy leave a background process serving the clipboard, and it
@@ -158,6 +170,16 @@ export function writeClipboardSync(text: string): boolean {
           if (proc.exitCode === 0) return true;
         } catch {}
       }
+      // WSL fallback when no Linux clipboard daemon/CLI is installed.
+      try {
+        const clipExe = Bun.spawnSync(["clip.exe"], {
+          stdin: inputBuf,
+          stdout: "ignore",
+          stderr: "ignore",
+          timeout: 3000,
+        });
+        if (clipExe.exitCode === 0) return true;
+      } catch {}
     }
   } catch {}
   return false;
@@ -167,8 +189,12 @@ export function writeClipboardSync(text: string): boolean {
 export function readClipboardTextSync(): string | null {
   try {
     if (process.platform === "darwin") {
-      const proc = Bun.spawnSync(["pbpaste"], { timeout: 3000 });
-      if (proc.exitCode === 0) return proc.stdout.toString();
+      for (const bin of ["pbpaste", "/usr/bin/pbpaste"]) {
+        try {
+          const proc = Bun.spawnSync([bin], { timeout: 3000 });
+          if (proc.exitCode === 0) return proc.stdout.toString();
+        } catch {}
+      }
     } else if (process.platform === "win32") {
       const proc = Bun.spawnSync(
         [
@@ -183,17 +209,39 @@ export function readClipboardTextSync(): string | null {
       if (proc.exitCode === 0)
         return proc.stdout.toString().replace(/\r\n/g, "\n");
     } else {
-      const candidates: string[][] = [
-        ["wl-paste", "--no-newline"],
-        ["xclip", "-selection", "clipboard", "-o"],
-        ["xsel", "--clipboard", "--output"],
-      ];
+      const waylandFirst = Boolean(process.env.WAYLAND_DISPLAY);
+      const candidates: string[][] = waylandFirst
+        ? [
+            ["wl-paste", "--no-newline"],
+            ["xclip", "-selection", "clipboard", "-o"],
+            ["xsel", "--clipboard", "--output"],
+          ]
+        : [
+            ["xclip", "-selection", "clipboard", "-o"],
+            ["xsel", "--clipboard", "--output"],
+            ["wl-paste", "--no-newline"],
+          ];
       for (const cmd of candidates) {
         try {
           const proc = Bun.spawnSync(cmd, { timeout: 3000 });
           if (proc.exitCode === 0) return proc.stdout.toString();
         } catch {}
       }
+      // WSL fallback when no Linux clipboard daemon/CLI is installed.
+      try {
+        const proc = Bun.spawnSync(
+          [
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $t = Get-Clipboard -Raw; if ($null -ne $t) { [Console]::Out.Write($t) }",
+          ],
+          { timeout: 3000 },
+        );
+        if (proc.exitCode === 0)
+          return proc.stdout.toString().replace(/\r\n/g, "\n");
+      } catch {}
     }
   } catch {}
   return null;
