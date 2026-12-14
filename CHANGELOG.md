@@ -1,6 +1,14 @@
 # Changelog
 
-All notable changes. Version 1.6.10 is the thirty-seventh release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8 and 1.6.9 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.11 is the thirty-eighth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9 and 1.6.10 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.11 (14 December 2026)
+
+### Changed
+
+- **Upgraded `systeminformation` to stable `v6.0.2` (`package.json`, `bun.lock`, `applications/system_studio.ts`, `docs/HOMEBREW_SUITE_GUIDE.md`, `tests/system_studio.test.ts`).**
+  - Upgraded from `6.0.0-rc.3` to stable `systeminformation@6.0.2` across System Information Studio Pro, `system-cli`, and Codecaine File Manager System Info (all 80 APIs), bringing upstream v6.0.0–v6.0.2 improvements including array-form `battery()` (`BatteryData[]`), Windows PowerShell ConstrainedLanguage support, improved Windows `cpu()` socket & `audio()` default/in/out PNP matching, macOS `camera()` Continuity Camera & `services()` fixes, Linux `/etc/os-release` & Raspberry Pi 64-bit `system()`/`baseboard()`/`bios()` firmware detection.
+  - Updated System Information Studio Pro demo payloads and multi-battery status formatting for the v6.0.2 `BatteryData[]` schema (removed deprecated `hasBattery` field), synced `docs/HOMEBREW_SUITE_GUIDE.md` to 80 APIs, and added array-form `battery()` contract assertions in `tests/system_studio.test.ts`.
 
 ## 1.6.10 (7 December 2026)
 

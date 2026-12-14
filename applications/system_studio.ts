@@ -2678,7 +2678,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         thunderbolt: [{ name: "Thunderbolt USB4 Bus 0", uuid: "🔒 [Protected / Masked]", bus: 0, type: "hub", speed: 120 }],
         npu: [{ vendor: "Studio", name: "Neural Accelerator", model: "Studio NPU 16-Core", cores: 16, driver: "ane" }],
         wifiInterfaces: [{ id: "Wi-Fi", networkInterface: "en0", model: "AirPort AX", vendor: "Studio", mac: "🔒 [Protected / Masked]" }],
-        software: [{ name: "Bun RAD Studio", version: "1.6.6", installDate: "2026-11-30", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
+        software: [{ name: "Bun RAD Studio", version: "1.6.11", installDate: "2026-12-14", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
       };
 
       const dynamicSnap = {
@@ -2703,7 +2703,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         networkStats: [{ iface: "en0", operstate: "up", rx_bytes: 124500000 + demoTick * 4096, rx_packets: 98000, rx_dropped: 0, rx_errors: 0, tx_bytes: 64200000 + demoTick * 2048, tx_packets: 54000, tx_dropped: 0, tx_errors: 0, rx_sec: 12400, tx_sec: 5200 }],
         networkConnections: [{ protocol: "tcp4", localAddress: "127.0.0.1", localPort: "4567", peerAddress: "127.0.0.1", peerPort: "58012", state: "ESTABLISHED", pid: 1001, process: "bun" }],
         mem: { total: memTotal, free: memTotal - memUsed, used: memUsed, active: memUsed, available: memTotal - memUsed, buffers: 0, cached: 4294967296, slab: 0, swaptotal: 2147483648, swapused: 0, swapfree: 2147483648 },
-        battery: [{ hasBattery: true, cycleCount: 42, isCharging: true, designedCapacity: 99600, maxCapacity: 98400, currentCapacity: 94500, voltage: 12.6, capacityUnit: "mWh", percent: 96, timeRemaining: null, acConnected: true, type: "Li-ion", model: "Studio Cell", manufacturer: "Studio Power", serial: "🔒 [Protected / Masked]" }],
+        battery: [{ cycleCount: 42, isCharging: true, designedCapacity: 99600, maxCapacity: 98400, currentCapacity: 94500, voltage: 12.6, capacityUnit: "mWh", percent: 96, timeRemaining: null, acConnected: true, type: "Li-ion", model: "Studio Cell", manufacturer: "Studio Power", serial: "🔒 [Protected / Masked]" }],
         services: [{ name: "com.studio.telemetry", running: true, startmode: "auto", pids: [1001], cpu: 0.4, mem: 0.2 }],
         fsSize: [{ fs: "/dev/disk1s1", type: "APFS", size: 1000000000000, used: 420000000000, available: 580000000000, use: 42.0, mount: "/", rw: true }],
         fsStats: { rx: 500000000 + demoTick * 8192, wx: 320000000 + demoTick * 4096, tx: 820000000, rx_sec: 4096, wx_sec: 2048, tx_sec: 6144, ms: 10 },
@@ -3478,7 +3478,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
           ["Current CPU Load", loadPct, "var(--cyan)"],
           ["CPU User / System", data.currentLoad ? (loadUser + "% User • " + loadSys + "% Sys") : "Telemetry Active"],
           ["Memory Allocation", data.mem && data.mem.total ? (((data.mem.used || 0) / (1024**3)).toFixed(1) + " / " + ((data.mem.total / (1024**3)).toFixed(1)) + " GB") : "N/A", "var(--purple)"],
-          ["Battery Health & Status", primaryBat ? ((primaryBat.percent ?? 100) + "% (" + (primaryBat.isCharging ? 'Charging' : 'AC Connected') + ")") : "AC Connected", "var(--amber)"],
+          ["Battery Health & Status", primaryBat ? ((Array.isArray(data.battery) && data.battery.length > 1 ? (data.battery.length + " Batteries • ") : "") + (primaryBat.percent ?? 100) + "% (" + (primaryBat.isCharging ? 'Charging' : primaryBat.acConnected ? 'AC Connected' : 'On Battery') + ")") : "AC Connected", "var(--amber)"],
           ["Active Processes", data.processes ? (data.processes.all + " Total (" + data.processes.running + " Running)") : "Monitor Active"],
         ]);
       }

@@ -180,7 +180,7 @@ describe("⚡ System Information Studio Suite (All 80 systeminformation v6 APIs)
     expect(Array.isArray(layout.data)).toBe(true);
 
     expect(bat.success).toBe(true);
-    expect(bat.data).toBeDefined();
+    expect(Array.isArray(bat.data)).toBe(true);
 
     expect(gpu.success).toBe(true);
     expect(Array.isArray(gpu.data)).toBe(true);
