@@ -443,7 +443,9 @@ export function wireKeys() {
     // The other panes (tools, Home, the view switcher, the terminal) have their own keys; Dual pane controls still honor file/nav shortcuts.
     if (
       target instanceof Element &&
-      target.closest("#power-panel, #home, #viewbar, #splitter, #terminal-panel")
+      target.closest(
+        "#power-panel, #home, #viewbar, #splitter, #terminal-panel",
+      )
     ) {
       const inPane = actionFor(e, IN_PANES);
       if (inPane) {

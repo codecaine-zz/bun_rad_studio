@@ -75,24 +75,12 @@ export function wireTerminalClipboard(term, host) {
       e.stopImmediatePropagation?.();
     };
 
-    if (
-      e.shiftKey &&
-      !e.ctrlKey &&
-      !e.altKey &&
-      !e.metaKey &&
-      isInsert(e)
-    ) {
+    if (e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && isInsert(e)) {
       consume();
       void paste();
       return false;
     }
-    if (
-      e.ctrlKey &&
-      !e.shiftKey &&
-      !e.altKey &&
-      !e.metaKey &&
-      isInsert(e)
-    ) {
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && isInsert(e)) {
       consume();
       void copy();
       return false;
@@ -173,7 +161,9 @@ export function wireTerminalClipboard(term, host) {
   // toolbar buttons, or after dragging a selection), when the terminal is expanded (#app.term-max), or for
   // unambiguous terminal chords / active terminal selections while the terminal panel is open.
   const panel =
-    typeof host?.closest === "function" ? host.closest("#terminal-panel") : null;
+    typeof host?.closest === "function"
+      ? host.closest("#terminal-panel")
+      : null;
   const keyScope = panel || host;
   keyScope?.addEventListener?.(
     "keydown",
@@ -211,7 +201,10 @@ export function wireTerminalClipboard(term, host) {
     term.focus();
     term.paste(text);
   });
-  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  if (
+    typeof document !== "undefined" &&
+    typeof document.addEventListener === "function"
+  ) {
     document.addEventListener(
       "keydown",
       (e) => {
@@ -244,14 +237,17 @@ export function wireTerminalClipboard(term, host) {
         // 2) If terminal text is actively selected, copy chords copy the terminal selection.
         const hasDomSel = Boolean(
           typeof window !== "undefined" &&
-            window.getSelection?.()?.toString?.(),
+          window.getSelection?.()?.toString?.(),
         );
         const hasFileSel = Boolean(state?.selection?.size);
         const terminalSelectionCopy =
           term.hasSelection() &&
           !hasDomSel &&
           !e.altKey &&
-          ((e.ctrlKey && e.shiftKey && !e.metaKey && isKey(e, "c", "KeyC", 67)) ||
+          ((e.ctrlKey &&
+            e.shiftKey &&
+            !e.metaKey &&
+            isKey(e, "c", "KeyC", 67)) ||
             (e.ctrlKey && !e.shiftKey && !e.metaKey && isInsert(e)) ||
             (!hasFileSel &&
               isKey(e, "c", "KeyC", 67) &&

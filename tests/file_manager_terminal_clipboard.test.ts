@@ -283,9 +283,9 @@ describe("terminal selection and clipboard controls", () => {
 
     const mac = fixture("darwin");
     mac.click("select-all");
-    expect(mac.key("Unidentified", { metaKey: true, code: "KeyC" }).result).toBe(
-      false,
-    );
+    expect(
+      mac.key("Unidentified", { metaKey: true, code: "KeyC" }).result,
+    ).toBe(false);
     await Promise.resolve();
     expect(mac.copied).toEqual(["all output\nincluding scrollback"]);
   });

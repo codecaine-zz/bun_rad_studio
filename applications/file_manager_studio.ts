@@ -401,7 +401,9 @@ export function createFileManagerStudio(
           stop();
         });
         webview.bind("__radClipboardWrite", (text: unknown) =>
-          writeClipboardSync(typeof text === "string" ? text : String(text ?? "")),
+          writeClipboardSync(
+            typeof text === "string" ? text : String(text ?? ""),
+          ),
         );
         webview.bind("__radClipboardRead", () => readClipboardTextSync() ?? "");
         webview.navigate(app.url);

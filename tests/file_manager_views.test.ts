@@ -4338,9 +4338,8 @@ describe("finding tools without scrolling", () => {
 
   test("switching views and opening media tools moves focus to the active app or file list", async () => {
     const power = await import("../resources/file_manager/ui/power.js");
-    const { openInMediaDeck } = await import(
-      "../resources/file_manager/ui/playerDeck.js"
-    );
+    const { openInMediaDeck } =
+      await import("../resources/file_manager/ui/playerDeck.js");
     await import("../resources/file_manager/ui/mediaStudio.js");
 
     // Clicking Files view focuses the file list instead of leaving focus on #view-files.
@@ -4358,7 +4357,9 @@ describe("finding tools without scrolling", () => {
     expect(doc.activeElement.classList.contains("wa-shell")).toBe(true);
 
     // Media Deck volume sliders (main and mini-player) support up to 500% without exceeding HTMLMediaElement.volume <= 1.
-    const deckVol = playerPane.querySelector('.wa-mix-cell input[aria-label="Volume"]');
+    const deckVol = playerPane.querySelector(
+      '.wa-mix-cell input[aria-label="Volume"]',
+    );
     const miniVol = doc.querySelector('input[aria-label="Mini player volume"]');
     expect(deckVol.max).toBe("500");
     expect(miniVol.max).toBe("500");
@@ -4401,7 +4402,16 @@ describe("download folders open inside the File Manager by default", () => {
         if (check()) return;
         await sleep(30);
       }
-      throw new Error("Timed out waiting for download UI");
+      const pane = doc.querySelector("#power-pane-downloads");
+      const toasts = [
+        ...doc.querySelectorAll(".toast, [role='status'], [role='alert']"),
+      ]
+        .map((el: any) => el.textContent?.trim())
+        .filter(Boolean)
+        .join(" | ");
+      throw new Error(
+        `Timed out waiting for download UI (ws=${ws()}, tab=${power.activePowerTab()}, paneHidden=${pane?.hidden}, rows=${doc.querySelectorAll(".dl-row").length}, toasts=${toasts || "none"})`,
+      );
     };
     const row = () => doc.querySelector(`.dl-row[data-id="${item.id}"]`);
     const button = (label: string): HTMLButtonElement =>

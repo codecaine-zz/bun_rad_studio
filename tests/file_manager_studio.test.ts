@@ -242,7 +242,12 @@ test("Windows WebView runtime validator accepts only x64 (0x8664) PE DLLs and re
       expect(isPeX64(targetLoader)).toBe(true);
     }
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });
 
@@ -287,6 +292,11 @@ test("the compiled download launcher records hidden startup failures and preserv
     expect(server.stdout.toString()).toContain("fixture started");
     expect(server.stderr.toString()).toContain("fixture failure");
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 }, 120000);

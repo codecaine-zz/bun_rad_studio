@@ -52,8 +52,13 @@ export async function copyToClipboard(
     const ta = document.createElement("textarea");
     ta.value = text;
     ta.setAttribute("readonly", "");
-    ta.style.cssText =
-      "position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;";
+    Object.assign(ta.style, {
+      position: "fixed",
+      top: "-9999px",
+      left: "-9999px",
+      opacity: "0",
+      pointerEvents: "none",
+    });
     document.body.appendChild(ta);
     try {
       ta.focus({ preventScroll: true });
@@ -133,8 +138,13 @@ function domPasteFallback() {
   }
   const prevFocus = document.activeElement;
   const ta = document.createElement("textarea");
-  ta.style.cssText =
-    "position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;";
+  Object.assign(ta.style, {
+    position: "fixed",
+    top: "-9999px",
+    left: "-9999px",
+    opacity: "0",
+    pointerEvents: "none",
+  });
   document.body.appendChild(ta);
   try {
     ta.focus({ preventScroll: true });

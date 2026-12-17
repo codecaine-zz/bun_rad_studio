@@ -227,8 +227,10 @@ for (const target of TARGETS) {
       // skip everything that is still wrong, then check again
       p.click(p.byText(".stg-toolbar button", "Skip all problem rows"));
       await wait(
-        () => p.byText(".stg-toolbar button", "Check again"),
-        "the toolbar",
+        () =>
+          !p.q("table[aria-label='Problems']") &&
+          p.byText(".stg-toolbar button", "Check again"),
+        "the skip-all request to finish",
       );
       p.click(p.byText(".stg-toolbar button", "Check again"));
       await wait(

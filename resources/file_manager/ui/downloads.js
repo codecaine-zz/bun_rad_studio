@@ -63,6 +63,7 @@ function mount(root) {
   let timer = 0;
   let visible = false;
   let polling = false;
+  let pendingTick = false;
   let failing = false;
   let settingsReady = false;
 
@@ -759,13 +760,20 @@ function mount(root) {
   }
 
   async function tick() {
-    if (polling) return;
+    if (polling) {
+      pendingTick = true;
+      return;
+    }
     polling = true;
     try {
       data = await call("dl/list");
       render();
       failing = false;
-      if (!busy()) stopPolling();
+      if (busy()) {
+        if (!timer) startPolling();
+      } else {
+        stopPolling();
+      }
     } catch (err) {
       if (!failing)
         toast(
@@ -777,6 +785,12 @@ function mount(root) {
       failing = true;
     } finally {
       polling = false;
+      if (pendingTick && visible) {
+        pendingTick = false;
+        void tick();
+      } else {
+        pendingTick = false;
+      }
     }
   }
 
