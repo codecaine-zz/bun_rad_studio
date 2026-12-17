@@ -815,15 +815,35 @@ describe("Live Headless Google Chrome CDP Cross-OS QA", () => {
         }
       });
 
-      const waitForReady = async () => {
-        for (let i = 0; i < 75; i++) {
-          const ok = await evalJs(
-            `document.body && document.body.classList.contains("ready")`,
-          );
-          if (ok) return;
-          await sleep(80);
+      const waitForJs = async (
+        expression: string,
+        label: string,
+        timeoutMs = 6000,
+      ) => {
+        const deadline = Date.now() + timeoutMs;
+        let lastValue: any;
+        while (Date.now() < deadline) {
+          try {
+            lastValue = await evalJs(expression);
+            if (lastValue) return lastValue;
+          } catch {
+            // Execution context may transiently reset during Page.navigate.
+          }
+          await sleep(60);
         }
-        throw new Error("Timed out waiting for document.body.ready");
+        throw new Error(
+          `Timed out waiting for ${label} (last=${JSON.stringify(lastValue)})`,
+        );
+      };
+      const waitForReady = async (expectedUrl?: string) => {
+        const expr = expectedUrl
+          ? `location.href === ${JSON.stringify(expectedUrl)} && !!document.body?.classList.contains("ready")`
+          : `!!document.body?.classList.contains("ready")`;
+        await waitForJs(
+          expr,
+          expectedUrl ? `ready at ${expectedUrl}` : "document.body.ready",
+          10000,
+        );
       };
 
       for (const platform of PLATFORMS) {
@@ -853,7 +873,7 @@ describe("Live Headless Google Chrome CDP Cross-OS QA", () => {
               mobile: vp.mobile,
             });
             await send("Page.navigate", { url: `${base}/` });
-            await waitForReady();
+            await waitForReady(`${base}/`);
             await sleep(180);
 
             const baseCheck = await evalJs(`(() => ({
@@ -908,10 +928,11 @@ describe("Live Headless Google Chrome CDP Cross-OS QA", () => {
               "subs",
               "transcribe",
             ]) {
+              const toolUrl = `${base}/?tool=${toolId}&max=1${toolId === "transcribe" ? "&demo=1" : ""}`;
               await send("Page.navigate", {
-                url: `${base}/?tool=${toolId}&max=1${toolId === "transcribe" ? "&demo=1" : ""}`,
+                url: toolUrl,
               });
-              await waitForReady();
+              await waitForReady(toolUrl);
               await sleep(180);
 
               const studio = await evalJs(`(() => {
@@ -957,32 +978,46 @@ describe("Live Headless Google Chrome CDP Cross-OS QA", () => {
             mobile: false,
           });
           await send("Page.navigate", { url: `${base}/` });
-          await waitForReady();
-          await sleep(150);
+          await waitForReady(`${base}/`);
 
           await evalJs(`document.getElementById("viewbar-themes")?.click()`);
-          await sleep(120);
+          await waitForJs(
+            `[...document.querySelectorAll(".menu .menu-item")].some(b => b.querySelector(".menu-label")?.textContent === "Standard light")`,
+            "theme menu (Standard light)",
+          );
           await evalJs(
             `[...document.querySelectorAll(".menu .menu-item")].find(b => b.querySelector(".menu-label")?.textContent === "Standard light")?.click()`,
           );
-          await sleep(120);
+          await waitForJs(
+            `document.documentElement.dataset.theme === "light"`,
+            "theme=light",
+          );
           expect(await evalJs(`document.documentElement.dataset.theme`)).toBe(
             "light",
           );
 
           await evalJs(`document.getElementById("viewbar-themes")?.click()`);
-          await sleep(120);
+          await waitForJs(
+            `[...document.querySelectorAll(".menu .menu-item")].some(b => b.querySelector(".menu-label")?.textContent === "Standard dark")`,
+            "theme menu (Standard dark)",
+          );
           await evalJs(
             `[...document.querySelectorAll(".menu .menu-item")].find(b => b.querySelector(".menu-label")?.textContent === "Standard dark")?.click()`,
           );
-          await sleep(120);
+          await waitForJs(
+            `document.documentElement.dataset.theme === "dark"`,
+            "theme=dark",
+          );
           expect(await evalJs(`document.documentElement.dataset.theme`)).toBe(
             "dark",
           );
 
           // Command Palette footer & Context Menu checks in live Chrome
           await evalJs(`document.getElementById("viewbar-palette")?.click()`);
-          await sleep(140);
+          await waitForJs(
+            `Boolean(document.querySelector(".cp-dialog .cp-footer"))`,
+            "command palette footer",
+          );
           const cpFooter = await evalJs(
             `document.querySelector(".cp-dialog .cp-footer")?.textContent || ""`,
           );
@@ -1010,6 +1045,14 @@ describe("Live Headless Google Chrome CDP Cross-OS QA", () => {
           );
           await sleep(80);
         } finally {
+          try {
+            await send("Page.navigate", { url: "about:blank" });
+            await waitForJs(
+              `location.href === "about:blank"`,
+              "about:blank",
+              2000,
+            );
+          } catch {}
           server.stop(true);
           rmSync(root, { recursive: true, force: true });
         }
