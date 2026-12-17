@@ -378,7 +378,15 @@ function mount(root) {
       else if (opts.sqlitePath)
         await openStudio({ engine: "sqlite", path: opts.sqlitePath });
       else if (opts.profileId) await openStudio({ profileId: opts.profileId });
-      else if (root.dataset.view === "list")
+      else if (
+        visible &&
+        root.dataset.view === "list" &&
+        !root.hidden &&
+        !root.closest?.("[hidden]") &&
+        !document.activeElement?.closest?.(
+          ".modal-backdrop, #terminal-panel, #power-filter, #power-tabs",
+        )
+      )
         listBox
           .querySelector(".db-row[tabindex='0']")
           ?.focus({ preventScroll: true });

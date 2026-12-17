@@ -10,6 +10,7 @@ import { saveSettings } from "./nav.js";
 import {
   activePowerTab,
   concealPower,
+  focusPowerPane,
   listPowerTabs,
   powerIsOpen,
   revealPower,
@@ -144,7 +145,7 @@ function renderSwitch() {
           "aria-checked": "false",
           tabindex: "-1",
           title: `${v.label}: ${v.tip} (${altKey()}${v.key})`,
-          onclick: () => setWorkspace(v.id),
+          onclick: () => setWorkspace(v.id, { focus: true }),
         },
         h("span", { class: "vb-icon", "aria-hidden": "true" }, v.icon),
         h("span", { class: "vb-label" }, v.label),
@@ -205,7 +206,7 @@ function focusContent(view) {
     split: null,
   }[view];
   if (target) $(target)?.focus();
-  else $(`#power-tab-${activePowerTab()}`)?.focus();
+  else focusPowerPane(activePowerTab());
 }
 
 /** Sets the view from the saved settings at start-up. Nothing is saved and no focus is taken. */

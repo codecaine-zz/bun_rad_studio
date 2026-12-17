@@ -245,7 +245,15 @@ export function renderUnlock(host, status) {
     ),
   );
   startWait();
-  if (!invalid) password.focus();
+  if (
+    !invalid &&
+    !password.closest?.("[hidden]") &&
+    !document.activeElement?.closest?.(
+      ".modal-backdrop, #terminal-panel, #power-filter, #power-tabs",
+    )
+  ) {
+    password.focus();
+  }
   return () => {
     if (waitTimer) clock.clearInterval(waitTimer);
     password.value = "";

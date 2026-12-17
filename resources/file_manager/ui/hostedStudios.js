@@ -128,7 +128,24 @@ function mountTool(tool, root) {
         allow: "clipboard-write; fullscreen",
         sandbox: SANDBOX,
       });
-      next.addEventListener("load", () => syncFrameTheme(next));
+      next.addEventListener("load", () => {
+        syncFrameTheme(next);
+        const active = root?.ownerDocument?.activeElement;
+        const blocked =
+          active &&
+          typeof active.closest === "function" &&
+          active.closest(
+            ".modal-backdrop, #terminal-panel, #power-filter, #power-tabs",
+          );
+        if (!blocked && !root.hidden && !root.closest?.("[hidden]")) {
+          try {
+            next.focus?.();
+            next.contentWindow?.focus?.();
+          } catch {
+            /* cross-origin frame */
+          }
+        }
+      });
       if (frame) frame.replaceWith(next);
       else root.append(next);
       frame = next;
@@ -145,7 +162,14 @@ function mountTool(tool, root) {
   return {
     show() {
       if (!started) void start();
-      else frame?.focus();
+      else {
+        try {
+          frame?.focus?.();
+          frame?.contentWindow?.focus?.();
+        } catch {
+          /* cross-origin frame */
+        }
+      }
     },
   };
 }

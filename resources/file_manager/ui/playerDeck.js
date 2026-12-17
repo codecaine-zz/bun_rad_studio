@@ -63,6 +63,7 @@ import {
 
 const DECK_PREFS_KEY = "fm_media_deck_v1";
 const SPEEDS = [0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+const MAX_VOLUME = 5;
 const MAX_COVER_BYTES = 8 * 1024 * 1024;
 
 function syncSliderVars(el) {
@@ -117,7 +118,7 @@ function loadDeckPrefs() {
       d.vizMixMode = raw.vizMixMode === true;
       d.clock24h = raw.clock24h === true;
       if (typeof raw.volume === "number")
-        d.volume = Math.max(0, Math.min(1, raw.volume));
+        d.volume = Math.max(0, Math.min(MAX_VOLUME, raw.volume));
       d.muted = raw.muted === true;
       if (typeof raw.balance === "number")
         d.balance = clampBalance(raw.balance);
@@ -216,7 +217,7 @@ function mount(root) {
     preload: "metadata",
     "aria-label": "Media Deck player",
   });
-  media.volume = prefs.volume;
+  media.volume = Math.min(1, prefs.volume);
   media.muted = prefs.muted;
   media.defaultPlaybackRate = media.playbackRate = prefs.rate;
   media.preservesPitch = !prefs.vinylPitch;
@@ -802,10 +803,11 @@ function mount(root) {
     type: "range",
     class: "wa-slider",
     min: "0",
-    max: "100",
+    max: "500",
     step: "1",
     value: String(Math.round(prefs.volume * 100)),
     "aria-label": "Volume",
+    title: "Volume (up to 500%)",
   });
   const volLabel = h(
     "span",
@@ -1634,9 +1636,10 @@ function mount(root) {
     type: "range",
     class: "wa-slider wa-mini-vol",
     min: "0",
-    max: "100",
+    max: "500",
     value: String(Math.round(prefs.volume * 100)),
     "aria-label": "Mini player volume",
+    title: "Volume (up to 500%)",
     oninput: () => setVolume(Number(miniVol.value) / 100),
   });
   const miniPipBtn = h(
@@ -2139,12 +2142,14 @@ function mount(root) {
       media.muted = false;
       graph.out.gain.value = prefs.muted ? 0 : prefs.volume;
     } else {
-      media.volume = prefs.volume;
+      media.volume = Math.min(1, prefs.volume);
       media.muted = prefs.muted;
     }
     const pct = Math.round((prefs.muted ? 0 : prefs.volume) * 100);
     volInput.value = String(pct);
     miniVol.value = String(pct);
+    volInput.title = `Volume: ${pct}%`;
+    miniVol.title = `Volume: ${pct}%`;
     volLabel.textContent = `${pct}%`;
     syncSliderVars(volInput);
     syncSliderVars(miniVol);
@@ -2160,9 +2165,15 @@ function mount(root) {
   }
 
   function setVolume(v) {
-    prefs.volume = Math.max(0, Math.min(1, v));
+    prefs.volume = Math.max(0, Math.min(MAX_VOLUME, v));
     if (prefs.volume > 0) prefs.muted = false;
     applyLevel();
+    if (prefs.volume > 1 && !graph && !media.paused) {
+      ensureGraph().then(() => {
+        graph?.ctx.resume?.();
+        applyLevel();
+      });
+    }
   }
 
   function setMuted(m) {
@@ -3237,7 +3248,8 @@ function mount(root) {
         prefs.dspSpatial ||
         prefs.dspWarmth ||
         prefs.dspCompressor ||
-        prefs.balance !== 0
+        prefs.balance !== 0 ||
+        prefs.volume > 1
       ) {
         await ensureGraph();
         graph?.ctx.resume?.();
@@ -4002,7 +4014,11 @@ function mount(root) {
     show(opts) {
       updateMiniBar();
       deckController.open(opts);
+      shell.focus?.({ preventScroll: true });
       announce("Media Deck open");
+    },
+    focus() {
+      shell.focus?.({ preventScroll: true });
     },
     hide() {
       if (stageCard.classList.contains("is-stage-fullscreen"))

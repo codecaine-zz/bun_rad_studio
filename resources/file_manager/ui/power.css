@@ -321,6 +321,9 @@
   min-width: 0;
   box-sizing: border-box;
 }
+.power-pane:focus {
+  outline: none;
+}
 /* Keep Power Studio top headers clear of the floating #power-max-bar pill (?max=1). */
 #app.power-max
   .power-pane:where(

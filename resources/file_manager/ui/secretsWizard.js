@@ -320,5 +320,12 @@ export function renderWizard(host) {
       h("div", { class: "sx-row" }, create),
     ),
   );
-  fields.focus();
+  if (
+    !host.closest?.("[hidden]") &&
+    !document.activeElement?.closest?.(
+      ".modal-backdrop, #terminal-panel, #power-filter, #power-tabs",
+    )
+  ) {
+    fields.focus();
+  }
 }

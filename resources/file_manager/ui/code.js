@@ -2195,7 +2195,15 @@ function mount(root) {
         });
       }
       ed()?.layout();
-      ed()?.focus();
+      if (
+        !root.hidden &&
+        !root.closest?.("[hidden]") &&
+        !document.activeElement?.closest?.(
+          ".modal-backdrop, #terminal-panel, #power-filter, #power-tabs",
+        )
+      ) {
+        ed()?.focus();
+      }
       checkDisk();
     },
     hide() {

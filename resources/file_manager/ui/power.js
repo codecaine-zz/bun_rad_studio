@@ -228,6 +228,8 @@ export function setPowerExpanded(expanded) {
     } catch {
       /* cross-origin frame */
     }
+  } else if (on) {
+    focusPowerPane(activeId);
   }
 }
 
@@ -378,6 +380,41 @@ export const powerIsOpen = () =>
   !!$("#power-panel") && !$("#power-panel").hidden;
 export const activePowerTab = () => activeId;
 
+/** Moves keyboard focus into the active tool's content (or visible iframe) so shortcuts work immediately. */
+export function focusPowerPane(id = activeId) {
+  const entry = mounted.get(id);
+  if (!entry || entry.root.hidden) return false;
+  const active =
+    typeof document !== "undefined" ? document.activeElement : null;
+  if (active && entry.root.contains(active) && active !== entry.root) {
+    if (active.tagName === "IFRAME") {
+      try {
+        active.contentWindow?.focus?.();
+      } catch {
+        /* cross-origin frame */
+      }
+    }
+    return true;
+  }
+  const frames = entry.root.querySelectorAll?.("iframe") ?? [];
+  const frame = [...frames].find((f) => !f.closest?.("[hidden]"));
+  if (frame) {
+    try {
+      frame.focus?.();
+      frame.contentWindow?.focus?.();
+    } catch {
+      /* cross-origin frame */
+    }
+    return true;
+  }
+  if (typeof entry.hooks?.focus === "function") {
+    entry.hooks.focus();
+    return true;
+  }
+  entry.root.focus?.({ preventScroll: true });
+  return true;
+}
+
 /** Forgets which tools were opened and where the panel lives (tools stay registered). For tests that start the page more than once in one process. */
 export function resetPower() {
   for (const entry of mounted.values()) {
@@ -478,7 +515,10 @@ function renderTabs() {
           "aria-controls": `power-pane-${t.id}`,
           tabindex: t.id === focusId ? "0" : "-1",
           title: `${t.label}: ${t.tip}`,
-          onclick: () => selectTab(t.id),
+          onclick: () => {
+            selectTab(t.id);
+            focusPowerPane(t.id);
+          },
           oncontextmenu: (e) => {
             e.preventDefault();
             const isPinned = (state.settings?.favoriteTools ?? []).includes(
@@ -605,7 +645,10 @@ function renderQuickStrip() {
         type: "button",
         class: `power-quick-chip${id === activeId ? " active" : ""}${isFav ? " fav" : ""}`,
         title: `${isFav ? "Pinned tool" : "Recent tool"}: ${t.label} (${t.tip})`,
-        onclick: () => selectTab(t.id),
+        onclick: () => {
+          selectTab(t.id);
+          focusPowerPane(t.id);
+        },
         oncontextmenu: (e) => {
           e.preventDefault();
           const nowPinned = (state.settings?.favoriteTools ?? []).includes(
@@ -663,6 +706,7 @@ function selectTab(id, opts) {
       class: "power-pane",
       id: `power-pane-${id}`,
       role: "tabpanel",
+      tabindex: "-1",
       "aria-labelledby": `power-tab-${id}`,
     });
     body.append(root);
@@ -708,7 +752,7 @@ export function revealPower(tabId, opts, { focus = true } = {}) {
     : (activeId ?? orderedTabs()[0]?.id);
   selectTab(wanted, opts);
   emit("power");
-  if (focus) $(`#power-tab-${activeId}`)?.focus();
+  if (focus) focusPowerPane(activeId);
 }
 
 /** Hides the panel without going anywhere else; the workspace uses this when you leave the Tools or Split view. */
@@ -730,7 +774,7 @@ export function openPower(tabId, opts) {
     // Already visible (the Tools or Split view): just change tab.
     selectTab(tabs.some((t) => t.id === tabId) ? tabId : activeId, opts);
     emit("power");
-    $(`#power-tab-${activeId}`)?.focus();
+    focusPowerPane(activeId);
   } else if (host) host.open(tabId, opts);
   else revealPower(tabId, opts);
 }

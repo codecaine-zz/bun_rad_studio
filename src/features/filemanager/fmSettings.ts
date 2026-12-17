@@ -133,6 +133,8 @@ export interface Settings {
   terminalFollow: boolean;
   /** Whether the built-in terminal panel at the bottom of the window is open. */
   terminalOpen: boolean;
+  /** Whether the built-in terminal panel is expanded to fill the whole window (`term-max`). */
+  terminalExpanded: boolean;
   /** Remembered height in pixels of the built-in terminal panel (120..1200, default 300). */
   terminalHeight: number;
   /** Last working folder of the built-in terminal panel ("" = follow the current folder). */
@@ -887,6 +889,7 @@ export const DEFAULT_SETTINGS: Settings = {
   seenWelcome: false,
   terminalFollow: true,
   terminalOpen: false,
+  terminalExpanded: false,
   terminalHeight: TERMINAL_HEIGHT_DEFAULT,
   terminalPath: "",
   workspace: "files",
@@ -1386,6 +1389,10 @@ export function sanitizeSettings(raw: unknown, ctx: FmContext): Settings {
       typeof r.terminalOpen === "boolean"
         ? r.terminalOpen
         : DEFAULT_SETTINGS.terminalOpen,
+    terminalExpanded:
+      typeof r.terminalExpanded === "boolean"
+        ? r.terminalExpanded
+        : DEFAULT_SETTINGS.terminalExpanded,
     terminalHeight,
     terminalPath: isPath(r.terminalPath) ? p.resolve(r.terminalPath) : "",
     workspace: oneOf(r.workspace, WORKSPACES, DEFAULT_SETTINGS.workspace),

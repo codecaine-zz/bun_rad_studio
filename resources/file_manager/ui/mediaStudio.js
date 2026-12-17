@@ -781,6 +781,10 @@ function mount(root) {
       const first = opts?.path ?? opts?.paths?.[0];
       if (first) load(first);
       bulk.update();
+      (media ?? root).focus?.({ preventScroll: true });
+    },
+    focus() {
+      (media ?? root).focus?.({ preventScroll: true });
     },
     hide() {
       media?.pause();

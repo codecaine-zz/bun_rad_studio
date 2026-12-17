@@ -104,7 +104,27 @@ export function mountEmbedded(root, { id, title, note }) {
     sandbox:
       "allow-scripts allow-same-origin allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox",
   });
-  frame.addEventListener("load", () => syncFrameTheme(frame));
+  const focusFrame = () => {
+    try {
+      frame.focus?.();
+      frame.contentWindow?.focus?.();
+    } catch {
+      /* cross-origin frame */
+    }
+  };
+  frame.addEventListener("load", () => {
+    syncFrameTheme(frame);
+    const active = root?.ownerDocument?.activeElement;
+    const blocked =
+      active &&
+      typeof active.closest === "function" &&
+      active.closest(
+        ".modal-backdrop, #terminal-panel, #power-filter, #power-tabs",
+      );
+    if (!blocked && !root.hidden && !root.closest?.("[hidden]")) {
+      focusFrame();
+    }
+  });
   frames.add(frame);
   ensureMessageBridge(
     root?.ownerDocument?.defaultView ||
@@ -154,7 +174,7 @@ export function mountEmbedded(root, { id, title, note }) {
   );
   root.append(bar, frame);
   return {
-    show: () => frame.focus(),
+    show: () => focusFrame(),
     hide: () => {
       try {
         frame.contentWindow?.postMessage?.({ fmStopGame: true }, "*");

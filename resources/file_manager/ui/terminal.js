@@ -138,15 +138,19 @@ function queueFit() {
   });
 }
 
-function applyHeight() {
-  const max = Math.max(
+function maxVisibleHeight() {
+  return Math.max(
     MIN_HEIGHT,
     Math.min(MAX_HEIGHT, Math.floor((window?.innerHeight || 1000) * 0.7)),
   );
-  height = Math.min(max, Math.max(MIN_HEIGHT, height));
-  $("#terminal-panel").style.setProperty("--term-height", `${height}px`);
-  $("#terminal-resizer").setAttribute("aria-valuenow", String(height));
+}
+
+function applyHeight() {
+  const rendered = Math.min(maxVisibleHeight(), Math.max(MIN_HEIGHT, height));
+  $("#terminal-panel").style.setProperty("--term-height", `${rendered}px`);
+  $("#terminal-resizer").setAttribute("aria-valuenow", String(rendered));
   queueFit();
+  return rendered;
 }
 
 /** The shell moved to another folder (the person typed `cd`): show that folder in the file list too, if "Follow terminal" is on. */
@@ -431,7 +435,10 @@ function syncTerminalExpandButton(on = isTerminalExpanded()) {
   }
 }
 
-export function setTerminalExpanded(expanded) {
+export function setTerminalExpanded(
+  expanded,
+  { save = true, focus = true } = {},
+) {
   const app =
     typeof document === "undefined" ? null : document.getElementById?.("app");
   if (!app) return;
@@ -441,6 +448,7 @@ export function setTerminalExpanded(expanded) {
     emit("power-max", false);
   }
   app.classList.toggle("term-max", on);
+  if (save) persistTerminalState({ terminalExpanded: on });
   syncTerminalExpandButton(on);
   emit("term-max", on);
   if (state.terminalOpen) {
@@ -451,7 +459,7 @@ export function setTerminalExpanded(expanded) {
       // the panel has no size yet
     }
     queueFit();
-    term?.focus?.();
+    if (focus) term?.focus?.();
   }
 }
 
@@ -488,6 +496,9 @@ export function showTerminal(folder, { focus = true, save = true } = {}) {
       ...(startedIn ? { terminalPath: startedIn } : {}),
     });
   }
+  if (state.settings?.terminalExpanded && !isTerminalExpanded()) {
+    setTerminalExpanded(true, { save: false, focus });
+  }
   if (focus) {
     term.focus();
     // Some web views ignore focus that is set while the key press that opened the panel is still being handled.
@@ -498,7 +509,8 @@ export function showTerminal(folder, { focus = true, save = true } = {}) {
 
 export function hideTerminal({ save = true } = {}) {
   if (!state.terminalOpen) return;
-  if (isTerminalExpanded()) setTerminalExpanded(false);
+  if (isTerminalExpanded())
+    setTerminalExpanded(false, { save: false, focus: false });
   const hadFocus = $("#terminal-panel").contains(document.activeElement);
   state.terminalOpen = false;
   $("#terminal-panel").hidden = true;
@@ -536,14 +548,17 @@ function wireResizer() {
   let startHeight = 0;
   bar.addEventListener("pointerdown", (e) => {
     startY = e.clientY;
-    startHeight = height;
+    startHeight = Math.min(maxVisibleHeight(), Math.max(MIN_HEIGHT, height));
     bar.setPointerCapture(e.pointerId);
     bar.classList.add("dragging");
     e.preventDefault();
   });
   bar.addEventListener("pointermove", (e) => {
     if (!bar.hasPointerCapture(e.pointerId)) return;
-    height = startHeight + (startY - e.clientY);
+    height = Math.min(
+      maxVisibleHeight(),
+      Math.max(MIN_HEIGHT, startHeight + (startY - e.clientY)),
+    );
     applyHeight();
   });
   const stop = (e) => {
@@ -551,7 +566,7 @@ function wireResizer() {
     bar.classList.remove("dragging");
     if (bar.hasPointerCapture(e.pointerId))
       bar.releasePointerCapture(e.pointerId);
-    if (wasDragging) persistTerminalState({ terminalHeight: height });
+    if (wasDragging) persistTerminalState({ terminalHeight: applyHeight() });
   };
   bar.addEventListener("pointerup", stop);
   bar.addEventListener("pointercancel", stop);
@@ -559,7 +574,11 @@ function wireResizer() {
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
     e.preventDefault();
     e.stopPropagation();
-    height += e.key === "ArrowUp" ? STEP : -STEP;
+    const current = Math.min(maxVisibleHeight(), Math.max(MIN_HEIGHT, height));
+    height = Math.min(
+      maxVisibleHeight(),
+      Math.max(MIN_HEIGHT, current + (e.key === "ArrowUp" ? STEP : -STEP)),
+    );
     applyHeight();
     persistTerminalState({ terminalHeight: height });
   });
@@ -694,6 +713,17 @@ export function wireTerminal() {
       height = clampHeight(change.terminalHeight);
       if (state.terminalOpen) applyHeight();
     }
+    if (
+      change &&
+      typeof change.terminalExpanded === "boolean" &&
+      state.terminalOpen &&
+      change.terminalExpanded !== isTerminalExpanded()
+    ) {
+      setTerminalExpanded(change.terminalExpanded, {
+        save: false,
+        focus: false,
+      });
+    }
     if (!term) return;
     const size = fontSize();
     if (term.options.fontSize !== size) {
@@ -753,7 +783,12 @@ export function wireTerminal() {
     });
   $("#terminal-close").addEventListener("click", () => hideTerminal());
   on("power-max", (on) => {
-    if (on && isTerminalExpanded()) setTerminalExpanded(false);
+    if (on && isTerminalExpanded())
+      setTerminalExpanded(false, { save: false, focus: false });
+  });
+  on("term-max-collapse", () => {
+    if (isTerminalExpanded())
+      setTerminalExpanded(false, { save: false, focus: false });
   });
   on("terminal", () => syncTerminalExpandButton());
   on("settings", () => syncTerminalExpandButton());

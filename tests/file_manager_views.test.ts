@@ -122,6 +122,7 @@ describe("the saved settings behind the views", () => {
     expect(s.splitTool).toBe("");
     expect(s.dualPath).toBe("");
     expect(s.terminalOpen).toBe(false);
+    expect(s.terminalExpanded).toBe(false);
     expect(s.terminalHeight).toBe(300);
     expect(s.terminalPath).toBe("");
     expect(DEFAULT_SETTINGS.workspace).toBe("files");
@@ -140,6 +141,7 @@ describe("the saved settings behind the views", () => {
         splitTool: "my-tool-2",
         dualPath: home,
         terminalOpen: true,
+        terminalExpanded: true,
         terminalHeight: 420,
         terminalPath: dest,
       },
@@ -156,6 +158,7 @@ describe("the saved settings behind the views", () => {
       splitTool: "my-tool-2",
       dualPath: home,
       terminalOpen: true,
+      terminalExpanded: true,
       terminalHeight: 420,
       terminalPath: dest,
     });
@@ -174,6 +177,7 @@ describe("the saved settings behind the views", () => {
         splitTool: "9abc",
         dualPath: "relative/path",
         terminalOpen: "yes",
+        terminalExpanded: "full",
         terminalHeight: "tall",
         terminalPath: "relative/folder",
       },
@@ -190,6 +194,7 @@ describe("the saved settings behind the views", () => {
       splitTool: "",
       dualPath: "",
       terminalOpen: false,
+      terminalExpanded: false,
       terminalHeight: 300,
       terminalPath: "",
     });
@@ -2412,6 +2417,15 @@ describe("Quick Look and copy to the clipboard", () => {
     expect(media.volume).toBeCloseTo(before - 0.05, 2);
     k("ArrowUp");
     expect(media.volume).toBeCloseTo(before, 2);
+    const volSlider = $(".mp-volume");
+    expect(volSlider.max).toBe("500");
+    volSlider.value = "500";
+    volSlider.dispatchEvent(new win.Event("input", { bubbles: true }));
+    expect($(".mp-vol-val").textContent).toBe("500%");
+    expect(volSlider.getAttribute("aria-valuetext")).toBe("500%");
+    expect(media.volume).toBe(1);
+    volSlider.value = String(Math.round(before * 100));
+    volSlider.dispatchEvent(new win.Event("input", { bubbles: true }));
     k("]");
     expect(media.playbackRate).toBe(1.25);
     k("[");
@@ -4315,11 +4329,57 @@ describe("finding tools without scrolling", () => {
     power.openPower("calc");
     expect($("#power-filter").value).toBe("");
     expect($("#power-tab-calc").getAttribute("aria-selected")).toBe("true");
-    expect(doc.activeElement.id).toBe("power-tab-calc");
+    expect(doc.activeElement).toBe($("#power-pane-calc iframe.embed-frame"));
     (await import("../resources/file_manager/ui/state.js")).emit(
       "workspace-go",
       "files",
     );
+  });
+
+  test("switching views and opening media tools moves focus to the active app or file list", async () => {
+    const power = await import("../resources/file_manager/ui/power.js");
+    const { openInMediaDeck } = await import(
+      "../resources/file_manager/ui/playerDeck.js"
+    );
+    await import("../resources/file_manager/ui/mediaStudio.js");
+
+    // Clicking Files view focuses the file list instead of leaving focus on #view-files.
+    $("#view-files").click();
+    expect(ws()).toBe("files");
+    expect(doc.activeElement.id).toBe("list");
+
+    // Opening Media Deck moves focus inside #power-pane-player (.wa-shell) so deck shortcuts work immediately.
+    openInMediaDeck();
+    await sleep(20);
+    expect(ws()).toBe("tools");
+    expect(power.activePowerTab()).toBe("player");
+    const playerPane = $("#power-pane-player");
+    expect(playerPane.contains(doc.activeElement)).toBe(true);
+    expect(doc.activeElement.classList.contains("wa-shell")).toBe(true);
+
+    // Media Deck volume sliders (main and mini-player) support up to 500% without exceeding HTMLMediaElement.volume <= 1.
+    const deckVol = playerPane.querySelector('.wa-mix-cell input[aria-label="Volume"]');
+    const miniVol = doc.querySelector('input[aria-label="Mini player volume"]');
+    expect(deckVol.max).toBe("500");
+    expect(miniVol.max).toBe("500");
+    deckVol.value = "500";
+    deckVol.dispatchEvent(new win.Event("input", { bubbles: true }));
+    expect(playerPane.querySelector(".wa-mix-val").textContent).toBe("500%");
+    expect(miniVol.value).toBe("500");
+    expect(playerPane.querySelector(".wa-media").volume).toBe(1);
+    deckVol.value = "85";
+    deckVol.dispatchEvent(new win.Event("input", { bubbles: true }));
+
+    // Clicking another power tab moves focus into that tool's pane rather than leaving it on #power-tab-*.
+    $("#power-tab-mediastudio").click();
+    expect(power.activePowerTab()).toBe("mediastudio");
+    const mediaStudioPane = $("#power-pane-mediastudio");
+    expect(mediaStudioPane.contains(doc.activeElement)).toBe(true);
+
+    // Switching back to Files focuses #list again.
+    $("#view-files").click();
+    expect(ws()).toBe("files");
+    expect(doc.activeElement.id).toBe("list");
   });
 });
 

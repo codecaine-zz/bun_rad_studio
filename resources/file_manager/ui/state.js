@@ -32,6 +32,7 @@ export const state = {
     seenWelcome: false,
     terminalFollow: true,
     terminalOpen: false,
+    terminalExpanded: false,
     terminalHeight: 300,
     terminalPath: "",
     workspace: "files",

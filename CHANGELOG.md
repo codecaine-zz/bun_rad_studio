@@ -1,6 +1,23 @@
 # Changelog
 
-All notable changes. Version 1.6.11 is the thirty-eighth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9 and 1.6.10 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.12 is the thirty-ninth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10 and 1.6.11 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.12 (17 December 2026)
+
+### Added
+
+- **500% audio volume boost in Media Deck and Quick Look preview player (`resources/file_manager/ui/playerDeck.js`, `resources/file_manager/ui/mediaplayer.js`, `resources/file_manager/ui/style.css`).**
+  - Raised the Media Deck main and mini-player volume sliders and the Quick Look preview volume slider up to `500%` (matching Media Studio), added a compact `.mp-vol-val` percentage readout in Quick Look, clamped `HTMLMediaElement.volume` to `1`, and routed audio/video playback above `100%` through the Web Audio gain node.
+- **Added `bun run build:filemanager` shortcut script (`package.json`)** pointing to `scripts/release/build_file_manager.ts` for building Codecaine File Manager release packages.
+
+### Changed
+
+- **Persisted terminal expanded state and preserved resized terminal height (`src/features/filemanager/fmSettings.ts`, `resources/file_manager/ui/state.js`, `resources/file_manager/ui/terminal.js`, `resources/file_manager/ui/main.js`).**
+  - Saved `terminalExpanded` so closing and reopening the File Manager or toggling the terminal remembers full-window (`term-max`) mode without overriding standalone `?tool=...` launches.
+  - Updated `applyHeight()` to clamp only the rendered CSS height instead of mutating the saved `terminalHeight`, preserving the preferred height across temporarily smaller startup viewports or window resizes.
+- **Automatic keyboard focus routing across views and tools (`resources/file_manager/ui/power.js`, `resources/file_manager/ui/workspace.js`, `resources/file_manager/ui/playerDeck.js`, `resources/file_manager/ui/mediaStudio.js`, `resources/file_manager/ui/embed.js`, `resources/file_manager/ui/hostedStudios.js`).**
+  - Added `focusPowerPane` so opening or clicking a tool (including Media Deck, Media Studio, and embedded/hosted iframes) focuses the tool's content instead of leaving focus on `#power-tab-*`, and clicking a workspace view moves focus into `#list`, `#home-search`, or the active tool pane.
+  - Guarded asynchronous `.focus()` calls in `downloads.js`, `code.js`, `databases.js`, `secrets.js`, `secretsWizard.js`, `secretsUnlock.js`, and `vaultForm.js` so background renders cannot steal focus after switching away.
 
 ## 1.6.11 (14 December 2026)
 

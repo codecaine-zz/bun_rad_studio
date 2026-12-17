@@ -11,7 +11,13 @@ import { menuIsOpen } from "./menus.js";
 import { goTo, loadPlaces, refresh } from "./nav.js";
 import { renderSidebar, wireSidebar } from "./sidebar.js";
 import { emit, on, state } from "./state.js";
-import { openPower, setPowerExpanded, wirePower } from "./power.js";
+import {
+  activePowerTab,
+  focusPowerPane,
+  openPower,
+  setPowerExpanded,
+  wirePower,
+} from "./power.js";
 import { wireChrome } from "./chrome.js";
 import {
   applyPalette,
@@ -195,7 +201,13 @@ async function start() {
   const urlParams = new URLSearchParams(window.location.search);
   const startTool = urlParams.get("tool");
   const startGame = urlParams.get("game");
+  const terminalExpanded = () =>
+    !!document.getElementById("app")?.classList?.contains?.("term-max");
   if (startTool) {
+    if (terminalExpanded()) {
+      emit("term-max-collapse");
+      document.getElementById("app")?.classList?.remove("term-max");
+    }
     openPower(startTool, startGame ? { game: startGame } : undefined);
     if (urlParams.get("max") === "1") setPowerExpanded(true);
   }
@@ -210,7 +222,13 @@ async function start() {
     ))
       e.preventDefault();
   });
-  $("#list").focus();
+  if (startTool) {
+    focusPowerPane(activePowerTab());
+  } else if (terminalExpanded()) {
+    $("#terminal-panel textarea, #terminal-host")?.focus?.();
+  } else if (!$("#body")?.hidden) {
+    $("#list").focus();
+  }
   if (!state.settings.seenWelcome && !startTool) showWelcome();
 
   // Pick up changes made by other programs when you come back to this window.

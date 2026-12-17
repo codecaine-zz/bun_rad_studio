@@ -33,6 +33,7 @@ export { renderAudioVisualizer };
 
 const PREFS_KEY = "fm_player_v1";
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const MAX_VOLUME = 5;
 const MAX_TAG_BYTES = 2 * 1024 * 1024;
 const MAX_COVER_BYTES = 8 * 1024 * 1024;
 
@@ -63,7 +64,7 @@ function loadPrefs() {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null");
     if (raw && typeof raw === "object") {
       if (typeof raw.volume === "number")
-        d.volume = Math.max(0, Math.min(1, raw.volume));
+        d.volume = Math.max(0, Math.min(MAX_VOLUME, raw.volume));
       d.muted = raw.muted === true;
       if (SPEEDS.includes(raw.rate)) d.rate = raw.rate;
       if (raw.repeat === "all" || raw.repeat === "one") d.repeat = raw.repeat;
@@ -238,7 +239,7 @@ export function createPlayer({
     preload: "metadata",
     "aria-label": "Player",
   });
-  media.volume = prefs.volume;
+  media.volume = Math.min(1, prefs.volume);
   media.muted = prefs.muted;
   let level = prefs.volume;
   let silent = prefs.muted;
@@ -324,10 +325,16 @@ export function createPlayer({
     type: "range",
     class: "mp-volume",
     min: "0",
-    max: "100",
+    max: "500",
     value: String(Math.round(prefs.volume * 100)),
     "aria-label": "Volume",
+    title: "Volume (up to 500%)",
   });
+  const volumeLabel = h(
+    "span",
+    { class: "mp-vol-val" },
+    `${Math.round(prefs.volume * 100)}%`,
+  );
   const speed = h(
     "select",
     {
@@ -389,6 +396,7 @@ export function createPlayer({
     h("span", { class: "mp-sep" }),
     muteBtn,
     volume,
+    volumeLabel,
     speed,
     abBtn,
     vizBtn,
@@ -1084,8 +1092,8 @@ export function createPlayer({
   async function play() {
     try {
       await media.play();
-      // Keep video (.mov/.mp4) on the native hardware A/V clock unless EQ or stereo balance DSP is actively enabled.
-      if (!isVideo() || prefs.eqOn || prefs.balance !== 0) {
+      // Keep video (.mov/.mp4) on the native hardware A/V clock unless EQ, balance, or >100% boost is active.
+      if (!isVideo() || prefs.eqOn || prefs.balance !== 0 || level > 1) {
         await ensureGraph();
         graph?.ctx.resume?.();
       }
@@ -1168,12 +1176,14 @@ export function createPlayer({
       media.muted = false;
       graph.out.gain.value = silent ? 0 : level;
     } else {
-      media.volume = level;
+      media.volume = Math.min(1, level);
       media.muted = silent;
     }
     const pct = Math.round((silent ? 0 : level) * 100);
     volume.value = String(pct);
     volume.setAttribute("aria-valuetext", `${pct}%`);
+    volume.title = `Volume: ${pct}%`;
+    volumeLabel.textContent = `${pct}%`;
     syncSliderVars(volume);
     prefs.volume = level;
     prefs.muted = silent;
@@ -1181,9 +1191,15 @@ export function createPlayer({
     refreshButtons();
   }
   function setVolume(v) {
-    level = Math.max(0, Math.min(1, v));
+    level = Math.max(0, Math.min(MAX_VOLUME, v));
     if (level > 0) silent = false;
     applyLevel();
+    if (level > 1 && !graph && !media.paused) {
+      ensureGraph().then(() => {
+        graph?.ctx.resume?.();
+        applyLevel();
+      });
+    }
   }
   function setMuted(on) {
     silent = on;

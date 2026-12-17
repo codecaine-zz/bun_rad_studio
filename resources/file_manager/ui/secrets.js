@@ -331,6 +331,13 @@ registerPowerTab({
       };
     }
 
+    const canFocus = () =>
+      !root.hidden &&
+      !root.closest?.("[hidden]") &&
+      !document.activeElement?.closest?.(
+        ".modal-backdrop, #terminal-panel, #power-filter, #power-tabs",
+      );
+
     async function render() {
       const s = sx.status ?? (await refreshStatus());
       if (!s) {
@@ -359,7 +366,7 @@ registerPowerTab({
       if (!s.exists) renderWizard(screen);
       else if (s.locked) cleanup = renderUnlock(screen, s);
       else cleanup = renderMain();
-      screen.querySelector(".sx-title")?.focus?.();
+      if (canFocus()) screen.querySelector(".sx-title")?.focus?.();
     }
 
     on("secrets-status", () => {
@@ -380,7 +387,9 @@ registerPowerTab({
       }
       showDetail(id);
     });
-    on("secrets-open", () => detailHost?.querySelector("h2")?.focus());
+    on("secrets-open", () => {
+      if (canFocus()) detailHost?.querySelector("h2")?.focus();
+    });
     on("secrets-edit", ({ id }) => startEdit({ id }));
     on("secrets-pick", async (id) => {
       if (!list) return;

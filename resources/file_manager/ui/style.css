@@ -3928,6 +3928,13 @@ body.dragging .row:not(.is-folder) {
   width: 6rem;
   accent-color: var(--accent);
 }
+.mp-vol-val {
+  font-size: 0.78rem;
+  min-width: 3.1em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
 .mp-select {
   background: #1f2937;
   color: #e5e7eb;

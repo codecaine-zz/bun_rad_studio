@@ -219,7 +219,7 @@ export function passwordFields({
       return "";
     },
     focus() {
-      first.focus();
+      if (!first.closest?.("[hidden]")) first.focus();
     },
     clear() {
       first.value = "";

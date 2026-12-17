@@ -799,7 +799,16 @@ function mount(root) {
       visible = true;
       await tick();
       if (busy()) startPolling();
-      urls.focus({ preventScroll: true });
+      if (
+        visible &&
+        !root.hidden &&
+        !root.closest?.("[hidden]") &&
+        !document.activeElement?.closest?.(
+          ".modal-backdrop, #terminal-panel, #power-filter, #power-tabs",
+        )
+      ) {
+        urls.focus({ preventScroll: true });
+      }
     },
     hide() {
       visible = false;

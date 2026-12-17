@@ -469,6 +469,54 @@ describe("selected paths for a terminal", () => {
     t.dispatchKey("keyup", { key: "F11", code: "F11", keyCode: 122 });
     expect(t.isTerminalExpanded()).toBe(true);
   });
+
+  test("terminal expanded state persists across restarts and height survives temporarily small viewports", () => {
+    const first = loadTerminal("darwin");
+    first.showTerminal("/tmp/project");
+    first.setTerminalExpanded(true);
+    expect(first.isTerminalExpanded()).toBe(true);
+    expect(first.settings.terminalExpanded).toBe(true);
+    expect(first.savedPatches.at(-1)).toEqual({ terminalExpanded: true });
+
+    // Reopening with terminalOpen: true and terminalExpanded: true restores term-max without emitting a redundant save.
+    const reopened = loadTerminal("darwin");
+    Object.assign(reopened.settings, {
+      terminalOpen: true,
+      terminalExpanded: true,
+      terminalHeight: 600,
+      terminalPath: "/tmp/project",
+    });
+    reopened.restoreTerminal();
+    expect(reopened.element.hidden).toBe(false);
+    expect(reopened.isTerminalExpanded()).toBe(true);
+    expect(reopened.appClasses.has("term-max")).toBe(true);
+    expect(reopened.savedPatches).toEqual([{ terminalPath: "/tmp/project" }]);
+
+    // Hiding the terminal clears term-max while keeping terminalExpanded: true for the next open.
+    reopened.hideTerminal();
+    expect(reopened.isTerminalExpanded()).toBe(false);
+    expect(reopened.appClasses.has("term-max")).toBe(false);
+    expect(reopened.settings.terminalExpanded).toBe(true);
+    expect(reopened.savedPatches.at(-1)).toEqual({ terminalOpen: false });
+
+    // A temporarily small viewport during startup clamps the rendered CSS height without overwriting the saved height.
+    const resized = loadTerminal("darwin");
+    resized.win.innerHeight = 500;
+    Object.assign(resized.settings, {
+      terminalOpen: true,
+      terminalExpanded: false,
+      terminalHeight: 600,
+    });
+    resized.wireTerminal();
+    resized.restoreTerminal();
+    expect(resized.props.get("--term-height")).toBe("350px");
+    expect(resized.settings.terminalHeight).toBe(600);
+
+    // Once the window finishes resizing to its full height, the full saved terminalHeight is rendered.
+    resized.win.innerHeight = 1000;
+    resized.dispatchWindowResize();
+    expect(resized.props.get("--term-height")).toBe("600px");
+  });
 });
 
 type FakeSocketT = EventTarget & {
@@ -522,6 +570,7 @@ function loadTerminal(platform: string) {
     textSize: 100,
     terminalFollow: true,
     terminalOpen: false,
+    terminalExpanded: false,
     terminalHeight: 300,
     terminalPath: "",
   };
@@ -541,6 +590,15 @@ function loadTerminal(platform: string) {
     contains: () => false,
   };
   const docListeners = new Map<string, Array<(e: any) => void>>();
+  const winListeners = new Map<string, Array<(e: any) => void>>();
+  const fakeWin = {
+    innerHeight: 1000,
+    addEventListener(type: string, fn: (e: any) => void) {
+      const list = winListeners.get(type) ?? [];
+      list.push(fn);
+      winListeners.set(type, list);
+    },
+  };
   const appClasses = new Set<string>();
   const appEl = {
     classList: {
@@ -589,7 +647,7 @@ function loadTerminal(platform: string) {
       observe() {}
     },
     WebSocket: FakeSocket,
-    window: { innerHeight: 1000, addEventListener() {} },
+    window: fakeWin,
     document: {
       activeElement: null,
       querySelector: () => null,
@@ -659,6 +717,10 @@ function loadTerminal(platform: string) {
   return {
     ...api,
     dispatchKey,
+    dispatchWindowResize: () => {
+      for (const fn of winListeners.get("resize") ?? []) fn({});
+    },
+    win: fakeWin,
     sockets,
     urls,
     notices,
