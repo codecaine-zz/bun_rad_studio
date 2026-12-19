@@ -84,6 +84,19 @@ export const SI_CATEGORIES = [
 
 export type SiCategory = (typeof SI_CATEGORIES)[number];
 
+// Coalesce concurrent cpuCurrentLoad/currentLoad calls: systeminformation v6 sets
+// _corecount before awaiting /proc/stat on Linux, so overlapping cold-start calls
+// can hit the cached branch while _cpus[i] is still undefined.
+let inflightCpuCurrentLoad: Promise<any> | null = null;
+function readCpuCurrentLoad() {
+  if (!inflightCpuCurrentLoad) {
+    inflightCpuCurrentLoad = si.cpuCurrentLoad().finally(() => {
+      inflightCpuCurrentLoad = null;
+    });
+  }
+  return inflightCpuCurrentLoad;
+}
+
 export const SI_METHODS: Record<string, SiMethodMeta> = {
   // 1. Hardware & Baseboard
   version: {
@@ -265,7 +278,7 @@ export const SI_METHODS: Record<string, SiMethodMeta> = {
     category: "CPU, Load & Thermals",
     description:
       "Current CPU utilization (User, System, Idle & per-core breakdown)",
-    execute: async () => si.cpuCurrentLoad(),
+    execute: async () => readCpuCurrentLoad(),
   },
   cpuFullLoad: {
     name: "cpuFullLoad",
@@ -278,7 +291,7 @@ export const SI_METHODS: Record<string, SiMethodMeta> = {
     category: "CPU, Load & Thermals",
     description:
       "Current CPU utilization (v5 compatibility alias for cpuCurrentLoad)",
-    execute: async () => si.currentLoad(),
+    execute: async () => readCpuCurrentLoad(),
   },
   fullLoad: {
     name: "fullLoad",

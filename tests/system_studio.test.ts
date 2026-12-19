@@ -150,16 +150,16 @@ describe("⚡ System Information Studio Suite (All 80 systeminformation v6 APIs)
     expect(temp.success).toBe(true);
     expect(fans.success).toBe(true);
 
-    expect(cpuLoad.success).toBe(true);
+    expect(cpuLoad.success, cpuLoad.error).toBe(true);
     expect(typeof cpuLoad.data.currentLoad).toBe("number");
 
-    expect(cpuFull.success).toBe(true);
+    expect(cpuFull.success, cpuFull.error).toBe(true);
     expect(typeof cpuFull.data).toBe("number");
 
-    expect(load.success).toBe(true);
+    expect(load.success, load.error).toBe(true);
     expect(typeof load.data.currentLoad).toBe("number");
 
-    expect(full.success).toBe(true);
+    expect(full.success, full.error).toBe(true);
     expect(typeof full.data).toBe("number");
   }, 60_000);
 
