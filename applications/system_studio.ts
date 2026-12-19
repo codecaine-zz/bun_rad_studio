@@ -232,7 +232,8 @@ export const SI_METHODS: Record<string, SiMethodMeta> = {
   cpuFlags: {
     name: "cpuFlags",
     category: "CPU, Load & Thermals",
-    description: "CPU feature and capability instruction set flags",
+    description:
+      "CPU feature and capability instruction set flags (standardized Linux-style flags incl. avx/avx2/avx512 & Apple Silicon features)",
     execute: async () => si.cpuFlags(),
   },
   cpuCache: {
@@ -2678,7 +2679,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         thunderbolt: [{ name: "Thunderbolt USB4 Bus 0", uuid: "🔒 [Protected / Masked]", bus: 0, type: "hub", speed: 120 }],
         npu: [{ vendor: "Studio", name: "Neural Accelerator", model: "Studio NPU 16-Core", cores: 16, driver: "ane" }],
         wifiInterfaces: [{ id: "Wi-Fi", networkInterface: "en0", model: "AirPort AX", vendor: "Studio", mac: "🔒 [Protected / Masked]" }],
-        software: [{ name: "Bun RAD Studio", version: "1.6.11", installDate: "2026-12-14", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
+        software: [{ name: "Bun RAD Studio", version: "1.6.13", installDate: "2026-12-19", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
       };
 
       const dynamicSnap = {
@@ -2734,7 +2735,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         powerShellRelease: { status: "No-op in demo environment", released: true, platform: "darwin" },
         cpu: staticSnap.cpu,
         npu: staticSnap.npu,
-        cpuFlags: "aes sha1 sha256 neon fp16",
+        cpuFlags: "fp crc32 aes pmull sha1 sha2 sha3 sha512 atomics bf16 i8mm neon",
         cpuCache: staticSnap.cpu.cache,
         cpuCurrentSpeed: dynamicSnap.cpuCurrentSpeed,
         cpuTemperature: dynamicSnap.temp,

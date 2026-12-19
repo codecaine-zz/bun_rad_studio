@@ -1,6 +1,15 @@
 # Changelog
 
-All notable changes. Version 1.6.12 is the thirty-ninth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10 and 1.6.11 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.13 is the fortieth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11 and 1.6.12 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.13 (19 December 2026)
+
+### Changed
+
+- **Upgraded `systeminformation` to `v6.0.5` (`package.json`, `bun.lock`, `applications/system_studio.ts`).**
+  - Upgraded from `6.0.2` to `systeminformation@6.0.5` across System Information Studio Pro, `system-cli`, and Codecaine File Manager System Info (all 80 APIs), bringing upstream v6.0.3–v6.0.5 improvements: standardized cross-platform `cpuFlags()` (`avx`, `avx2`, `avx512`, Linux flag names across Windows/macOS/BSD, and Apple Silicon features), Intel Mac `cpu()` speed and Windows `performanceCores`/`efficiencyCores` alignment, updated Apple model detection in `system()`, cached Windows static hardware queries & on-demand PowerShell pool scaling, macOS `wifiConnections()` WPA3 detection fix, `versions()` command timeouts & `systemOpenssl` hang fix, and Linux `processes()`/`services()`/`processLoad()` parsing fix for names containing `)`.
+- **Updated Interval Timer Codecaine Music Playlist (`resources/interval_timer/index.html`, `resources/interval_timer/cache/codecaine_playlist.json`).**
+  - Set `Ad free Life Education Blueprint | Full Motivational Music Album` (`https://www.youtube.com/watch?v=Nxa-IF3lmsc&list=PLLrJYAtW5i7A`, `2:19:13`) as the first track and updated the playlist header link.
 
 ## 1.6.12 (17 December 2026)
 
