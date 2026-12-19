@@ -331,7 +331,7 @@ const savedSettings = async () =>
   JSON.parse(readFileSync(join(dataDir, "file_manager.json"), "utf8"));
 /** The page saves a moment after a change; on a slow machine that moment is longer, so wait for the value instead of a fixed time. */
 async function savedWhen(name: string, value: unknown) {
-  const end = Date.now() + 8000;
+  const end = Date.now() + 15000;
   while (Date.now() < end) {
     if ((await savedSettings())[name] === value) return;
     await sleep(50);

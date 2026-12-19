@@ -1374,12 +1374,19 @@ describe("the theme editor in the page", () => {
       new doc.defaultView.Event("input", { bubbles: true }),
     );
     doc.querySelector("[data-save-user-preset]").click();
-    await sleep(120);
+    for (
+      let i = 0;
+      i < 80 &&
+      !doc.querySelector('[data-user-preset="Hyper-Singularity 2126"]');
+      i++
+    ) {
+      await sleep(50);
+    }
 
     const savedChipBtn = doc.querySelector(
       '[data-user-preset="Hyper-Singularity 2126"]',
     ) as any;
-    expect(savedChipBtn).toBeTruthy();
+    expect(Boolean(savedChipBtn)).toBe(true);
     expect(atmo.savedAtmospherePresets()[0]?.name).toBe(
       "Hyper-Singularity 2126",
     );
@@ -1409,10 +1416,17 @@ describe("the theme editor in the page", () => {
         '[data-delete-user-preset="Hyper-Singularity 2126"]',
       ) as any
     ).click();
-    await sleep(100);
+    for (
+      let i = 0;
+      i < 80 &&
+      doc.querySelector('[data-user-preset="Hyper-Singularity 2126"]');
+      i++
+    ) {
+      await sleep(50);
+    }
     expect(
-      doc.querySelector('[data-user-preset="Hyper-Singularity 2126"]'),
-    ).toBeNull();
+      Boolean(doc.querySelector('[data-user-preset="Hyper-Singularity 2126"]')),
+    ).toBe(false);
     expect(atmo.savedAtmospherePresets().length).toBe(0);
 
     // Restore sakura+fireflies+aurora+rain for final Apply assertion
