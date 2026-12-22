@@ -16,6 +16,7 @@ import {
   focusPowerPane,
   openPower,
   setPowerExpanded,
+  whenPowerReady,
   wirePower,
 } from "./power.js";
 import { wireChrome } from "./chrome.js";
@@ -32,42 +33,8 @@ import { wireDual } from "./dual.js";
 import { wireHome } from "./home.js";
 import { registerHomeTiles } from "./homeTiles.js";
 import { restoreWorkspace, wireWorkspace } from "./workspace.js";
-import "./find.js";
-import "./watch.js";
-import "./serve.js";
-import "./crypto.js";
-import "./ip.js";
-import "./net.js";
-import "./subs.js";
-import "./sd.js";
 import "./vault.js";
-import "./secrets.js";
-import "./calc.js";
-import "./qr.js";
-import "./imageStudio.js";
-import "./paint.js";
-import "./mediaStudio.js";
-import "./mediaMerge.js";
-import "./playerDeck.js";
-import "./compare.js";
-import "./projects.js";
-import "./actions.js";
-import "./timer.js";
-import "./code.js";
-import "./dev.js";
-import "./graveyard.js";
-import "./databases.js";
-import "./hostedStudios.js";
-import "./downloads.js";
-import "./cliUtils.js";
-import "./tasks.js";
-import "./sysinfo.js";
-import "./phonon.js";
-import "./transcribe.js";
-import "./ollama.js";
-import "./bionic.js";
-import "./games.js";
-import "./themeEditor.js";
+import "./toolCatalog.js";
 import { applyAtmosphere } from "./atmosphereFx.js";
 import { wireCommandPalette } from "./commandPalette.js";
 import { startQuietDetect } from "./dbDetect.js";
@@ -211,6 +178,7 @@ async function start() {
     openPower(startTool, startGame ? { game: startGame } : undefined);
     if (urlParams.get("max") === "1") setPowerExpanded(true);
   }
+  await whenPowerReady();
   document.body.classList.add("ready");
   // Once, quietly: say so only if database connections turned up in the environment.
   startQuietDetect();

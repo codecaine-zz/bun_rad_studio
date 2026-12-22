@@ -15,8 +15,11 @@ import * as ops from "./ops.js";
 import { activePowerTab, openPower } from "./power.js";
 import { selectedEntries } from "./selection.js";
 import { openNewTab } from "./tabs.js";
-import { canReadWithPhonon, isPhononSupported } from "./phonon.js";
-import { canTranscribeWithAi } from "./transcribe.js";
+import {
+  canReadWithPhonon,
+  canTranscribeWithAi,
+  isPhononSupported,
+} from "./toolCatalog.js";
 import { emit, inTrash, on, state } from "./state.js";
 import { driveFor, formatSize, plural } from "./util.js";
 

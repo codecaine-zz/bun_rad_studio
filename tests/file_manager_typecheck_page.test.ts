@@ -222,20 +222,31 @@ describe("badges in the file list", () => {
     expect(asked.length).toBe(7);
   });
 
-  test("only the first 300 rows of a big folder are checked, and more when the rest is shown", async () => {
+  test("only visible rows of a big folder are checked initially, and scrolling checks newly visible rows", async () => {
     checkRequests.length = 0;
+    const wrap = doc.getElementById("list-wrap");
+    wrap.scrollTop = 0;
     await nav.goTo(big);
     await settle(900);
-    expect(doc.querySelectorAll("#list .row").length).toBe(500);
-    expect(doc.querySelectorAll("#list .type-badge").length).toBe(300);
-    expect(checkRequests.flat().length).toBe(300);
+    const initialCount = doc.querySelectorAll("#list .row").length;
+    expect(initialCount).toBeGreaterThan(20);
+    expect(initialCount).toBeLessThan(200);
+    expect(doc.querySelectorAll("#list .type-badge").length).toBe(initialCount);
+    expect(checkRequests.flat().length).toBe(initialCount);
     expect(Math.max(...checkRequests.map((r) => r.length))).toBeLessThanOrEqual(
       100,
     );
-    doc.querySelector("#list-wrap .more .btn").click();
+    const listMod = await import("../resources/file_manager/ui/list.js");
+    // Scroll down to the bottom of the 620-item virtualized folder and verify tail rows get checked.
+    wrap.scrollTop = 620 * 35;
+    listMod.updateVirtualWindow();
     await settle(900);
-    expect(doc.querySelectorAll("#list .row").length).toBe(620);
-    expect(doc.querySelectorAll("#list .type-badge").length).toBe(620);
+    const tailBadges = doc.querySelectorAll("#list .type-badge").length;
+    const tailRows = doc.querySelectorAll("#list .row").length;
+    expect(tailRows).toBeGreaterThan(10);
+    expect(tailBadges).toBe(tailRows);
+    expect(checkRequests.flat().length).toBeGreaterThan(initialCount);
+    wrap.scrollTop = 0;
     await nav.goTo(files);
     await settle();
   });

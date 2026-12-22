@@ -9,7 +9,7 @@ import { goToIn, visibleEntries } from "./nav.js";
 import { copyImageFile, copyTextFile } from "./clipfile.js";
 import { copyToClipboard, flashCopied } from "./copyclip.js";
 import { copyPathOf, openEntry, revealEntry } from "./ops.js";
-import { openInCode } from "./code.js";
+import { isStudioMedia, isStudioPicture, openInCode } from "./toolCatalog.js";
 import { isKnownTextName } from "./codeLang.js";
 import { renderMarkdown } from "./codePreview.js";
 import { showMoreInfo } from "./fileinfo.js";
@@ -33,8 +33,6 @@ import {
   toggleQuickLookFindBar,
 } from "./quicklookFormat.js";
 import { openPower } from "./power.js";
-import { isStudioPicture } from "./imageStudio.js";
-import { isStudioMedia } from "./mediaStudio.js";
 import { quickMediaMenuItems } from "./mediaQuick.js";
 import {
   extensionOf,
@@ -56,6 +54,10 @@ const MD_FOOT =
 let ql = null;
 
 export const quickLookIsOpen = () => ql !== null;
+
+on("close-quicklook", () => {
+  if (quickLookIsOpen()) closeQuickLook();
+});
 
 const thumbUrl = (path) => `${rawUrl(path)}&thumb=1`;
 const TABLE_EXTS = new Set(["csv", "tsv"]);

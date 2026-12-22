@@ -50,12 +50,94 @@ export interface Entry {
 /** Maximum number of directory entries returned in a single `listFolder` call before truncating. */
 export const MAX_LIST_ENTRIES = 50_000;
 
+const LIST_STAT_CONCURRENCY = 128;
+const WALK_DIR_CONCURRENCY = 16;
+const FOLDER_SIZE_CONCURRENCY = 6;
+const LIST_PACKAGE_STATS_BUDGET_MS = 350;
+
+/**
+ * Runs `worker` over `items` using a bounded sliding worker pool while preserving output order.
+ */
+async function mapConcurrent<T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const len = items.length;
+  if (len === 0) return [];
+  const results = new Array<R>(len);
+  const count = Math.max(1, Math.min(limit, len));
+  let nextIndex = 0;
+  const runWorker = async () => {
+    while (true) {
+      const idx = nextIndex++;
+      if (idx >= len) break;
+      results[idx] = await worker(items[idx]!, idx);
+    }
+  };
+  await Promise.all(Array.from({ length: count }, runWorker));
+  return results;
+}
+
+function buildEntry(
+  ctx: FmContext,
+  full: string,
+  name: string,
+  isDir: boolean,
+  isSymlink: boolean,
+  broken: boolean,
+  size: number,
+  target: fs.Stats,
+  st: fs.Stats,
+): Entry {
+  const execBit =
+    ctx.platform !== "win32" && !isDir && (target.mode & 0o111) !== 0;
+  const kind = classify(name, isDir, execBit);
+  return {
+    name,
+    path: full,
+    isDir,
+    isSymlink,
+    broken,
+    size,
+    mtimeMs: target.mtimeMs,
+    kind: kind.kind,
+    icon: broken ? "⛓️‍💥" : isSymlink && !isDir ? "🔗" : kind.icon,
+    label: broken
+      ? "Broken link"
+      : isSymlink
+        ? `Link to ${kind.label.toLowerCase()}`
+        : kind.label,
+    hidden: isHiddenName(name, ctx.platform),
+    program: kind.program,
+    preview: kind.preview,
+    readOnly: ctx.platform === "win32" ? (target.mode & 0o200) === 0 : false,
+    mode: ctx.platform === "win32" || isSymlink ? null : st.mode & 0o7777,
+  };
+}
+
+async function resolvePackageSize(
+  full: string,
+  name: string,
+  isDir: boolean,
+  pkgDeadline?: number,
+): Promise<number | null> {
+  if (!isDir || !isDocumentPackageName(name)) return null;
+  if (pkgDeadline !== undefined && Date.now() >= pkgDeadline) return null;
+  const pkgStats = await folderStats(full, {
+    maxEntries: 500,
+    timeMs: 120,
+  }).catch(() => null);
+  return pkgStats ? pkgStats.bytes : null;
+}
+
 async function toEntry(
   ctx: FmContext,
   dir: string,
   name: string,
   p: typeof nodePath.posix,
   preStat?: fs.Stats,
+  pkgDeadline?: number,
 ): Promise<Entry | null> {
   const full = p.join(dir, name);
   let st: fs.Stats;
@@ -80,38 +162,82 @@ async function toEntry(
       broken = true;
     }
   }
-  const execBit =
-    ctx.platform !== "win32" && !isDir && (target.mode & 0o111) !== 0;
-  const kind = classify(name, isDir, execBit);
-  let size = isDir ? 0 : target.size;
-  if (isDir && isDocumentPackageName(name)) {
-    const pkgStats = await folderStats(full, {
-      maxEntries: 500,
-      timeMs: 120,
-    }).catch(() => null);
-    if (pkgStats) size = pkgStats.bytes;
-  }
-  return {
+  const pkgSize = await resolvePackageSize(full, name, isDir, pkgDeadline);
+  const size = isDir ? (pkgSize ?? 0) : target.size;
+  return buildEntry(
+    ctx,
+    full,
     name,
-    path: full,
     isDir,
     isSymlink,
     broken,
     size,
-    mtimeMs: target.mtimeMs,
-    kind: kind.kind,
-    icon: broken ? "⛓️‍💥" : isSymlink && !isDir ? "🔗" : kind.icon,
-    label: broken
-      ? "Broken link"
-      : isSymlink
-        ? `Link to ${kind.label.toLowerCase()}`
-        : kind.label,
-    hidden: isHiddenName(name, ctx.platform),
-    program: kind.program,
-    preview: kind.preview,
-    readOnly: ctx.platform === "win32" ? (target.mode & 0o200) === 0 : false,
-    mode: ctx.platform === "win32" || isSymlink ? null : st.mode & 0o7777,
-  };
+    target,
+    st,
+  );
+}
+
+/**
+ * Builds an `Entry` using the file-type already reported by `readdir(..., { withFileTypes: true })`.
+ * Live symlinks take a single `stat()` call instead of `lstat()` + `stat()`.
+ */
+async function toEntryFromDirent(
+  ctx: FmContext,
+  dir: string,
+  d: fs.Dirent,
+  p: typeof nodePath.posix,
+  pkgDeadline?: number,
+): Promise<Entry | null> {
+  const name = d.name;
+  const full = p.join(dir, name);
+  if (d.isSymbolicLink()) {
+    try {
+      const target = await fsp.stat(full);
+      const isDir = target.isDirectory();
+      const pkgSize = await resolvePackageSize(full, name, isDir, pkgDeadline);
+      const size = isDir ? (pkgSize ?? 0) : target.size;
+      return buildEntry(
+        ctx,
+        full,
+        name,
+        isDir,
+        true,
+        false,
+        size,
+        target,
+        target,
+      );
+    } catch {
+      let st: fs.Stats;
+      try {
+        st = await fsp.lstat(full);
+      } catch {
+        return null; // vanished while listing
+      }
+      return buildEntry(ctx, full, name, false, true, true, 0, st, st);
+    }
+  }
+  const knownNonLink =
+    d.isFile() ||
+    d.isDirectory() ||
+    d.isFIFO() ||
+    d.isSocket() ||
+    d.isBlockDevice() ||
+    d.isCharacterDevice();
+  if (!knownNonLink) {
+    // DT_UNKNOWN on certain network/FUSE filesystems: fall back to lstat-first check.
+    return toEntry(ctx, dir, name, p, undefined, pkgDeadline);
+  }
+  let st: fs.Stats;
+  try {
+    st = await fsp.lstat(full);
+  } catch {
+    return null; // vanished while listing
+  }
+  const isDir = d.isDirectory() || st.isDirectory();
+  const pkgSize = await resolvePackageSize(full, name, isDir, pkgDeadline);
+  const size = isDir ? (pkgSize ?? 0) : st.size;
+  return buildEntry(ctx, full, name, isDir, false, false, size, st, st);
 }
 
 /** Result of listing a folder, including its absolute path, parent folder path, entry list, and truncation indicator. */
@@ -172,9 +298,9 @@ export async function listFolder(
   const dir = absolutePath(ctx, input);
   const p = pathApi(ctx);
   await assertFolder(dir, "That folder");
-  let names: string[];
+  let dirents: fs.Dirent[];
   try {
-    names = await fsp.readdir(dir);
+    dirents = await fsp.readdir(dir, { withFileTypes: true });
   } catch (err) {
     throw new FmError(
       describeFsError(err).code,
@@ -182,20 +308,19 @@ export async function listFolder(
     );
   }
   const visible = options.showHidden
-    ? names
-    : names.filter((n) => !isHiddenName(n, ctx.platform));
+    ? dirents
+    : dirents.filter((d) => !isHiddenName(d.name, ctx.platform));
   const total = visible.length;
   const slice =
     visible.length > MAX_LIST_ENTRIES
       ? visible.slice(0, MAX_LIST_ENTRIES)
       : visible;
+  const pkgDeadline = Date.now() + LIST_PACKAGE_STATS_BUDGET_MS;
+  const resolved = await mapConcurrent(slice, LIST_STAT_CONCURRENCY, (d) =>
+    toEntryFromDirent(ctx, dir, d, p, pkgDeadline),
+  );
   const entries: Entry[] = [];
-  for (let i = 0; i < slice.length; i += 64) {
-    const batch = await Promise.all(
-      slice.slice(i, i + 64).map((n) => toEntry(ctx, dir, n, p)),
-    );
-    for (const e of batch) if (e) entries.push(e);
-  }
+  for (const e of resolved) if (e) entries.push(e);
   const parent = p.dirname(dir);
   return {
     path: dir,
@@ -230,41 +355,61 @@ export async function folderStats(
   const stack = [root];
   let seen = 0;
   while (stack.length) {
-    const dir = stack.pop()!;
-    let names: fs.Dirent[];
-    try {
-      names = await fsp.readdir(dir, { withFileTypes: true });
-    } catch {
-      continue; // not readable: skip it
+    if (Date.now() > deadline || seen >= maxEntries) {
+      stats.partial = true;
+      return stats;
     }
+    const wave = stack.splice(
+      Math.max(0, stack.length - WALK_DIR_CONCURRENCY),
+      WALK_DIR_CONCURRENCY,
+    );
+    const waveListings = await mapConcurrent(
+      wave,
+      WALK_DIR_CONCURRENCY,
+      async (dir) => {
+        try {
+          const names = await fsp.readdir(dir, { withFileTypes: true });
+          return { dir, names };
+        } catch {
+          return null; // not readable: skip it
+        }
+      },
+    );
     const pendingFiles: string[] = [];
-    for (const d of names) {
-      if (++seen > maxEntries || Date.now() > deadline) {
-        stats.partial = true;
-        return stats;
+    let stopped = false;
+    for (const item of waveListings) {
+      if (!item) continue;
+      for (const d of item.names) {
+        if (++seen > maxEntries || Date.now() > deadline) {
+          stats.partial = true;
+          stopped = true;
+          break;
+        }
+        const full = nodePath.join(item.dir, d.name);
+        if (d.isSymbolicLink()) {
+          stats.files++;
+          continue;
+        }
+        if (d.isDirectory()) {
+          stats.folders++;
+          stack.push(full);
+        } else {
+          stats.files++;
+          pendingFiles.push(full);
+        }
+        if (seen % 500 === 0) await tick();
       }
-      const full = nodePath.join(dir, d.name);
-      if (d.isSymbolicLink()) {
-        stats.files++;
-        continue;
-      }
-      if (d.isDirectory()) {
-        stats.folders++;
-        stack.push(full);
-      } else {
-        stats.files++;
-        pendingFiles.push(full);
-      }
-      if (seen % 500 === 0) await tick();
+      if (stopped) break;
     }
-    for (let i = 0; i < pendingFiles.length; i += 64) {
-      const batch = await Promise.all(
-        pendingFiles
-          .slice(i, i + 64)
-          .map((f) => fsp.lstat(f).catch(() => null)),
+    if (pendingFiles.length > 0) {
+      const statResults = await mapConcurrent(
+        pendingFiles,
+        LIST_STAT_CONCURRENCY,
+        (f) => fsp.lstat(f).catch(() => null),
       );
-      for (const st of batch) if (st) stats.bytes += st.size;
+      for (const st of statResults) if (st) stats.bytes += st.size;
     }
+    if (stopped) return stats;
   }
   return stats;
 }
@@ -289,9 +434,9 @@ export async function calculateFolderSizes(
   const totalTimeMs = limits.totalTimeMs ?? 8000;
   const deadline = Date.now() + totalTimeMs;
   const sizes: Record<string, FolderStats> = {};
-  for (const p of paths) {
+  await mapConcurrent(paths, FOLDER_SIZE_CONCURRENCY, async (p) => {
     const remaining = deadline - Date.now();
-    if (remaining <= 0) break;
+    if (remaining <= 0) return;
     try {
       const lst = await fsp.lstat(p);
       if (lst.isDirectory()) {
@@ -303,7 +448,7 @@ export async function calculateFolderSizes(
     } catch {
       // Skip folders that disappeared or cannot be read
     }
-  }
+  });
   return { sizes };
 }
 
@@ -843,36 +988,96 @@ export async function searchFolder(
     { dir: root, depth: 0 },
   ];
   while (queue.length) {
-    const { dir, depth } = queue.shift()!;
-    let dirents: fs.Dirent[];
-    try {
-      dirents = await fsp.readdir(dir, { withFileTypes: true });
-    } catch {
-      result.skipped++;
-      continue;
+    if (Date.now() > deadline || result.entries.length >= maxResults) {
+      result.truncated = true;
+      return result;
     }
-    for (const d of dirents) {
-      const name = d.name;
-      if (!options.showHidden && isHiddenName(name, ctx.platform)) continue;
-      result.scanned++;
-      if (Date.now() > deadline || result.entries.length >= maxResults) {
-        result.truncated = true;
-        return result;
+    const wave = queue.splice(0, WALK_DIR_CONCURRENCY);
+    const waveListings = await mapConcurrent(
+      wave,
+      WALK_DIR_CONCURRENCY,
+      async (item) => {
+        try {
+          const dirents = await fsp.readdir(item.dir, { withFileTypes: true });
+          return { ...item, dirents };
+        } catch {
+          return null;
+        }
+      },
+    );
+    const pendingMatches: Array<{ dir: string; dirent: fs.Dirent }> = [];
+    let stopped = false;
+    for (const listing of waveListings) {
+      if (!listing) {
+        result.skipped++;
+        continue;
       }
-      const full = p.join(dir, name);
-      const nameMatches = matches(name);
-      if (d.isDirectory() && !d.isSymbolicLink() && depth < maxDepth) {
-        queue.push({ dir: full, depth: depth + 1 });
-      }
-      if (nameMatches) {
-        const entry = await toEntry(ctx, dir, name, p);
+      for (const d of listing.dirents) {
+        const name = d.name;
+        if (!options.showHidden && isHiddenName(name, ctx.platform)) continue;
+        result.scanned++;
+        if (Date.now() > deadline) {
+          result.truncated = true;
+          stopped = true;
+          break;
+        }
+        const full = p.join(listing.dir, name);
         if (
-          entry &&
-          (!options.kind || entry.isDir || entry.kind === options.kind)
-        )
-          result.entries.push({ ...entry, folder: dir });
+          d.isDirectory() &&
+          !d.isSymbolicLink() &&
+          listing.depth < maxDepth
+        ) {
+          queue.push({ dir: full, depth: listing.depth + 1 });
+        }
+        if (matches(name)) {
+          // Do not skip when filtering by "program" because execBit can reclassify extensionless files.
+          if (
+            options.kind &&
+            options.kind !== "program" &&
+            d.isFile() &&
+            !d.isSymbolicLink() &&
+            classify(name, false, false).kind !== options.kind
+          ) {
+            continue;
+          }
+          pendingMatches.push({ dir: listing.dir, dirent: d });
+          if (result.entries.length + pendingMatches.length >= maxResults) {
+            // Drain resolution below; if more matches exist we will mark truncated on check or next item.
+            if (result.entries.length + pendingMatches.length > maxResults) {
+              pendingMatches.pop();
+              result.truncated = true;
+              stopped = true;
+              break;
+            }
+          }
+        }
+        if (result.scanned % 300 === 0) await tick();
       }
-      if (result.scanned % 300 === 0) await tick();
+      if (stopped) break;
+    }
+    if (pendingMatches.length > 0) {
+      const resolved = await mapConcurrent(
+        pendingMatches,
+        LIST_STAT_CONCURRENCY,
+        async (m) => {
+          const entry = await toEntryFromDirent(ctx, m.dir, m.dirent, p);
+          return entry ? { entry, folder: m.dir } : null;
+        },
+      );
+      for (const r of resolved) {
+        if (!r) continue;
+        if (!options.kind || r.entry.isDir || r.entry.kind === options.kind) {
+          result.entries.push({ ...r.entry, folder: r.folder });
+          if (result.entries.length >= maxResults) {
+            result.truncated = true;
+            return result;
+          }
+        }
+      }
+    }
+    if (stopped) {
+      result.truncated = true;
+      return result;
     }
   }
   return result;

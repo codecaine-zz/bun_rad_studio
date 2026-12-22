@@ -15,7 +15,6 @@ const MAX_CACHE = 5000;
 /** Rows checked automatically in a folder; showing more of a big folder checks the rows that appear. */
 const FIRST_ROWS = 300;
 const BATCH = 100;
-const PAGE = 500;
 
 /** path -> { sig, check }. The signature makes a changed file be looked at again. */
 const cache = new Map();
@@ -112,8 +111,11 @@ function wanted() {
   const out = [];
   const seen = new Set();
   for (const { pane, rows, byPath } of drawn()) {
-    const limit = pane.shown > PAGE ? pane.shown : FIRST_ROWS;
-    for (const row of rows.slice(0, limit)) {
+    const wrap = document.getElementById(pane.ids.wrap);
+    const firstIdx = Number(rows[0]?.dataset?.index) || 0;
+    const hasScrolled = (wrap?.scrollTop ?? 0) > 0 || firstIdx > 0;
+    const candidateRows = hasScrolled ? rows : rows.slice(0, FIRST_ROWS);
+    for (const row of candidateRows) {
       const entry = byPath.get(row.dataset.key);
       if (
         entry &&
@@ -237,6 +239,7 @@ export function wireTypeCheck() {
   };
   new MutationObserver(changed).observe(list, { childList: true });
   on("right-view", changed);
+  on("list-window", changed);
   on("settings", (change) => {
     if (!change || Object.keys(change).length === 0 || "typeWarnings" in change)
       changed();

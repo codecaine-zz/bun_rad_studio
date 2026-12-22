@@ -1,7 +1,13 @@
 // Smart Kind-Chips bar, live folder filter, row density & grouping pills, Context-Aware Selection Action Bar,
 // and RAD Developer "New from Template" studio dialog.
 import { ApiError, call } from "./api.js";
-import { openFolderInCode, openInCode } from "./code.js";
+import {
+  canReadWithPhonon,
+  isStudioPicture,
+  openFolderInCode,
+  openInCode,
+  openInMediaDeck,
+} from "./toolCatalog.js";
 import { looksLikeText } from "./codeLang.js";
 import {
   canCompareData,
@@ -11,7 +17,6 @@ import {
 } from "./datacompare.js";
 import { openDialog } from "./dialogs.js";
 import { $, announce, buttonIconFor, clear, h } from "./dom.js";
-import { isStudioPicture } from "./imageStudio.js";
 import { renderList } from "./list.js";
 import { isPlayableOrPlaylist } from "./mediacore.js";
 import { showMenu, toast } from "./menus.js";
@@ -32,8 +37,6 @@ import {
   left,
   setActivePane,
 } from "./pane.js";
-import { openInMediaDeck } from "./playerDeck.js";
-import { canReadWithPhonon } from "./phonon.js";
 import { openPower } from "./power.js";
 import { openQuickLook } from "./quicklook.js";
 import { hintOf } from "./keymap.js";

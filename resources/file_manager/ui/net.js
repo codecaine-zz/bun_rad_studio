@@ -4,8 +4,8 @@
 import { announce, clear, h } from "./dom.js";
 import { ApiError, call } from "./api.js";
 import { toast } from "./menus.js";
-import { registerPowerTab, openPower } from "./power.js";
-import { currentPath, on } from "./state.js";
+import { registerPowerTab } from "./power.js";
+import { currentPath } from "./state.js";
 import { buildLayout } from "./netform.js";
 import * as view from "./netview.js";
 
@@ -516,6 +516,3 @@ registerPowerTab({
   tip: "Ports, DNS, TLS certificates and connection checks",
   mount,
 });
-
-// Other tabs (Subdomains) ask for a host to be looked at here without importing this file.
-on("open-in-network", (detail) => openPower("net", { host: detail?.host }));

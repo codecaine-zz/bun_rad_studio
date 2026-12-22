@@ -183,8 +183,12 @@ describe("embedded apps", () => {
     const mainUi = await asMain("/ui/main.js");
     expect(mainUi.status).toBe(200);
     const mainText = await mainUi.text();
-    expect(mainText).toContain('import "./paint.js"');
-    expect(mainText).toContain('import "./games.js"');
+    expect(mainText).toContain('import "./toolCatalog.js"');
+    const catalogUi = await asMain("/ui/toolCatalog.js");
+    expect(catalogUi.status).toBe(200);
+    const catalogText = await catalogUi.text();
+    expect(catalogText).toContain('import("./paint.js")');
+    expect(catalogText).toContain('import("./games.js")');
   });
 
   test("all 24 Codecaine games are served as embedded apps with Codecaine titles", async () => {

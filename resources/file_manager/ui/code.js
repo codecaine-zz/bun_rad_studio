@@ -5,15 +5,13 @@
 import { call, rawUrl } from "./api.js";
 import { debounce, h } from "./dom.js";
 import { showMenu, toast } from "./menus.js";
-import { registerOpener } from "./openwith.js";
-import { isInside, resolveLocalMediaPath } from "./util.js";
+import { activePowerTab, powerIsOpen, registerPowerTab } from "./power.js";
+import { state } from "./state.js";
 import {
-  activePowerTab,
-  openPower,
-  powerIsOpen,
-  registerPowerTab,
-} from "./power.js";
-import { on, state } from "./state.js";
+  openFolderInCode,
+  openInCode,
+  setCodeDirtyChecker,
+} from "./toolCatalog.js";
 import {
   commandForEvent,
   computeGutterLineChanges,
@@ -63,6 +61,7 @@ import {
 import { createRunUi } from "./codeRunUi.js";
 import { createStatus } from "./codeStatus.js";
 import { renderTabs, renderWelcome, wireTabKeys } from "./codeTabs.js";
+import { isInside, resolveLocalMediaPath } from "./util.js";
 import { createCodeAiChat } from "./codeAiChat.js";
 
 const docs = createDocs();
@@ -70,25 +69,9 @@ let activeCleanup = null;
 
 /** True when any open file has changes that aren't saved (the File Manager asks before closing). */
 export const codeHasUnsaved = () => docs.anyDirty();
+setCodeDirtyChecker(() => docs.anyDirty());
 
-/** Opens the Power tools panel on the Code tab and opens `path` in the editor. */
-export function openInCode(path, opts) {
-  openPower("code", { open: path, ...(opts || {}) });
-}
-
-/** Opens the Power tools panel on the Code tab with `path` (a folder) as the Explorer's workspace folder. */
-export function openFolderInCode(path) {
-  openPower("code", { folder: path });
-}
-
-registerOpener("code", (path) => openInCode(path));
-on("code-open-at", (target) => {
-  if (target?.path)
-    openInCode(target.path, {
-      line: target.line || 1,
-      col: target.col || 1,
-    });
-});
+export { openFolderInCode, openInCode };
 
 const MENUS = {
   File: [

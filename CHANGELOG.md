@@ -1,6 +1,20 @@
 # Changelog
 
-All notable changes. Version 1.6.13 is the fortieth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11 and 1.6.12 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.14 is the forty-first release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12 and 1.6.13 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.14 (22 December 2026)
+
+### Added
+
+- **Codecaine File Manager Speed & Scale Pack (`src/features/filemanager/fmList.ts`, `resources/file_manager/ui/toolCatalog.js`, `resources/file_manager/ui/power.js`, `resources/file_manager/ui/list.js`, `resources/file_manager/ui/style.css`, `resources/file_manager/ui/typecheck.js`, `resources/file_manager/index.html`, `resources/file_manager/ui/main.js`).**
+  - **On-Demand Lazy Power Tools & Stylesheets:** Added `toolCatalog.js` and `registerLazyPowerTab()` / `ensureStylesheet()` in `power.js` so all 36 Power Tool studios, the Theme Editor, and 21 tool-specific stylesheets load on demand instead of eagerly at cold start (cutting initial stylesheets from 31 to 10 while preserving CSS cascade order before `themeEffects.css`).
+  - **Viewport-Virtualized File List:** Replaced manual 500-row `"Show more"` pagination with spacer-backed virtual windowing (`Details`, `List`, `Icons`, and `Group By`) that reuses overlapping DOM rows on scroll, adds `aria-setsize`/`aria-posinset`, jumps straight to tail entries (`End`), and updates `typecheck.js` badges as new rows scroll into view.
+  - **Faster Directory Listing, Folder Stats & Search:** Upgraded `listFolder`, `folderStats`, `calculateFolderSizes`, and `searchFolder` to use `readdir(..., { withFileTypes: true })`, single-`stat()` live symlink resolution, a `350ms` package-size probing budget, and bounded sliding concurrency pools (`mapConcurrent`).
+
+### Changed
+
+- **Upgraded `systeminformation` to `v6.2.1` (`package.json`, `bun.lock`, `applications/system_studio.ts`, `cli_apps/system_cli.ts`, `src/features/filemanager/fmSysinfo.ts`).**
+  - Updated System Information Studio Pro, `system-cli`, and Codecaine File Manager System Info to `systeminformation@6.2.1`.
 
 ## 1.6.13 (19 December 2026)
 

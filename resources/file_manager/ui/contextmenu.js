@@ -1,11 +1,15 @@
 // Right-click menus and the View menu items (shared by the toolbar, the menus and the keyboard).
-import { isStudioPicture } from "./imageStudio.js";
-import { isStudioMedia } from "./mediaStudio.js";
-import { detectMergeMode, isMergeableMedia } from "./mediaMerge.js";
-import { canReadWithPhonon } from "./phonon.js";
-import { canTranscribeWithAi } from "./transcribe.js";
-import { isPlayableOrPlaylist } from "./mediacore.js";
-import { openInMediaDeck } from "./playerDeck.js";
+import {
+  canReadWithPhonon,
+  canTranscribeWithAi,
+  detectMergeMode,
+  isMergeableMedia,
+  isStudioMedia,
+  isStudioPicture,
+  openFolderInCode,
+  openInCode,
+  openInMediaDeck,
+} from "./toolCatalog.js";
 import { showMenu } from "./menus.js";
 import {
   calculateFolderSizes,
@@ -38,7 +42,7 @@ import {
   right,
 } from "./pane.js";
 import { emit, state } from "./state.js";
-import { openFolderInCode, openInCode } from "./code.js";
+import { isPlayableOrPlaylist } from "./mediacore.js";
 import { openPower } from "./power.js";
 import { looksLikeText } from "./codeLang.js";
 import { envFileMenuItems, sqliteMenuItems } from "./dbFiles.js";

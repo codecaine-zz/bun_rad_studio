@@ -7,8 +7,11 @@ import { showFavoritesMenu } from "./favorites.js";
 import { showRecentsMenu } from "./recents.js";
 import { showToolsDialog } from "./tools.js";
 import { openPower, togglePower } from "./power.js";
-import { canReadWithPhonon, isPhononSupported } from "./phonon.js";
-import { canTranscribeWithAi } from "./transcribe.js";
+import {
+  canReadWithPhonon,
+  canTranscribeWithAi,
+  isPhononSupported,
+} from "./toolCatalog.js";
 import { lockSelection } from "./vault.js";
 import { showOperationHistory } from "./opHistory.js";
 import { $, buttonIconFor, clear, h } from "./dom.js";

@@ -39,7 +39,7 @@ export interface SysinfoProbeCatalogItem {
   defaultParam?: string;
 }
 
-/** Catalog of all 80 supported `systeminformation` v6 probes available in the System Info tool. */
+/** Catalog of all 81 supported `systeminformation` v6 probes available in the System Info tool. */
 export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
   // 1. System & Hardware (8)
   {
@@ -92,6 +92,13 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
     label: "Thunderbolt / USB4 Buses",
     description:
       "Thunderbolt and USB4 controllers, port UUIDs, buses, and link speeds.",
+  },
+  {
+    method: "platformSecurity",
+    category: "Hardware",
+    label: "Platform Security (Secure Boot, TPM & SIP)",
+    description:
+      "Secure Boot (incl. CA 2023), TPM / Apple security chip, DMA protection, SIP, SSV, VBS/HVCI, kernel lockdown, and SELinux/AppArmor.",
   },
   // 2. CPU, NPU & Thermal (9)
   {

@@ -298,4 +298,112 @@ describe("perf quickwins — frontend hardening & hot-path invariants", () => {
       "if (!(filterOnly && chipsBox && chipsBox.childElementCount > 0))",
     );
   });
+
+  test("fmList listFolder uses Dirent (1 stat on live symlinks, broken link fallback) and concurrent folderStats/searchFolder", async () => {
+    const { promises: fsp, symlinkSync, mkdirSync } = await import("node:fs");
+    const { createContext } =
+      await import("../src/features/filemanager/fmCore");
+    const { folderStats, listFolder, searchFolder } =
+      await import("../src/features/filemanager/fmList");
+
+    const dir = mkdtempSync(nodePath.join(tmpdir(), "fm-dirent-test-"));
+    try {
+      const work = nodePath.join(dir, "work");
+      mkdirSync(nodePath.join(work, "sub"), { recursive: true });
+      writeFileSync(nodePath.join(work, "alpha.txt"), "hello world");
+      writeFileSync(nodePath.join(work, ".hidden"), "secret");
+      writeFileSync(nodePath.join(work, "sub", "beta.txt"), "12345");
+      if (process.platform !== "win32") {
+        symlinkSync(
+          nodePath.join(work, "alpha.txt"),
+          nodePath.join(work, "live-link.txt"),
+        );
+        symlinkSync(
+          nodePath.join(work, "does-not-exist.txt"),
+          nodePath.join(work, "broken-link.txt"),
+        );
+      }
+
+      const origLstat = fsp.lstat.bind(fsp);
+      const lstatPaths: string[] = [];
+      fsp.lstat = ((p: any, ...rest: any[]) => {
+        lstatPaths.push(String(p));
+        return (origLstat as any)(p, ...rest);
+      }) as typeof fsp.lstat;
+
+      const ctx = createContext({
+        home: dir,
+        dataDir: nodePath.join(dir, ".data"),
+      });
+      try {
+        const listing = await listFolder(ctx, work, { showHidden: false });
+        const byName = new Map(listing.entries.map((e) => [e.name, e]));
+        expect(byName.has(".hidden")).toBe(false);
+        expect(byName.get("alpha.txt")?.size).toBe(11);
+        expect(byName.get("sub")?.isDir).toBe(true);
+        if (process.platform !== "win32") {
+          expect(byName.get("live-link.txt")).toMatchObject({
+            isSymlink: true,
+            broken: false,
+            size: 11,
+            mode: null,
+          });
+          expect(byName.get("broken-link.txt")).toMatchObject({
+            isSymlink: true,
+            broken: true,
+            isDir: false,
+            size: 0,
+            mode: null,
+          });
+          // Live symlink must resolve via stat() directly without an extra lstat() call
+          expect(lstatPaths.some((p) => p.endsWith("live-link.txt"))).toBe(
+            false,
+          );
+          expect(lstatPaths.some((p) => p.endsWith("broken-link.txt"))).toBe(
+            true,
+          );
+        }
+      } finally {
+        fsp.lstat = origLstat;
+      }
+
+      const stats = await folderStats(work);
+      expect(stats.bytes).toBeGreaterThanOrEqual(16);
+      expect(stats.folders).toBe(1);
+
+      const found = await searchFolder(ctx, work, "*.txt");
+      expect(found.entries.map((e) => e.name)).toContain("alpha.txt");
+      expect(found.entries.map((e) => e.name)).toContain("beta.txt");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("power.js + toolCatalog.js register lazy tabs and inject tool stylesheets once without eager imports", () => {
+    const mainSrc = readFileSync(
+      new URL("../resources/file_manager/ui/main.js", import.meta.url),
+      "utf8",
+    );
+    const catalogSrc = readFileSync(
+      new URL("../resources/file_manager/ui/toolCatalog.js", import.meta.url),
+      "utf8",
+    );
+    const indexHtml = readFileSync(
+      new URL("../resources/file_manager/index.html", import.meta.url),
+      "utf8",
+    );
+    expect(mainSrc).toContain('import "./toolCatalog.js";');
+    expect(mainSrc).not.toContain('import "./ollama.js";');
+    expect(mainSrc).not.toContain('import "./bionic.js";');
+    expect(mainSrc).not.toContain('import "./phonon.js";');
+    expect(mainSrc).not.toContain('import "./code.js";');
+    expect(mainSrc).not.toContain('import "./themeEditor.js";');
+    expect(catalogSrc).toContain("registerLazyPowerTab");
+    expect(catalogSrc).toContain('"/ui/code.css"');
+    expect(catalogSrc).toContain('"/ui/ollama.css"');
+    expect(indexHtml).not.toContain('href="/ui/code.css"');
+    expect(indexHtml).not.toContain('href="/ui/ollama.css"');
+    expect(indexHtml).not.toContain('href="/ui/bionic.css"');
+    expect(indexHtml).not.toContain('href="/ui/phonon.css"');
+  });
 });

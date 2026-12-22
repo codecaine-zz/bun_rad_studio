@@ -101,12 +101,68 @@ const EMBEDDED_IDS = new Set([
 ]);
 const HOSTED_IDS = new Set(["api", "bundler", "env"]);
 
-/** @type {Array<{ id: string, label: string, icon: string, tip: string, group?: string, mount: (root: HTMLElement) => ({ show?: (opts?: any) => void, hide?: () => void } | void) }>} */
+/** @type {Array<{ id: string, label: string, icon: string, tip: string, group?: string, css?: string[], mount: ((root: HTMLElement) => ({ show?: (opts?: any) => void, hide?: () => void } | void)) | null, lazyLoad?: (() => Promise<any>) | null }>} */
 const tabs = [];
 const mounted = new Map();
 let activeId = null;
 /** @type {{ open: (tabId?: string, opts?: any) => void, leave: () => void } | null} */
 let host = null;
+let pendingLoad = Promise.resolve();
+
+/** Resolves once any in-flight lazy Power Tool module has finished loading and mounting. */
+export const whenPowerReady = () => pendingLoad;
+
+/** @type {Map<string, Promise<void>>} */
+const stylesheetPromises = new Map();
+
+/**
+ * Inserts a tool stylesheet into `<head>` before `/ui/themeEffects.css` once (preserving cascade specificity).
+ * Resolves immediately under JSDOM; in real browsers awaits `load`/`error` with a 300ms safety timeout.
+ */
+export function ensureStylesheet(href) {
+  if (!href || typeof document === "undefined" || !document.head)
+    return Promise.resolve();
+  const cached = stylesheetPromises.get(href);
+  if (cached) return cached;
+  const escaped = href.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  if (
+    document.head.querySelector(`link[rel="stylesheet"][href="${escaped}"]`)
+  ) {
+    const done = Promise.resolve();
+    stylesheetPromises.set(href, done);
+    return done;
+  }
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  const anchor = document.head.querySelector(
+    'link[rel="stylesheet"][href="/ui/themeEffects.css"]',
+  );
+  if (anchor && anchor.parentNode === document.head)
+    document.head.insertBefore(link, anchor);
+  else document.head.append(link);
+
+  const isJsdom = /jsdom/i.test(globalThis.navigator?.userAgent ?? "");
+  if (isJsdom) {
+    const done = Promise.resolve();
+    stylesheetPromises.set(href, done);
+    return done;
+  }
+  const ready = new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, 300);
+    link.addEventListener("load", finish, { once: true });
+    link.addEventListener("error", finish, { once: true });
+  });
+  stylesheetPromises.set(href, ready);
+  return ready;
+}
 
 const groupOf = (t) =>
   GROUPS.some(([g]) => g === t.group)
@@ -357,9 +413,62 @@ export async function openToolInBrowser(id = activeId, customUrl = "") {
 /**
  * Adds a tool to the panel. `mount(root)` runs once, the first time the tab is opened, and may return
  * `{ show(opts), hide() }` hooks that run each time the tab is shown or left.
+ * If a lazy stub with the same `id` was registered earlier, it is upgraded in place.
  */
 export function registerPowerTab(tab) {
-  if (!tabs.some((t) => t.id === tab.id)) tabs.push(tab);
+  const existing = tabs.find((t) => t.id === tab.id);
+  if (existing) {
+    Object.assign(existing, tab, {
+      css: tab.css ?? existing.css,
+      lazyLoad: null,
+    });
+  } else {
+    tabs.push(tab);
+  }
+  renderTabs();
+  emit("power-tabs");
+}
+
+/**
+ * Registers lightweight tab metadata whose JS module and CSS stylesheet load only when the user opens the tab.
+ */
+export function registerLazyPowerTab({
+  id,
+  label,
+  icon,
+  tip,
+  group,
+  css = [],
+  load,
+}) {
+  const existing = tabs.find((t) => t.id === id);
+  if (existing) {
+    if (typeof existing.mount === "function") {
+      if (css.length && (!existing.css || !existing.css.length))
+        existing.css = css;
+      return;
+    }
+    Object.assign(existing, {
+      label,
+      icon,
+      tip,
+      group,
+      css,
+      lazyLoad: load,
+      mount: null,
+    });
+  } else {
+    tabs.push({
+      id,
+      label,
+      icon,
+      tip,
+      group,
+      css,
+      lazyLoad: load,
+      mount: null,
+    });
+  }
   renderTabs();
   emit("power-tabs");
 }
@@ -688,12 +797,45 @@ function renderQuickStrip() {
   bar.replaceChildren(...nodes);
 }
 
+function mountRegisteredTab(tab, entry) {
+  if (entry.mounted || typeof tab.mount !== "function") return;
+  clear(entry.root);
+  let hooks;
+  try {
+    hooks = tab.mount(entry.root) ?? {};
+  } catch (err) {
+    console.error(`The ${tab.label} tool failed to start`, err);
+    entry.root.replaceChildren(
+      h(
+        "p",
+        { class: "power-error", role: "alert" },
+        `The ${tab.label} tool couldn't start.`,
+      ),
+    );
+    hooks = {};
+  }
+  entry.hooks = hooks;
+  entry.mounted = true;
+}
+
 function selectTab(id, opts) {
   const tab = tabs.find((t) => t.id === id);
   if (!tab) return;
   if (!matchingTabs().some((t) => t.id === id)) {
     const filter = $("#power-filter");
     if (filter) filter.value = "";
+  }
+  const cssReady =
+    Array.isArray(tab.css) && tab.css.length > 0
+      ? Promise.all(tab.css.map((href) => ensureStylesheet(href))).then(
+          () => {},
+        )
+      : Promise.resolve();
+  if (Array.isArray(tab.css) && tab.css.length > 0) {
+    pendingLoad = pendingLoad.then(
+      () => cssReady,
+      () => cssReady,
+    );
   }
   const body = $("#power-body");
   if (activeId && activeId !== id) mounted.get(activeId)?.hooks?.hide?.();
@@ -710,32 +852,93 @@ function selectTab(id, opts) {
       "aria-labelledby": `power-tab-${id}`,
     });
     body.append(root);
-    let hooks;
-    try {
-      hooks = tab.mount(root) ?? {};
-    } catch (err) {
-      console.error(`The ${tab.label} tool failed to start`, err);
-      root.replaceChildren(
-        h(
-          "p",
-          { class: "power-error", role: "alert" },
-          `The ${tab.label} tool couldn't start.`,
-        ),
-      );
-      hooks = {};
-    }
-    entry = { id, root, hooks };
+    entry = {
+      id,
+      root,
+      hooks: {},
+      mounted: false,
+      loading: null,
+      latestOpts: opts,
+    };
     mounted.set(id, entry);
+  } else {
+    entry.latestOpts = opts;
   }
   entry.root.hidden = false;
   if (changed) recordRecentTool(id);
   syncExpandButtons(isPowerExpanded());
   renderTabs();
   keepTabInView(id);
-  try {
-    entry.hooks?.show?.(opts);
-  } catch (err) {
-    console.error(`The ${tab.label} tool failed to show`, err);
+
+  if (typeof tab.mount === "function") {
+    mountRegisteredTab(tab, entry);
+    try {
+      entry.hooks?.show?.(opts);
+    } catch (err) {
+      console.error(`The ${tab.label} tool failed to show`, err);
+    }
+  } else if (typeof tab.lazyLoad === "function" && !entry.loading) {
+    entry.root.replaceChildren(
+      h(
+        "p",
+        { class: "power-loading pw-hint", role: "status" },
+        `Loading ${tab.label}…`,
+      ),
+    );
+    const loadTask = Promise.all([
+      Promise.resolve().then(() => tab.lazyLoad()),
+      cssReady,
+    ])
+      .then(() => {
+        entry.loading = null;
+        if (!mounted.has(id) || mounted.get(id) !== entry) return;
+        const currentTab = tabs.find((t) => t.id === id);
+        if (!currentTab || typeof currentTab.mount !== "function") {
+          entry.root.replaceChildren(
+            h(
+              "p",
+              { class: "power-error", role: "alert" },
+              `The ${tab.label} tool couldn't start.`,
+            ),
+          );
+          return;
+        }
+        mountRegisteredTab(currentTab, entry);
+        if (activeId === id && powerIsOpen()) {
+          try {
+            entry.hooks?.show?.(entry.latestOpts);
+          } catch (err) {
+            console.error(`The ${currentTab.label} tool failed to show`, err);
+          }
+          const activeEl =
+            typeof document !== "undefined" ? document.activeElement : null;
+          if (
+            !activeEl ||
+            activeEl === entry.root ||
+            entry.root.contains(activeEl)
+          ) {
+            focusPowerPane(id);
+          }
+        }
+      })
+      .catch((err) => {
+        entry.loading = null;
+        console.error(`The ${tab.label} tool failed to load`, err);
+        if (mounted.get(id) === entry) {
+          entry.root.replaceChildren(
+            h(
+              "p",
+              { class: "power-error", role: "alert" },
+              `The ${tab.label} tool couldn't be loaded.`,
+            ),
+          );
+        }
+      });
+    entry.loading = loadTask;
+    pendingLoad = pendingLoad.then(
+      () => loadTask,
+      () => loadTask,
+    );
   }
   if (changed) emit("power-tab", id);
 }

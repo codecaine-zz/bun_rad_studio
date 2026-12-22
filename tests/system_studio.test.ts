@@ -20,18 +20,18 @@ import { startSystemStudioServer } from "../applications/system_studio_server.ts
 import { SYSINFO_PROBE_CATALOG } from "../src/features/filemanager/fmSysinfo.ts";
 import * as si from "systeminformation";
 
-describe("⚡ System Information Studio Suite (All 80 systeminformation v6 APIs)", () => {
-  it("1. Method registry and File Manager probe catalog contain all 80 systeminformation v6 public methods", () => {
+describe("⚡ System Information Studio Suite (All 81 systeminformation v6 APIs)", () => {
+  it("1. Method registry and File Manager probe catalog contain all 81 systeminformation v6 public methods", () => {
     const keys = Object.keys(SI_METHODS);
     const siExports = Object.keys(si).filter(
       (k) => typeof (si as Record<string, unknown>)[k] === "function",
     );
-    expect(siExports.length).toBe(80);
-    expect(keys.length).toBe(80);
+    expect(siExports.length).toBe(81);
+    expect(keys.length).toBe(81);
     expect(keys.sort()).toEqual([...siExports].sort());
 
     const catalogMethods = SYSINFO_PROBE_CATALOG.map((c) => c.method);
-    expect(catalogMethods.length).toBe(80);
+    expect(catalogMethods.length).toBe(81);
     expect([...catalogMethods].sort()).toEqual([...siExports].sort());
 
     // Verify all 10 domain areas exist
@@ -45,16 +45,18 @@ describe("⚡ System Information Studio Suite (All 80 systeminformation v6 APIs)
   });
 
   it("2. Category 1: Hardware & Baseboard methods execute successfully", async () => {
-    const [ver, sys, bios, base, chassis, uuid, pci, tb] = await Promise.all([
-      executeSiMethod("version"),
-      executeSiMethod("system"),
-      executeSiMethod("bios"),
-      executeSiMethod("baseboard"),
-      executeSiMethod("chassis"),
-      executeSiMethod("uuid"),
-      executeSiMethod("pci"),
-      executeSiMethod("thunderbolt"),
-    ]);
+    const [ver, sys, bios, base, chassis, uuid, pci, tb, platSec] =
+      await Promise.all([
+        executeSiMethod("version"),
+        executeSiMethod("system"),
+        executeSiMethod("bios"),
+        executeSiMethod("baseboard"),
+        executeSiMethod("chassis"),
+        executeSiMethod("uuid"),
+        executeSiMethod("pci"),
+        executeSiMethod("thunderbolt"),
+        executeSiMethod("platformSecurity"),
+      ]);
 
     const expectedSiVersion = (
       JSON.parse(
@@ -80,6 +82,11 @@ describe("⚡ System Information Studio Suite (All 80 systeminformation v6 APIs)
     expect(uuid.success).toBe(true);
     expect(pci.success).toBe(true);
     expect(tb.success).toBe(true);
+    expect(platSec.success).toBe(true);
+    expect(platSec.data).toBeDefined();
+    expect(platSec.data.secureBoot).toBeDefined();
+    expect(platSec.data.securityChip).toBeDefined();
+    expect(platSec.data.os).toBeDefined();
   }, 60_000);
 
   it("3. Category 2: OS & Software Environment methods execute successfully", async () => {
@@ -473,7 +480,7 @@ describe("⚡ System Information Studio Suite (All 80 systeminformation v6 APIs)
     }
   });
 
-  it("14. Generated HTML includes responsive layout CSS, light-theme overrides, ARIA attributes, 80-API demo payloads, and valid script syntax", () => {
+  it("14. Generated HTML includes responsive layout CSS, light-theme overrides, ARIA attributes, 81-API demo payloads, and valid script syntax", () => {
     const html = generateEnterpriseAppHtml();
     expect(html).toContain('id="sysLightAndResponsiveCss"');
     expect(html).toContain("@media (max-width: 960px)");
@@ -668,12 +675,12 @@ describe("⚡ System Information Studio Suite (All 80 systeminformation v6 APIs)
           expect(layout.quickOverlap).toBe(false);
           expect(layout.catListH).toBeGreaterThanOrEqual(100);
           expect(layout.missingAria).toBe(0);
-          expect(layout.methodCount).toBe(80);
+          expect(layout.methodCount).toBe(81);
           expect(layout.catCount).toBe(10);
         }
       }
 
-      // Reset to Desktop dark and execute all 80 APIs in ?demo=1 + category filters + snapshot diff
+      // Reset to Desktop dark and execute all 81 APIs in ?demo=1 + category filters + snapshot diff
       await send("Emulation.setDeviceMetricsOverride", {
         width: 1440,
         height: 900,
@@ -713,7 +720,7 @@ describe("⚡ System Information Studio Suite (All 80 systeminformation v6 APIs)
         return { total: ALL_METHODS.length, badUndef, badNaN, badEmpty, gpuActive, gpuCount, overlayShow, diffRows };
       })()`);
 
-      expect(all80.total).toBe(80);
+      expect(all80.total).toBe(81);
       expect(all80.badUndef).toEqual([]);
       expect(all80.badNaN).toEqual([]);
       expect(all80.badEmpty).toEqual([]);

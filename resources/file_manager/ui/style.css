@@ -1015,6 +1015,16 @@ button.crumb-sep:focus-visible {
   }
 }
 
+.virtual-spacer {
+  grid-column: 1 / -1;
+  width: 100%;
+  pointer-events: none;
+  flex: none;
+}
+.virtual-spacer[hidden] {
+  display: none;
+}
+
 .list-more-host[hidden] {
   display: none;
 }

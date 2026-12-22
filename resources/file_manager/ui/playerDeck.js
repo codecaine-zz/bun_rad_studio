@@ -9,13 +9,8 @@ import { $, announce, h } from "./dom.js";
 import { toast } from "./menus.js";
 import { visibleEntries } from "./nav.js";
 import { currentPath } from "./pane.js";
-import {
-  activePowerTab,
-  openPower,
-  powerIsOpen,
-  registerPowerTab,
-} from "./power.js";
-import { closeQuickLook, quickLookIsOpen } from "./quicklook.js";
+import { activePowerTab, powerIsOpen, registerPowerTab } from "./power.js";
+import { openInMediaDeck } from "./toolCatalog.js";
 import { selectedEntries } from "./selection.js";
 import { on, state } from "./state.js";
 import {
@@ -170,10 +165,7 @@ const dataUrlOf = (blob) =>
 let deckController = null;
 
 /** Opens the Media Deck and plays or enqueues the given entries or paths. */
-export function openInMediaDeck(opts = {}) {
-  if (quickLookIsOpen()) closeQuickLook();
-  openPower("player", opts);
-}
+export { openInMediaDeck };
 
 function mount(root) {
   const prefs = loadDeckPrefs();
@@ -4027,11 +4019,6 @@ function mount(root) {
     },
   };
 }
-
-on("player-deck-open", (payload) => {
-  if (quickLookIsOpen()) closeQuickLook();
-  openPower("player", payload);
-});
 
 registerPowerTab({
   id: "player",

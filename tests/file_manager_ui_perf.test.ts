@@ -80,11 +80,19 @@ afterAll(() => {
 });
 
 describe("UI rendering performance, reflow elimination, and CSS polish", () => {
-  test("renderList appends 'Show more' rows incrementally, stamps appliedPack/appliedName, and places .more outside #list", async () => {
+  test("renderList virtualizes large folders with spacers, reuses overlapping rows on scroll, and jumps cleanly to tail items", async () => {
     const { state } = await import("../resources/file_manager/ui/state.js");
     const { left } = await import("../resources/file_manager/ui/pane.js");
-    const { renderList, iconsPerLine } =
+    const { renderList, updateVirtualWindow, iconsPerLine } =
       await import("../resources/file_manager/ui/list.js");
+
+    const wrapEl = document.getElementById("list-wrap") as HTMLElement;
+    const listEl = document.getElementById("list") as HTMLElement;
+    wrapEl.scrollTop = 0;
+    Object.defineProperty(wrapEl, "clientHeight", {
+      value: 640,
+      configurable: true,
+    });
 
     state.settings.view = "details";
     state.settings.groupBy = "none";
@@ -93,9 +101,11 @@ describe("UI rendering performance, reflow elimination, and CSS polish", () => {
     state.search = null;
     state.shown = 0;
     state.selection = new Set();
-    (state as any).entries = Array.from({ length: 650 }, (_, i) => ({
-      name: `file-${String(i).padStart(4, "0")}.txt`,
-      path: `/demo/big/file-${String(i).padStart(4, "0")}.txt`,
+    state.focusKey = null;
+    const TOTAL = 10_000;
+    (state as any).entries = Array.from({ length: TOTAL }, (_, i) => ({
+      name: `file-${String(i).padStart(5, "0")}.txt`,
+      path: `/demo/big/file-${String(i).padStart(5, "0")}.txt`,
       isDir: false,
       size: 1024 + i,
       mtimeMs: 1_700_000_000_000 + i * 1000,
@@ -107,37 +117,60 @@ describe("UI rendering performance, reflow elimination, and CSS polish", () => {
 
     renderList(left);
 
-    const listEl = document.getElementById("list")!;
+    // Virtual window mounts only visible + overscan rows (not all 10,000!).
     const initialRows = listEl.querySelectorAll(".row");
-    expect(initialRows.length).toBe(500);
-    // `#list` (`role="listbox"`) must not contain `.more` footer
+    expect(initialRows.length).toBeGreaterThan(20);
+    expect(initialRows.length).toBeLessThan(120);
     expect(listEl.querySelector(".more")).toBeNull();
+    const topSpacer = listEl.querySelector(
+      '.virtual-spacer[data-spacer="top"]',
+    ) as HTMLElement;
+    const bottomSpacer = listEl.querySelector(
+      '.virtual-spacer[data-spacer="bottom"]',
+    ) as HTMLElement;
+    expect(topSpacer).toBeTruthy();
+    expect(bottomSpacer).toBeTruthy();
+    expect(topSpacer.hidden).toBe(true);
+    expect(bottomSpacer.hidden).toBe(false);
+    expect(parseInt(bottomSpacer.style.height, 10)).toBeGreaterThan(300_000);
 
-    // Sibling `.list-more-host` holds `.more`
-    const moreHost = listEl.nextElementSibling as HTMLElement | null;
-    expect(moreHost?.classList.contains("list-more-host")).toBe(true);
-    expect(moreHost?.hidden).toBe(false);
-    const moreButtons = moreHost!.querySelectorAll(".more .btn");
-    expect(moreButtons.length).toBe(2);
-    expect(moreButtons[0]!.textContent).toContain("Show 150 more");
-
-    // Row icons stamp appliedPack / appliedName so syncVisibleIcons skips re-classification
+    // Row icons stamp appliedPack / appliedName + aria-setsize / aria-posinset
     const firstRow = initialRows[0] as HTMLElement;
     const firstIcon = firstRow.querySelector(".c-icon") as HTMLElement;
     expect(firstIcon.dataset.appliedPack).toBe("default");
-    expect(firstIcon.dataset.appliedName).toBe("file-0000.txt");
+    expect(firstIcon.dataset.appliedName).toBe("file-00000.txt");
     expect(firstIcon.dataset.iconKind).toBeTruthy();
+    expect(firstRow.getAttribute("aria-setsize")).toBe(String(TOTAL));
+    expect(firstRow.getAttribute("aria-posinset")).toBe("1");
 
-    // Click "Show 150 more" and verify existing DOM nodes are preserved (incremental append)
-    const row499Before = initialRows[499];
-    (moreButtons[0] as HTMLButtonElement).click();
+    // Incremental scroll reuses overlapping DOM row nodes
+    const overlappingRow = listEl.querySelector(
+      '.row[data-index="25"]',
+    ) as HTMLElement;
+    expect(overlappingRow).toBeTruthy();
+    wrapEl.scrollTop = 700;
+    updateVirtualWindow(left);
+    expect(listEl.querySelector('.row[data-index="25"]')).toBe(overlappingRow);
+    expect(topSpacer.hidden).toBe(false);
+    expect(listEl.querySelectorAll(".row").length).toBeLessThan(120);
 
-    const afterRows = listEl.querySelectorAll(".row");
-    expect(afterRows.length).toBe(650);
-    expect(afterRows[0]).toBe(firstRow);
-    expect(afterRows[499]).toBe(row499Before);
-    expect(moreHost!.hidden).toBe(true);
-    expect(moreHost!.children.length).toBe(0);
+    // Jumping focus straight to item 9,999 scrolls and mounts the tail window cleanly
+    (state as any).focusKey = `/demo/big/file-09999.txt`;
+    const { syncSelection } =
+      await import("../resources/file_manager/ui/list.js");
+    syncSelection(left);
+    const tailRows = listEl.querySelectorAll(".row");
+    expect(tailRows.length).toBeLessThan(120);
+    const lastRow = listEl.querySelector(
+      '.row[data-index="9999"]',
+    ) as HTMLElement;
+    expect(lastRow).toBeTruthy();
+    expect(lastRow.classList.contains("focused")).toBe(true);
+    expect(lastRow.getAttribute("aria-posinset")).toBe(String(TOTAL));
+    expect(bottomSpacer.hidden).toBe(true);
+
+    // Reset scrollTop so later tests start at top
+    wrapEl.scrollTop = 0;
 
     // iconsPerLine prefers resolved getComputedStyle(container).gridTemplateColumns track count
     state.settings.view = "icons";

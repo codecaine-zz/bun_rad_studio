@@ -1,5 +1,5 @@
 // Keyboard shortcuts. They work whenever you are not typing in a text box and no dialog or menu is open.
-import { codeHasUnsaved, openFolderInCode, openInCode } from "./code.js";
+import { codeHasUnsaved, openFolderInCode, openInCode } from "./toolCatalog.js";
 import { looksLikeText } from "./codeLang.js";
 import { showBackgroundMenu, showEntryMenu } from "./contextmenu.js";
 import { confirmBox } from "./dialogs.js";

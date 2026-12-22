@@ -1,6 +1,6 @@
 // The Details panel on the right: a picture or text preview and the basic facts about the selection.
 import { call, rawUrl } from "./api.js";
-import { openFolderInCode, openInCode } from "./code.js";
+import { openFolderInCode, openInCode } from "./toolCatalog.js";
 import { looksLikeText } from "./codeLang.js";
 import { isSqliteFile, openInSqliteStudio } from "./dbFiles.js";
 import { showProperties } from "./extras.js";

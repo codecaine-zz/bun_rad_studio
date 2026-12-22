@@ -210,15 +210,37 @@ describe("the File Manager page is wired together correctly", () => {
       /\bsetTimeout\s*\(\s*["'`]/,
       /\bsetInterval\s*\(\s*["'`]/,
       /["'`]\s*javascript:/i,
-      /\bimport\s*\(/,
       /setAttribute\(\s*["']style["']/,
       /\.cssText\b/,
       /\bvoid\s+\w+\s*;/,
     ];
     const problems: string[] = [];
-    for (const [file, info] of modules)
+    for (const [file, info] of modules) {
       for (const re of banned)
         if (re.test(info.text)) problems.push(`${file}: ${re}`);
+      // Only allow static local module dynamic imports (`import("./tool.js")`) pointing to an existing UI file.
+      const checkDynamicImports = (node: any) => {
+        if (
+          ts.isCallExpression(node) &&
+          node.expression.kind === ts.SyntaxKind.ImportKeyword
+        ) {
+          const arg = node.arguments[0];
+          if (
+            node.arguments.length !== 1 ||
+            !arg ||
+            !ts.isStringLiteral(arg) ||
+            !/^\.\/[\w.-]+\.js$/.test(arg.text) ||
+            !existsSync(join(UI, arg.text.slice(2)))
+          ) {
+            problems.push(
+              `${file}: invalid dynamic import(${arg?.getText?.(info.sf) ?? ""})`,
+            );
+          }
+        }
+        ts.forEachChild(node, checkDynamicImports);
+      };
+      checkDynamicImports(info.sf);
+    }
     expect(problems).toEqual([]);
   });
 

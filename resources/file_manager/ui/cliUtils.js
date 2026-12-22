@@ -4,8 +4,8 @@ import { ApiError, call } from "./api.js";
 import { announce, h } from "./dom.js";
 import { toast } from "./menus.js";
 import { goTo, refresh } from "./nav.js";
-import { openPower, registerPowerTab } from "./power.js";
-import { emit, on, state } from "./state.js";
+import { registerPowerTab } from "./power.js";
+import { emit, state } from "./state.js";
 import { plural } from "./util.js";
 import { setWorkspace } from "./workspace.js";
 
@@ -849,8 +849,6 @@ function mount(root) {
     },
   };
 }
-
-on("open-cliutils-tool", (opts) => openPower("cliutils", opts));
 
 registerPowerTab({
   id: "cliutils",

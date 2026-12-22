@@ -46,15 +46,222 @@ import {
   summarizeCount,
 } from "./util.js";
 
-const PAGE = 500;
-/** pane -> { rows: key -> row element (for quick selection updates), renaming: { key, input } or null }. */
+const VIRTUAL_THRESHOLD = 200;
+const OVERSCAN_LINES = 12;
+const DEFAULT_VIEWPORT_PX = 640;
+const GROUP_HEADER_HEIGHT_PX = 34;
+/** pane -> { rows: Map, renaming: { key, input } | null, lastBucket, virtual }. */
 const views = new Map();
 
 function viewOf(pane) {
   if (!views.has(pane))
-    views.set(pane, { rows: new Map(), renaming: null, lastBucket: null });
+    views.set(pane, {
+      rows: new Map(),
+      renaming: null,
+      lastBucket: null,
+      virtual: null,
+      scrollRaf: 0,
+    });
 
   return views.get(pane);
+}
+
+function defaultLineHeight(viewMode) {
+  if (viewMode === "icons") return 116;
+  if (viewMode === "list") return 37;
+  const density = state.settings?.rowDensity || "comfortable";
+  if (density === "compact") return 28;
+  if (density === "spacious") return 44;
+  return 35;
+}
+
+function estimateCols(pane, viewMode) {
+  if (viewMode === "details") return 1;
+  const container = list(pane);
+  if (container && typeof getComputedStyle === "function") {
+    const gtc = getComputedStyle(container)?.gridTemplateColumns?.trim();
+    if (gtc && gtc !== "none" && !gtc.includes("(")) {
+      const tracks = gtc.split(/\s+/).filter(Boolean);
+      if (
+        tracks.length > 0 &&
+        tracks.every((t) => /^\d+(\.\d+)?px$/i.test(t))
+      ) {
+        return Math.max(1, tracks.length);
+      }
+    }
+  }
+  const wrap = part(pane, "wrap");
+  const w = wrap?.clientWidth || 0;
+  if (viewMode === "icons") {
+    return w > 0 ? Math.max(1, Math.floor((w - 24) / 132)) : 4;
+  }
+  return w > 0 ? Math.max(1, Math.floor((w - 20) / 256)) : 2;
+}
+
+function buildVirtualLayout(entries, groupBy, cols, lineHeight, headerHeight) {
+  const segments = [];
+  let y = 0;
+  let lastBucket = null;
+  let segStart = 0;
+  const flushItems = (endIdx) => {
+    const count = endIdx - segStart;
+    if (count <= 0) return;
+    const lines = Math.ceil(count / cols);
+    const height = lines * lineHeight;
+    segments.push({
+      type: "items",
+      start: segStart,
+      end: endIdx,
+      top: y,
+      lines,
+      height,
+    });
+    y += height;
+  };
+  for (let i = 0; i < entries.length; i++) {
+    const bucket = groupBucketFor(entries[i], groupBy);
+    if (bucket && bucket !== lastBucket) {
+      if (i > segStart) flushItems(i);
+      segments.push({
+        type: "header",
+        bucket,
+        top: y,
+        height: headerHeight,
+      });
+      y += headerHeight;
+      lastBucket = bucket;
+      segStart = i;
+    }
+  }
+  flushItems(entries.length);
+  return { totalHeight: y, segments };
+}
+
+function setSpacerHeight(spacer, px) {
+  if (!spacer) return;
+  const rounded = Math.max(0, Math.round(px));
+  spacer.hidden = rounded <= 0;
+  spacer.style.height = rounded > 0 ? `${rounded}px` : "";
+}
+
+function computeVirtualWindow(v, scrollTop, viewportHeight) {
+  const total = v.entries.length;
+  const topEdge = Math.max(0, scrollTop - OVERSCAN_LINES * v.lineHeight);
+  const bottomEdge = scrollTop + viewportHeight + OVERSCAN_LINES * v.lineHeight;
+  if (v.groupBy === "none" || !v.layout) {
+    const totalLines = Math.ceil(total / v.cols);
+    const firstLine = Math.max(0, Math.floor(topEdge / v.lineHeight));
+    const lastLine = Math.min(totalLines, Math.ceil(bottomEdge / v.lineHeight));
+    const start = firstLine * v.cols;
+    const end = Math.min(total, lastLine * v.cols);
+    return {
+      start,
+      end,
+      topSpacerPx: firstLine * v.lineHeight,
+      bottomSpacerPx: Math.max(0, (totalLines - lastLine) * v.lineHeight),
+    };
+  }
+  const { segments, totalHeight } = v.layout;
+  let lo = 0;
+  let hi = segments.length - 1;
+  let firstSeg = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (segments[mid].top + segments[mid].height >= topEdge) {
+      firstSeg = mid;
+      hi = mid - 1;
+    } else {
+      lo = mid + 1;
+    }
+  }
+  let start = 0;
+  let end = 0;
+  let topSpacerPx = 0;
+  let bottomSpacerPx = 0;
+  let foundStart = false;
+  for (let i = firstSeg; i < segments.length; i++) {
+    const seg = segments[i];
+    if (seg.top > bottomEdge && foundStart) {
+      bottomSpacerPx = Math.max(0, totalHeight - seg.top);
+      break;
+    }
+    if (seg.type === "items") {
+      const segBottom = seg.top + seg.height;
+      const lineFrom = Math.max(
+        0,
+        Math.floor((topEdge - seg.top) / v.lineHeight),
+      );
+      const lineTo = Math.min(
+        seg.lines,
+        Math.ceil((bottomEdge - seg.top) / v.lineHeight),
+      );
+      if (lineTo > lineFrom) {
+        const sIdx = seg.start + lineFrom * v.cols;
+        const eIdx = Math.min(seg.end, seg.start + lineTo * v.cols);
+        if (!foundStart) {
+          start = sIdx;
+          const headerBefore =
+            i > 0 && segments[i - 1].type === "header" && lineFrom === 0
+              ? segments[i - 1].top
+              : seg.top + lineFrom * v.lineHeight;
+          topSpacerPx = headerBefore;
+          foundStart = true;
+        }
+        end = eIdx;
+      }
+      if (segBottom > bottomEdge && foundStart) {
+        bottomSpacerPx = Math.max(
+          0,
+          totalHeight - (seg.top + lineTo * v.lineHeight),
+        );
+        break;
+      }
+    }
+  }
+  if (!foundStart) {
+    const tail = segments[segments.length - 1];
+    if (tail && tail.type === "items") {
+      start = Math.max(tail.start, tail.end - v.cols);
+      end = tail.end;
+    }
+    topSpacerPx = Math.max(0, totalHeight - v.lineHeight);
+    bottomSpacerPx = 0;
+  }
+  return { start, end, topSpacerPx, bottomSpacerPx };
+}
+
+function positionOfIndex(v, index) {
+  if (v.groupBy === "none" || !v.layout) {
+    const line = Math.floor(index / v.cols);
+    const top = line * v.lineHeight;
+    return { top, bottom: top + v.lineHeight };
+  }
+  for (const seg of v.layout.segments) {
+    if (seg.type === "items" && index >= seg.start && index < seg.end) {
+      const line = Math.floor((index - seg.start) / v.cols);
+      const top = seg.top + line * v.lineHeight;
+      return { top, bottom: top + v.lineHeight };
+    }
+  }
+  return { top: 0, bottom: v.lineHeight };
+}
+
+function clearBetweenSpacers(topSpacer, bottomSpacer) {
+  let node = topSpacer.nextSibling;
+  while (node && node !== bottomSpacer) {
+    const next = node.nextSibling;
+    node.remove();
+    node = next;
+  }
+}
+
+function makeSpacer(which) {
+  return h("div", {
+    class: "virtual-spacer",
+    dataset: { spacer: which },
+    "aria-hidden": "true",
+    hidden: true,
+  });
 }
 
 const part = (pane, name) => document.getElementById(pane.ids[name]);
@@ -173,7 +380,7 @@ export function makeListHead(id) {
   );
 }
 
-function makeRow(pane, entry, index, cutSet = undefined) {
+function makeRow(pane, entry, index, cutSet = undefined, totalCount = 0) {
   const cut =
     cutSet !== undefined
       ? Boolean(cutSet && cutSet.has(entry.path))
@@ -219,6 +426,12 @@ function makeRow(pane, entry, index, cutSet = undefined) {
       role: "option",
       id: `${pane.ids.row}-${index}`,
       "aria-selected": String(pane.selection.has(entry.path)),
+      ...(totalCount > 0
+        ? {
+            "aria-setsize": String(totalCount),
+            "aria-posinset": String(index + 1),
+          }
+        : {}),
       draggable: trash ? null : "true",
       dataset: {
         key: entry.path,
@@ -340,6 +553,7 @@ function buildRowsFragment(
   groupBy,
   cutSet,
   initialLastBucket = null,
+  totalCount = 0,
 ) {
   const frag = document.createDocumentFragment();
   let lastBucket = initialLastBucket;
@@ -362,80 +576,132 @@ function buildRowsFragment(
         );
       }
     }
-    frag.append(makeRow(pane, e, i, cutSet));
+    frag.append(makeRow(pane, e, i, cutSet, totalCount));
   }
   return { frag, lastBucket };
 }
 
-function appendMoreRows(pane, nextShown) {
-  const container = list(pane);
-  if (!container) return;
-  const view = viewOf(pane);
-  const entries = visibleEntries(pane);
-  const prevShown = pane.shown || 0;
-  const targetShown = Math.min(Math.max(nextShown, prevShown), entries.length);
-  if (targetShown <= prevShown || container.children.length === 0) {
-    pane.shown = targetShown;
-    renderList(pane);
-    return;
+function hideMoreFooter(container) {
+  const existing = moreHostFor(container, false);
+  if (existing) {
+    clear(existing);
+    existing.hidden = true;
   }
-  const trash = inTrash(pane);
-  const groupBy = !trash ? state.settings.groupBy || "none" : "none";
-  const cutSet = activeCutSet();
-  const { frag, lastBucket } = buildRowsFragment(
-    pane,
-    entries,
-    prevShown,
-    targetShown,
-    groupBy,
-    cutSet,
-    view.lastBucket,
-  );
-  pane.shown = targetShown;
-  view.lastBucket = lastBucket;
-  syncVisibleIcons(frag);
-  container.append(frag);
-  renderMoreFooter(pane, container, entries);
-  syncSelection(pane);
 }
 
-function renderMoreFooter(pane, container, entries) {
-  if (entries.length <= pane.shown) {
-    const existing = moreHostFor(container, false);
-    if (existing) {
-      clear(existing);
-      existing.hidden = true;
-    }
+export function updateVirtualWindow(pane = left, { force = false } = {}) {
+  const view = viewOf(pane);
+  const v = view.virtual;
+  if (!v || !v.active) return;
+  // Never destroy an open inline rename input while the user is typing.
+  if (view.renaming !== null) return;
+  const container = list(pane);
+  const wrap = part(pane, "wrap");
+  if (!container || !wrap) return;
+  const scrollTop = wrap.scrollTop || 0;
+  const viewportHeight = wrap.clientHeight || DEFAULT_VIEWPORT_PX;
+  const next = computeVirtualWindow(v, scrollTop, viewportHeight);
+  if (!force && next.start === v.start && next.end === v.end) {
+    setSpacerHeight(v.topSpacer, next.topSpacerPx);
+    setSpacerHeight(v.bottomSpacer, next.bottomSpacerPx);
     return;
   }
-  const host = moreHostFor(container, true);
-  if (!host) return;
-  host.hidden = false;
-  clear(host).append(
-    h(
-      "div",
-      { class: "more" },
-      h("span", {}, summarizeCount(entries.length, pane.shown)),
-      h(
-        "button",
-        {
-          type: "button",
-          class: "btn",
-          onclick: () => appendMoreRows(pane, pane.shown + PAGE),
-        },
-        `Show ${Math.min(PAGE, entries.length - pane.shown)} more`,
-      ),
-      h(
-        "button",
-        {
-          type: "button",
-          class: "btn",
-          onclick: () => appendMoreRows(pane, visibleEntries(pane).length),
-        },
-        "Show all",
-      ),
-    ),
-  );
+  const cutSet = activeCutSet();
+  const totalCount = v.entries.length;
+  const canSlide =
+    !force &&
+    v.groupBy === "none" &&
+    v.end > v.start &&
+    next.start < v.end &&
+    next.end > v.start;
+
+  if (canSlide) {
+    // Remove rows that scrolled out of the window.
+    for (let i = v.start; i < next.start; i++) {
+      const key = v.entries[i]?.path;
+      const row = key ? view.rows.get(key) : null;
+      if (row) {
+        row.remove();
+        view.rows.delete(key);
+      }
+    }
+    for (let i = next.end; i < v.end; i++) {
+      const key = v.entries[i]?.path;
+      const row = key ? view.rows.get(key) : null;
+      if (row) {
+        row.remove();
+        view.rows.delete(key);
+      }
+    }
+    // Insert rows entering at the top (right after topSpacer).
+    if (next.start < v.start) {
+      const { frag } = buildRowsFragment(
+        pane,
+        v.entries,
+        next.start,
+        v.start,
+        "none",
+        cutSet,
+        null,
+        totalCount,
+      );
+      syncVisibleIcons(frag);
+      v.topSpacer.after(frag);
+    }
+    // Insert rows entering at the bottom (right before bottomSpacer).
+    if (next.end > v.end) {
+      const { frag } = buildRowsFragment(
+        pane,
+        v.entries,
+        v.end,
+        next.end,
+        "none",
+        cutSet,
+        null,
+        totalCount,
+      );
+      syncVisibleIcons(frag);
+      v.bottomSpacer.before(frag);
+    }
+  } else {
+    view.rows.clear();
+    clearBetweenSpacers(v.topSpacer, v.bottomSpacer);
+    const { frag, lastBucket } = buildRowsFragment(
+      pane,
+      v.entries,
+      next.start,
+      next.end,
+      v.groupBy,
+      cutSet,
+      null,
+      totalCount,
+    );
+    view.lastBucket = lastBucket;
+    syncVisibleIcons(frag);
+    v.bottomSpacer.before(frag);
+  }
+  v.start = next.start;
+  v.end = next.end;
+  setSpacerHeight(v.topSpacer, next.topSpacerPx);
+  setSpacerHeight(v.bottomSpacer, next.bottomSpacerPx);
+  syncSelection(pane, { skipScroll: true });
+  emit("list-window", { pane: pane.side, start: next.start, end: next.end });
+}
+
+function scrollIndexIntoView(pane, index) {
+  const view = viewOf(pane);
+  const v = view.virtual;
+  const wrap = part(pane, "wrap");
+  if (!v || !v.active || !wrap) return;
+  const viewportHeight = wrap.clientHeight || DEFAULT_VIEWPORT_PX;
+  const pos = positionOfIndex(v, index);
+  const curTop = wrap.scrollTop || 0;
+  if (pos.top < curTop) {
+    wrap.scrollTop = Math.max(0, pos.top);
+  } else if (pos.bottom > curTop + viewportHeight) {
+    wrap.scrollTop = Math.max(0, pos.bottom - viewportHeight);
+  }
+  updateVirtualWindow(pane);
 }
 
 export function renderList(pane = left) {
@@ -447,11 +713,12 @@ export function renderList(pane = left) {
   const cols = Array.isArray(state.settings.columns)
     ? state.settings.columns
     : [];
+  const viewMode = state.settings.view || "details";
   const groupBy = !trash ? state.settings.groupBy || "none" : "none";
   view.rows.clear();
   view.renaming = null;
   view.lastBucket = null;
-  container.className = `view-${state.settings.view}${pane.search ? " searching" : ""}${trash ? " in-trash" : ""}${groupBy !== "none" ? " grouped" : ""}`;
+  container.className = `view-${viewMode}${pane.search ? " searching" : ""}${trash ? " in-trash" : ""}${groupBy !== "none" ? " grouped" : ""}`;
   container.dataset.cols = cols.join(",");
   container.setAttribute(
     "aria-label",
@@ -463,22 +730,76 @@ export function renderList(pane = left) {
           ? "Search results"
           : "Files and folders",
   );
-  const limit = pane.shown || PAGE;
-  pane.shown = Math.min(Math.max(limit, PAGE), entries.length);
+  pane.shown = entries.length;
+  hideMoreFooter(container);
   const cutSet = activeCutSet();
-  const { frag, lastBucket } = buildRowsFragment(
-    pane,
-    entries,
-    0,
-    pane.shown,
-    groupBy,
-    cutSet,
-    null,
-  );
-  view.lastBucket = lastBucket;
-  clear(container).append(frag);
-  syncVisibleIcons(container);
-  renderMoreFooter(pane, container, entries);
+
+  if (entries.length > VIRTUAL_THRESHOLD) {
+    const colCount = estimateCols(pane, viewMode);
+    const lineHeight = defaultLineHeight(viewMode);
+    const layout =
+      groupBy !== "none"
+        ? buildVirtualLayout(
+            entries,
+            groupBy,
+            colCount,
+            lineHeight,
+            GROUP_HEADER_HEIGHT_PX,
+          )
+        : null;
+    const topSpacer = makeSpacer("top");
+    const bottomSpacer = makeSpacer("bottom");
+    const v = {
+      active: true,
+      entries,
+      groupBy,
+      cols: colCount,
+      lineHeight,
+      headerHeight: GROUP_HEADER_HEIGHT_PX,
+      start: 0,
+      end: 0,
+      topSpacer,
+      bottomSpacer,
+      layout,
+    };
+    view.virtual = v;
+    const wrap = part(pane, "wrap");
+    const scrollTop = wrap?.scrollTop || 0;
+    const viewportHeight = wrap?.clientHeight || DEFAULT_VIEWPORT_PX;
+    const win = computeVirtualWindow(v, scrollTop, viewportHeight);
+    const { frag, lastBucket } = buildRowsFragment(
+      pane,
+      entries,
+      win.start,
+      win.end,
+      groupBy,
+      cutSet,
+      null,
+      entries.length,
+    );
+    view.lastBucket = lastBucket;
+    v.start = win.start;
+    v.end = win.end;
+    setSpacerHeight(topSpacer, win.topSpacerPx);
+    setSpacerHeight(bottomSpacer, win.bottomSpacerPx);
+    syncVisibleIcons(frag);
+    clear(container).append(topSpacer, frag, bottomSpacer);
+  } else {
+    view.virtual = null;
+    const { frag, lastBucket } = buildRowsFragment(
+      pane,
+      entries,
+      0,
+      entries.length,
+      groupBy,
+      cutSet,
+      null,
+      0,
+    );
+    view.lastBucket = lastBucket;
+    clear(container).append(frag);
+    syncVisibleIcons(container);
+  }
 
   const empty = part(pane, "empty");
   const [title, text] = emptyMessage(pane);
@@ -627,10 +948,21 @@ function updateHeaderSort(pane) {
 let pointerSelecting = false;
 
 /** Updates selected/focused marks without redrawing everything. */
-export function syncSelection(pane = left) {
+export function syncSelection(pane = left, { skipScroll = false } = {}) {
   const container = list(pane);
   if (!container) return;
-  const { rows } = viewOf(pane);
+  const view = viewOf(pane);
+  const { rows } = view;
+  let focused = pane.focusKey ? rows.get(pane.focusKey) : null;
+  if (!focused && pane.focusKey && !skipScroll && view.virtual?.active) {
+    const focusIdx = view.virtual.entries.findIndex(
+      (e) => e.path === pane.focusKey,
+    );
+    if (focusIdx >= 0) {
+      scrollIndexIntoView(pane, focusIdx);
+      focused = rows.get(pane.focusKey) ?? null;
+    }
+  }
   for (const [key, row] of rows) {
     const selected = pane.selection.has(key);
     const selStr = String(selected);
@@ -642,24 +974,11 @@ export function syncSelection(pane = left) {
     if (row.classList.contains("focused") !== isFocused)
       row.classList.toggle("focused", isFocused);
   }
-  let focused = pane.focusKey ? rows.get(pane.focusKey) : null;
-  if (!focused && pane.focusKey) {
-    const allEntries = visibleEntries(pane);
-    const focusIdx = allEntries.findIndex((e) => e.path === pane.focusKey);
-    if (focusIdx >= pane.shown) {
-      pane.shown = Math.min(
-        allEntries.length,
-        Math.ceil((focusIdx + 1) / PAGE) * PAGE,
-      );
-      renderList(pane);
-      return;
-    }
-  }
   if (focused) {
     if (container.getAttribute("aria-activedescendant") !== focused.id) {
       container.setAttribute("aria-activedescendant", focused.id);
     }
-    if (!pointerSelecting) {
+    if (!pointerSelecting && !skipScroll) {
       focused.scrollIntoView?.({ block: "nearest" });
     }
   } else if (container.hasAttribute("aria-activedescendant")) {
@@ -715,9 +1034,8 @@ export function beginRename(key, pane = left) {
   const entries = visibleEntries(pane);
   const index = entries.findIndex((e) => e.path === key);
   if (index < 0 || inTrash(pane)) return;
-  if (index >= pane.shown) {
-    pane.shown = index + 1;
-    renderList(pane);
+  if (!view.rows.get(key) && view.virtual?.active) {
+    scrollIndexIntoView(pane, index);
   }
   const row = view.rows.get(key);
   if (!row) return;
@@ -955,6 +1273,47 @@ export function wirePane(pane) {
     getPath: () => (isFolderView(pane) ? pane.location.path : null),
   });
 
+  // Virtualized scroll windowing (passive, rAF-throttled)
+  const onWrapScroll = () => {
+    const view = viewOf(pane);
+    if (!view.virtual?.active) return;
+    if (typeof requestAnimationFrame === "function") {
+      if (view.scrollRaf) return;
+      view.scrollRaf = requestAnimationFrame(() => {
+        view.scrollRaf = 0;
+        updateVirtualWindow(pane);
+      });
+    } else {
+      updateVirtualWindow(pane);
+    }
+  };
+  wrap.addEventListener("scroll", onWrapScroll, { passive: true });
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(() => {
+      const view = viewOf(pane);
+      const v = view.virtual;
+      if (!v || !v.active) return;
+      const viewMode = state.settings.view || "details";
+      const nextCols = estimateCols(pane, viewMode);
+      if (nextCols !== v.cols) {
+        v.cols = nextCols;
+        if (v.groupBy !== "none") {
+          v.layout = buildVirtualLayout(
+            v.entries,
+            v.groupBy,
+            nextCols,
+            v.lineHeight,
+            v.headerHeight,
+          );
+        }
+        updateVirtualWindow(pane, { force: true });
+      } else {
+        updateVirtualWindow(pane);
+      }
+    });
+    ro.observe(wrap);
+  }
+
   // Sorting by clicking the column headings (one setting, so both lists follow it)
   part(pane, "head")
     .querySelectorAll("[data-sort]")
@@ -1041,28 +1400,35 @@ export function iconsPerLine(pane = left) {
  * Uses primary-axis vertical distance plus weighted cross-axis horizontal distance on the adjacent visual row.
  */
 export function spatialVerticalTarget(pane = left, index = 0, dir = 1) {
+  const entries = visibleEntries(pane);
   const perLine = iconsPerLine(pane);
   if (state.settings.view === "details" || index < 0)
-    return index < 0 ? 0 : index + dir * perLine;
-  const rows = [...viewOf(pane).rows.values()];
-  const cur = rows[index];
-  if (!cur || rows.length < 2) return index + dir * perLine;
+    return index < 0
+      ? 0
+      : Math.max(0, Math.min(entries.length - 1, index + dir * perLine));
+  const rowMap = viewOf(pane).rows;
+  const rows = [...rowMap.values()];
+  const cur = entries[index] ? rowMap.get(entries[index].path) : null;
+  if (!cur || rows.length < 2)
+    return Math.max(0, Math.min(entries.length - 1, index + dir * perLine));
   const firstTop = rows[0].offsetTop;
-  if (rows.every((r) => r.offsetTop === firstTop)) return index + dir * perLine;
+  if (rows.every((r) => r.offsetTop === firstTop))
+    return Math.max(0, Math.min(entries.length - 1, index + dir * perLine));
   const curTop = cur.offsetTop;
   const curLeft = cur.offsetLeft;
   let bestIdx = -1;
   let bestScore = Infinity;
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i];
+  for (const r of rows) {
     const dy = (r.offsetTop - curTop) * dir;
     if (dy <= 0) continue;
     const dx = Math.abs(r.offsetLeft - curLeft);
     const score = dy * 1000 + dx;
     if (score < bestScore) {
       bestScore = score;
-      bestIdx = i;
+      bestIdx = Number(r.dataset.index);
     }
   }
-  return bestIdx >= 0 ? bestIdx : dir < 0 ? 0 : rows.length - 1;
+  return Number.isInteger(bestIdx) && bestIdx >= 0
+    ? bestIdx
+    : Math.max(0, Math.min(entries.length - 1, index + dir * perLine));
 }

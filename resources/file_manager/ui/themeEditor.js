@@ -7,6 +7,7 @@ import { debounce, h, iconFor } from "./dom.js";
 import { toast } from "./menus.js";
 import { saveSettings } from "./nav.js";
 import { emit, on, state } from "./state.js";
+import { markThemeEditorLoaded } from "./toolCatalog.js";
 import {
   applyPalette,
   applyUiImmersionProfiles,
@@ -8253,6 +8254,7 @@ export async function openEditor({ from = "", seedKey = "" } = {}) {
   }
 }
 
+markThemeEditorLoaded();
 on("theme-editor", (detail) => {
   openEditor(detail ?? {});
 });

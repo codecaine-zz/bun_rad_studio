@@ -435,7 +435,9 @@ describe("Codecaine File Manager — Built-In LM Studio Bionic AI Studio & Agent
 
     const indexHtml = await (await fetch(`${fmUrl}/`)).text();
     expect(indexHtml).toContain('id="viewbar-bionic"');
-    expect(indexHtml).toContain("/ui/bionic.css");
+    const catalogJs = await (await fetch(`${fmUrl}/ui/toolCatalog.js`)).text();
+    expect(catalogJs).toContain("/ui/bionic.css");
+    expect((await fetch(`${fmUrl}/ui/bionic.css`)).status).toBe(200);
 
     const bionicJs = await (await fetch(`${fmUrl}/ui/bionic.js`)).text();
     expect(bionicJs).toContain("registerPowerTab");

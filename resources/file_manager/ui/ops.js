@@ -11,7 +11,7 @@ import {
 } from "./dialogs.js";
 import { announce, h } from "./dom.js";
 import { toast } from "./menus.js";
-import { openInCode } from "./code.js";
+import { openInCode } from "./toolCatalog.js";
 import { hasNoExtension, isKnownTextName } from "./codeLang.js";
 import { openInEditor } from "./fileurl.js";
 import { reviewPlan } from "./planDialog.js";

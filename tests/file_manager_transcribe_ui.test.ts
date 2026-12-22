@@ -546,7 +546,8 @@ describe("Audio-to-Text AI Studio UI", () => {
       join(import.meta.dir, "..", "resources", "file_manager", "index.html"),
       "utf8",
     );
-    expect(html).toContain(
+    // transcribe.css is lazy-loaded via toolCatalog.js when the Audio to Text tab opens.
+    expect(html).not.toContain(
       '<link rel="stylesheet" href="/ui/transcribe.css" />',
     );
     expect(html.indexOf('id="viewbar-transcribe"')).toBeGreaterThan(
@@ -557,7 +558,20 @@ describe("Audio-to-Text AI Studio UI", () => {
       join(import.meta.dir, "..", "resources", "file_manager", "ui", "main.js"),
       "utf8",
     );
-    expect(mainJs).toContain('import "./transcribe.js";');
+    expect(mainJs).toContain('import "./toolCatalog.js";');
+    const catalogJs = readFileSync(
+      join(
+        import.meta.dir,
+        "..",
+        "resources",
+        "file_manager",
+        "ui",
+        "toolCatalog.js",
+      ),
+      "utf8",
+    );
+    expect(catalogJs).toContain('"/ui/transcribe.css"');
+    expect(catalogJs).toContain('import("./transcribe.js")');
 
     const css = readFileSync(
       join(

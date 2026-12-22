@@ -148,6 +148,13 @@ export const SI_METHODS: Record<string, SiMethodMeta> = {
     description: "Thunderbolt / USB4 buses, ports, UUIDs & link speeds",
     execute: async () => si.thunderbolt(),
   },
+  platformSecurity: {
+    name: "platformSecurity",
+    category: "Hardware & Baseboard",
+    description:
+      "Platform security posture: Secure Boot (incl. CA 2023), TPM / Apple security chip, DMA protection, SIP, SSV, VBS/HVCI, kernel lockdown & SELinux/AppArmor",
+    execute: async () => si.platformSecurity(),
+  },
 
   // 2. OS & Software Environment
   osInfo: {
@@ -2690,6 +2697,12 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         mouse: [{ name: "Studio Precision Trackpad", type: "Trackpad", vendor: "Studio", model: "0x02", serial: "🔒 [Protected / Masked]", connection: "internal" }],
         pci: [{ slot: "PCIe-0", type: "NVMe Controller", vendor: "Studio", model: "PCIe Gen4 x4", driver: "nvme" }],
         thunderbolt: [{ name: "Thunderbolt USB4 Bus 0", uuid: "🔒 [Protected / Masked]", bus: 0, type: "hub", speed: 120 }],
+        platformSecurity: {
+          secureBoot: { enabled: true, level: "full", setupMode: false, ca2023: true },
+          securityChip: { type: "apple-silicon", vendor: "Studio Silicon", model: "Studio Security Enclave", specVersion: "2.0", firmwareVersion: "sBoot-20457.61.4" },
+          dmaProtection: true,
+          os: { accessControl: { module: "", enabled: false, mode: "", policy: "" }, sip: true, ssv: true, vbs: null, hvci: null, lockdown: "" }
+        },
         npu: [{ vendor: "Studio", name: "Neural Accelerator", model: "Studio NPU 16-Core", cores: 16, driver: "ane" }],
         wifiInterfaces: [{ id: "Wi-Fi", networkInterface: "en0", model: "AirPort AX", vendor: "Studio", mac: "🔒 [Protected / Masked]" }],
         software: [{ name: "Bun RAD Studio", version: "1.6.13", installDate: "2026-12-19", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
@@ -2738,6 +2751,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         uuid: staticSnap.uuid,
         pci: staticSnap.pci,
         thunderbolt: staticSnap.thunderbolt,
+        platformSecurity: staticSnap.platformSecurity,
         osInfo: staticSnap.os,
         versions: staticSnap.versions,
         software: staticSnap.software,

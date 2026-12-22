@@ -3,7 +3,12 @@
 // all Power Tools & Studios, RAD File Templates, Color Tag filters, and View/Theme settings.
 import { ApiError, call } from "./api.js";
 import { openCalendarDialog } from "./chrome.js";
-import { openFolderInCode } from "./code.js";
+import {
+  canTranscribeWithAi,
+  isKindleReaderSupported,
+  isPhononSupported,
+  openFolderInCode,
+} from "./toolCatalog.js";
 import { canCompareText, showCompareTextFiles } from "./datacompare.js";
 import { openDialog } from "./dialogs.js";
 import { $, clear, h, iconForEntry } from "./dom.js";
@@ -21,8 +26,6 @@ import {
 import { showOperationHistory } from "./opHistory.js";
 import * as ops from "./ops.js";
 import { activePane, currentPath } from "./pane.js";
-import { isKindleReaderSupported, isPhononSupported } from "./phonon.js";
-import { canTranscribeWithAi } from "./transcribe.js";
 import { listPowerTabs, openPower } from "./power.js";
 import {
   KIND_CHIP_DEFS,
