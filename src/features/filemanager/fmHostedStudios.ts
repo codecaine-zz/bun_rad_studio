@@ -124,6 +124,11 @@ export const TOOL_WINDOW_APPS: Record<string, ToolWindowInfo> = {
     script: "file_manager_studio",
     args: ["--tool", "cliutils", "--max"],
   },
+  rad: {
+    id: "rad",
+    title: "RAD Utilities Studio",
+    script: "rad_studio",
+  },
   imagestudio: {
     id: "imagestudio",
     title: "Picture Tools",

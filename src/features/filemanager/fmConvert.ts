@@ -862,6 +862,7 @@ function stepFor(
         inputs.length > 0 &&
         (def.id === "aud-fade" ||
           def.id === "vid-fade" ||
+          def.id === "vid-contact-sheet" ||
           def.id === "media-studio")
       ) {
         probedDurationSeconds = await probeSecondsAsync(

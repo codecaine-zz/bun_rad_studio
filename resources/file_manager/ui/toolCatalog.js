@@ -573,6 +573,15 @@ export function wireToolCatalog() {
       load: () => import("./cliUtils.js"),
     },
     {
+      id: "rad",
+      label: "RAD Studio",
+      icon: "⚡",
+      tip: "Rapid Application Development hub: scaffold Bun 1.5 & SimpleGUI projects, explore 44 RAD modules + Bun 1.5 native recipes, and open directly in Code.",
+      group: "automate",
+      css: ["/ui/radStudio.css"],
+      load: () => import("./radStudio.js"),
+    },
+    {
       id: "tasks",
       label: "Tasks",
       icon: "📊",

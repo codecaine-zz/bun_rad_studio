@@ -618,6 +618,93 @@ async function convert(job: BuiltinJob): Promise<string> {
         skipped: made.skipped,
       });
     }
+    case "bun-image": {
+      const BunImage = (
+        Bun as unknown as {
+          Image?: new (data: Uint8Array) => {
+            metadata(): Promise<{
+              width?: number;
+              height?: number;
+              format?: string;
+            }>;
+            resize(w: number, h: number): any;
+            rotate(deg: number): any;
+            flip(): any;
+            flop(): any;
+            modulate(opts: { brightness?: number; saturation?: number }): any;
+            webp(opts?: { quality?: number }): { bytes(): Promise<Uint8Array> };
+            avif(opts?: { quality?: number }): { bytes(): Promise<Uint8Array> };
+            jpeg(opts?: { quality?: number }): { bytes(): Promise<Uint8Array> };
+            heic(opts?: { quality?: number }): { bytes(): Promise<Uint8Array> };
+            png(): { bytes(): Promise<Uint8Array> };
+          };
+        }
+      ).Image;
+      if (typeof BunImage !== "function") {
+        throw new ConvError(
+          "Native Bun.Image requires Bun 1.5 or newer. Use the ImageMagick actions instead.",
+        );
+      }
+      const bytes = await readInput(input);
+      const op = String(params.op || "convert");
+      const targetFmt = String(
+        params.to || str(o, "format", "webp"),
+      ).toLowerCase();
+      const quality = Math.max(10, Math.min(100, num(o, "quality", 85)));
+      try {
+        let img: any = new BunImage(bytes);
+        if (op === "resize") {
+          const meta = await img.metadata();
+          const w = Number(meta?.width ?? 0);
+          const h = Number(meta?.height ?? 0);
+          const maxPx = Math.max(16, Math.min(8192, num(o, "maxPx", 1280)));
+          const upscale = bool(o, "upscale", false);
+          if (w > 0 && h > 0 && (upscale || w > maxPx || h > maxPx)) {
+            const scale = maxPx / Math.max(w, h);
+            img = img.resize(
+              Math.max(1, Math.round(w * scale)),
+              Math.max(1, Math.round(h * scale)),
+            );
+          }
+        } else if (op === "transform") {
+          const action = str(o, "transform", "rot90");
+          if (action === "rot90") img = img.rotate(90);
+          else if (action === "rot180") img = img.rotate(180);
+          else if (action === "rot270") img = img.rotate(270);
+          else if (action === "flip-v") img = img.flip();
+          else if (action === "flip-h") img = img.flop();
+        } else if (op === "modulate") {
+          const brightness = Math.max(
+            0.1,
+            Math.min(3, num(o, "brightness", 100) / 100),
+          );
+          const saturation = Math.max(
+            0,
+            Math.min(3, num(o, "saturation", 0) / 100),
+          );
+          img = img.modulate({ brightness, saturation });
+        }
+        let encoded: Uint8Array;
+        if (targetFmt === "webp") encoded = await img.webp({ quality }).bytes();
+        else if (targetFmt === "avif")
+          encoded = await img.avif({ quality }).bytes();
+        else if (targetFmt === "jpg" || targetFmt === "jpeg")
+          encoded = await img.jpeg({ quality }).bytes();
+        else if (targetFmt === "heic")
+          encoded = await img.heic({ quality }).bytes();
+        else encoded = await img.png().bytes();
+        if (!encoded || encoded.byteLength === 0) {
+          throw new ConvError("Bun.Image returned an empty image.");
+        }
+        await writeNew(job.output, encoded);
+        return "Processed natively with Bun 1.5 Bun.Image (zero external tools required).";
+      } catch (err) {
+        if (err instanceof ConvError) throw err;
+        throw new ConvError(
+          `Bun.Image couldn't process this picture: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
     default:
       throw new ConvError("That conversion isn't known.");
   }

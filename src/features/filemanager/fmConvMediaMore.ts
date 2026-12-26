@@ -3,6 +3,8 @@
  * rules as fmConvMedia.ts: every command is a list of arguments, and every number has been range-checked by
  * `fmConvOptions.ts` before it gets here.
  */
+import { existsSync } from "fs";
+import { inspectMovStsd, splitMultiStsdMovToSegments } from "./fmMovRepair";
 import { optNum, optStr, parseTime } from "./fmConvOptions";
 import {
   AAC,
@@ -648,6 +650,263 @@ export const MORE_PICTURE_DEFS: ConvDef[] = [
         ),
       ],
       keywords: "combine collage before after merge join",
+    },
+  ),
+  // ── Bun 1.5 Native Zero-Install Picture Conversions (Built-in `Bun.Image`) ──
+  pic(
+    "img-bun-webp",
+    "Instant WebP (Built-in Bun 1.5)",
+    "Converts straight to WebP inside Bun 1.5 without installing ImageMagick.",
+    "webp",
+    "converted",
+    [
+      {
+        tool: "builtin",
+        builtin: { kind: "bun-image", params: { op: "convert", to: "webp" } },
+      },
+    ],
+    {
+      inputs: IMG_RASTER,
+      rejectSame: true,
+      options: [
+        numberOpt(
+          "quality",
+          "Quality",
+          "Higher is sharper and larger.",
+          10,
+          100,
+          85,
+          "%",
+        ),
+      ],
+      keywords: "webp instant fast builtin bun image zero install",
+    },
+  ),
+  pic(
+    "img-bun-avif",
+    "Instant AVIF (Built-in Bun 1.5)",
+    "Tiny modern AVIF pictures directly inside Bun 1.5 with nothing to install.",
+    "avif",
+    "converted",
+    [
+      {
+        tool: "builtin",
+        builtin: { kind: "bun-image", params: { op: "convert", to: "avif" } },
+      },
+    ],
+    {
+      inputs: IMG_RASTER,
+      rejectSame: true,
+      options: [
+        numberOpt(
+          "quality",
+          "Quality",
+          "Higher is sharper and larger.",
+          10,
+          100,
+          65,
+          "%",
+        ),
+      ],
+      keywords: "avif instant fast builtin bun image zero install",
+    },
+  ),
+  pic(
+    "img-bun-jpg",
+    "Instant JPG (Built-in Bun 1.5)",
+    "Converts straight to JPG inside Bun 1.5 without installing ImageMagick.",
+    "jpg",
+    "converted",
+    [
+      {
+        tool: "builtin",
+        builtin: { kind: "bun-image", params: { op: "convert", to: "jpg" } },
+      },
+    ],
+    {
+      inputs: IMG_RASTER,
+      rejectSame: true,
+      options: [
+        numberOpt(
+          "quality",
+          "Quality",
+          "Higher is sharper and larger.",
+          10,
+          100,
+          90,
+          "%",
+        ),
+      ],
+      keywords: "jpg jpeg instant fast builtin bun image zero install",
+    },
+  ),
+  pic(
+    "img-bun-png",
+    "Instant PNG (Built-in Bun 1.5)",
+    "Converts straight to lossless PNG inside Bun 1.5 without installing ImageMagick.",
+    "png",
+    "converted",
+    [
+      {
+        tool: "builtin",
+        builtin: { kind: "bun-image", params: { op: "convert", to: "png" } },
+      },
+    ],
+    {
+      inputs: IMG_RASTER,
+      rejectSame: true,
+      keywords: "png lossless instant fast builtin bun image zero install",
+    },
+  ),
+  pic(
+    "img-bun-heic",
+    "Instant HEIC (Built-in Bun 1.5)",
+    "Saves compact Apple HEIC pictures directly inside Bun 1.5 with nothing to install.",
+    "heic",
+    "converted",
+    [
+      {
+        tool: "builtin",
+        builtin: { kind: "bun-image", params: { op: "convert", to: "heic" } },
+      },
+    ],
+    {
+      inputs: IMG_RASTER,
+      rejectSame: true,
+      options: [
+        numberOpt(
+          "quality",
+          "Quality",
+          "Higher is sharper and larger.",
+          10,
+          100,
+          80,
+          "%",
+        ),
+      ],
+      keywords: "heic apple iphone instant fast builtin bun image zero install",
+    },
+  ),
+  pic(
+    "img-bun-resize",
+    "Instant resize to fit (Built-in Bun 1.5)",
+    "Resizes pictures proportionally and saves to WebP, JPG, PNG, or AVIF inside Bun 1.5.",
+    (o) => String(o.format || "webp"),
+    "resized",
+    [
+      {
+        tool: "builtin",
+        builtin: { kind: "bun-image", params: { op: "resize" } },
+      },
+    ],
+    {
+      inputs: IMG_RASTER,
+      options: [
+        numberOpt(
+          "maxPx",
+          "Longest edge",
+          "Fits inside this square without stretching.",
+          128,
+          4096,
+          1280,
+          "px",
+          16,
+        ),
+        choiceOpt(
+          "format",
+          "Output format",
+          "",
+          [
+            ["webp", "WebP (small web)"],
+            ["jpg", "JPG (universal)"],
+            ["png", "PNG (lossless)"],
+            ["avif", "AVIF (smallest)"],
+          ],
+          "webp",
+        ),
+        numberOpt(
+          "quality",
+          "Quality",
+          "Used for WebP, JPG, and AVIF.",
+          10,
+          100,
+          85,
+          "%",
+        ),
+      ],
+      keywords: "resize shrink scale instant builtin bun image",
+    },
+  ),
+  pic(
+    "img-bun-rotate",
+    "Instant rotate or mirror (Built-in Bun 1.5)",
+    "Turns or mirrors a picture inside Bun 1.5 without installing ImageMagick.",
+    "png",
+    "rotated",
+    [
+      {
+        tool: "builtin",
+        builtin: { kind: "bun-image", params: { op: "transform" } },
+      },
+    ],
+    {
+      inputs: IMG_RASTER,
+      options: [
+        choiceOpt(
+          "transform",
+          "Turn / mirror",
+          "",
+          [
+            ["rot90", "Rotate 90° right"],
+            ["rot180", "Turn upside down (180°)"],
+            ["rot270", "Rotate 90° left"],
+            ["flip-h", "Mirror left to right"],
+            ["flip-v", "Flip top to bottom"],
+          ],
+          "rot90",
+        ),
+      ],
+      keywords: "rotate flip mirror turn instant builtin bun image",
+    },
+  ),
+  pic(
+    "img-bun-modulate",
+    "Instant brightness, color & grayscale (Built-in Bun 1.5)",
+    "Turns a picture black-and-white or tunes brightness and saturation directly inside Bun 1.5.",
+    "png",
+    "adjusted",
+    [
+      {
+        tool: "builtin",
+        builtin: { kind: "bun-image", params: { op: "modulate" } },
+      },
+    ],
+    {
+      inputs: IMG_RASTER,
+      options: [
+        numberOpt(
+          "brightness",
+          "Brightness",
+          "100 keeps it unchanged.",
+          20,
+          200,
+          100,
+          "%",
+          5,
+        ),
+        numberOpt(
+          "saturation",
+          "Color saturation",
+          "0 is black and white; 100 keeps it.",
+          0,
+          250,
+          0,
+          "%",
+          5,
+        ),
+      ],
+      keywords:
+        "grayscale black white brightness color saturate instant builtin bun image",
     },
   ),
 ];
@@ -1341,6 +1600,441 @@ export const MORE_VIDEO_DEFS: ConvDef[] = [
       keywords: "podcast youtube music upload cover slideshow audiogram",
     },
   ),
+  // ── Creator Video Suite & Pure-TS Multi-Format QuickTime MOV YouTube Repair ──
+  vid(
+    "vid-fix-multiformat-mov",
+    "Repair merged QuickTime MOV for YouTube (fix green blocks)",
+    "Detects multi-format QuickTime merges (multiple video stsd entries), splits segments cleanly, and rebuilds a uniform YouTube-ready MP4 with zero green blocks.",
+    "mp4",
+    "Fixed for YouTube",
+    [
+      {
+        tool: "ffmpeg",
+        stage: true,
+        needs: "x264",
+        argv: (c) => {
+          const aspect = optStr(c.opts, "aspect") || "16x9";
+          const fps = optStr(c.opts, "fps") || "30";
+          const [w, h] =
+            aspect === "9x16"
+              ? [1080, 1920]
+              : aspect === "4k"
+                ? [3840, 2160]
+                : [1920, 1080];
+          const vf = `scale=${w}:${h}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p`;
+          const input = c.inputs[0]!;
+          if (existsSync(input) && inspectMovStsd(input).hasMultipleVideoStsd) {
+            const rawDir = c.tmpDir("mov_raw");
+            const encDir = c.tmpDir("mov_enc");
+            const segs = splitMultiStsdMovToSegments(input, rawDir);
+            if (segs.length >= 2) {
+              const audioOut = `${encDir}/audio.m4a`;
+              const steps: string[][] = [
+                [
+                  c.exe,
+                  ...BASE,
+                  "-i",
+                  `file:${input}`,
+                  "-vn",
+                  "-c:a",
+                  "aac",
+                  "-b:a",
+                  "256k",
+                  "-ar",
+                  "48000",
+                  "-ac",
+                  "2",
+                  `file:${audioOut}`,
+                ],
+              ];
+              const encoded: string[] = [];
+              segs.forEach((segPath, idx) => {
+                const segOut = `${encDir}/seg_${String(idx + 1).padStart(3, "0")}.mp4`;
+                encoded.push(segOut);
+                steps.push([
+                  c.exe,
+                  ...BASE,
+                  "-i",
+                  `file:${segPath}`,
+                  "-vf",
+                  vf,
+                  "-fps_mode",
+                  "cfr",
+                  "-r",
+                  fps,
+                  "-c:v",
+                  "libx264",
+                  "-preset",
+                  "medium",
+                  "-crf",
+                  "20",
+                  "-profile:v",
+                  "high",
+                  "-level:v",
+                  "4.2",
+                  "-g",
+                  String(Number(fps) * 2),
+                  "-bf",
+                  "2",
+                  "-pix_fmt",
+                  "yuv420p",
+                  "-video_track_timescale",
+                  "30000",
+                  "-an",
+                  `file:${segOut}`,
+                ]);
+              });
+              const concatBody = encoded
+                .map((p) => `file '${p.replace(/'/g, "'\\''")}'`)
+                .join("\n");
+              const concatFile = c.tmpFile("concat.txt", `${concatBody}\n`);
+              steps.push([
+                c.exe,
+                ...BASE,
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                concatFile,
+                "-i",
+                `file:${audioOut}`,
+                "-map",
+                "0:v:0",
+                "-map",
+                "1:a:0?",
+                "-c:v",
+                "copy",
+                "-c:a",
+                "copy",
+                ...FASTSTART,
+                `file:${c.output}`,
+              ]);
+              return steps;
+            }
+          }
+          return ff(
+            c,
+            [],
+            [
+              "-vf",
+              vf,
+              "-fps_mode",
+              "cfr",
+              "-r",
+              fps,
+              "-c:v",
+              "libx264",
+              "-preset",
+              "medium",
+              "-crf",
+              "20",
+              "-profile:v",
+              "high",
+              "-level:v",
+              "4.2",
+              "-pix_fmt",
+              "yuv420p",
+              "-video_track_timescale",
+              "30000",
+              ...AAC("256k"),
+              "-ar",
+              "48000",
+              "-ac",
+              "2",
+              ...FASTSTART,
+            ],
+          );
+        },
+      },
+    ],
+    {
+      inputs: exts("mov mp4 m4v"),
+      options: [
+        choiceOpt(
+          "aspect",
+          "Target canvas",
+          "",
+          [
+            ["16x9", "Horizontal 16:9 (1920 × 1080)"],
+            ["9x16", "Vertical Shorts / Reels 9:16 (1080 × 1920)"],
+            ["4k", "Horizontal 4K (3840 × 2160)"],
+          ],
+          "16x9",
+        ),
+        choiceOpt(
+          "fps",
+          "Frame rate",
+          "",
+          [
+            ["30", "30 fps (standard YouTube)"],
+            ["60", "60 fps (smooth motion)"],
+          ],
+          "30",
+        ),
+      ],
+      keywords:
+        "repair fix green blocks quicktime mov stsd youtube corrupt merge",
+    },
+  ),
+  vid(
+    "vid-webp-anim",
+    "Make an animated WebP loop",
+    "A crisp, tiny looping WebP animation — far sharper and smaller than GIF.",
+    "webp",
+    "loop",
+    [
+      ffEngine((c) => {
+        const start = c.opts.start ? parseTime(String(c.opts.start)) : null;
+        const len = optNum(c.opts, "length");
+        const w = optNum(c.opts, "width");
+        const fps = optStr(c.opts, "fps") || "15";
+        return ff(
+          c,
+          [...(start ? ["-ss", String(start)] : []), "-t", String(len)],
+          [
+            "-an",
+            "-vf",
+            `fps=${fps},scale=${w}:-1:flags=lanczos`,
+            "-c:v",
+            "libwebp",
+            "-loop",
+            "0",
+            "-q:v",
+            "72",
+            "-preset",
+            "default",
+          ],
+        );
+      }, "webp"),
+    ],
+    {
+      options: [
+        timeOpt("start", "Start", "Optional start time like 0:12."),
+        numberOpt("length", "Length", "", 1, 30, 6, "seconds"),
+        numberOpt("width", "Width", "", 240, 1280, 640, "pixels", 10),
+        choiceOpt(
+          "fps",
+          "Smoothness",
+          "",
+          [
+            ["10", "10 fps (smallest)"],
+            ["15", "15 fps (balanced)"],
+            ["20", "20 fps (smooth)"],
+          ],
+          "15",
+        ),
+      ],
+      keywords: "animated webp loop sticker gif modern",
+    },
+  ),
+  vid(
+    "vid-hevc",
+    "Convert to HEVC / H.265 MP4 (smaller 4K)",
+    "Saves ~40% space compared to H.264 while staying compatible with Apple devices.",
+    "mp4",
+    "hevc",
+    [
+      ffEngine(
+        (c) =>
+          ff(
+            c,
+            [],
+            [
+              "-c:v",
+              "libx265",
+              "-crf",
+              String(optNum(c.opts, "crf")),
+              "-preset",
+              "medium",
+              "-tag:v",
+              "hvc1",
+              "-pix_fmt",
+              "yuv420p",
+              ...AAC("160k"),
+              ...FASTSTART,
+            ],
+          ),
+        "x265",
+      ),
+    ],
+    {
+      options: [
+        numberOpt(
+          "crf",
+          "Quality (lower = sharper)",
+          "24–28 is ideal for HEVC.",
+          18,
+          34,
+          26,
+        ),
+      ],
+      keywords: "hevc h265 hvc1 apple compress 4k shrink",
+    },
+  ),
+  vid(
+    "vid-prores",
+    "Convert to Apple ProRes 422 (.mov for editing)",
+    "Smooth editing mezzanine format for Final Cut Pro, DaVinci Resolve, and Premiere.",
+    "mov",
+    "prores",
+    [
+      ffEngine((c) =>
+        ff(
+          c,
+          [],
+          [
+            "-c:v",
+            "prores_ks",
+            "-profile:v",
+            optStr(c.opts, "profile") || "2",
+            "-pix_fmt",
+            "yuv422p10le",
+            "-c:a",
+            "pcm_s16le",
+          ],
+        ),
+      ),
+    ],
+    {
+      options: [
+        choiceOpt(
+          "profile",
+          "ProRes tier",
+          "",
+          [
+            ["1", "ProRes 422 LT (smaller)"],
+            ["2", "ProRes 422 Standard"],
+            ["3", "ProRes 422 HQ (broadcast)"],
+          ],
+          "2",
+        ),
+      ],
+      keywords: "prores editing final cut resolve premiere mov mezzanine",
+    },
+  ),
+  vid(
+    "vid-contact-sheet",
+    "Make a video storyboard / thumbnail grid",
+    "Captures evenly spaced frames into one PNG contact sheet for quick review.",
+    "png",
+    "storyboard",
+    [
+      ffEngine((c) => {
+        const grid = optStr(c.opts, "grid") || "4x4";
+        const [cols, rows] = grid.split("x").map(Number);
+        const totalFrames = Math.max(1, (cols || 4) * (rows || 4));
+        const dur =
+          c.probedDurationSeconds && c.probedDurationSeconds > 1
+            ? c.probedDurationSeconds
+            : 60;
+        const rate = (totalFrames / dur).toFixed(6);
+        return ff(
+          c,
+          [],
+          [
+            "-vf",
+            `fps=${rate},scale=480:-1:flags=lanczos,tile=${cols || 4}x${rows || 4}:margin=6:padding=6`,
+            "-frames:v",
+            "1",
+          ],
+        );
+      }),
+    ],
+    {
+      options: [
+        choiceOpt(
+          "grid",
+          "Grid size",
+          "",
+          [
+            ["3x3", "3 × 3 (9 frames)"],
+            ["4x4", "4 × 4 (16 frames)"],
+            ["5x4", "5 × 4 (20 frames)"],
+          ],
+          "4x4",
+        ),
+      ],
+      keywords: "storyboard contact sheet thumbnails preview grid sheet",
+    },
+  ),
+  vid(
+    "vid-youtube-master",
+    "Master for YouTube or Shorts (-14 LUFS + faststart)",
+    "Normalizes loudness to YouTube's -14 LUFS spec, locks CFR frame rate, and adds faststart streaming metadata.",
+    "mp4",
+    "YouTube master",
+    [
+      ffEngine((c) => {
+        const layout = optStr(c.opts, "layout") || "1080p";
+        const [w, h] =
+          layout === "shorts"
+            ? [1080, 1920]
+            : layout === "4k"
+              ? [3840, 2160]
+              : [1920, 1080];
+        return ff(
+          c,
+          [],
+          [
+            "-vf",
+            `scale=${w}:${h}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p`,
+            "-fps_mode",
+            "cfr",
+            "-r",
+            "30",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "19",
+            "-profile:v",
+            "high",
+            "-af",
+            "loudnorm=I=-14:TP=-1.5:LRA=11",
+            "-ar",
+            "48000",
+            ...AAC("256k"),
+            ...FASTSTART,
+          ],
+        );
+      }, "x264"),
+    ],
+    {
+      options: [
+        choiceOpt(
+          "layout",
+          "Format",
+          "",
+          [
+            ["1080p", "YouTube 1080p (16:9)"],
+            ["shorts", "YouTube Shorts / Reels (9:16)"],
+            ["4k", "YouTube 4K (16:9)"],
+          ],
+          "1080p",
+        ),
+      ],
+      keywords: "youtube shorts reels tiktok master lufs loudnorm faststart",
+    },
+  ),
+  vid(
+    "vid-stabilize",
+    "Stabilize shaky handheld video",
+    "Smooths handheld camera jitter while keeping the original sound.",
+    "mp4",
+    "stabilized",
+    [
+      ffEngine(
+        (c) =>
+          ff(c, [], ["-vf", "deshake", ...H264, "-c:a", "copy", ...FASTSTART]),
+        "x264",
+      ),
+    ],
+    {
+      keywords: "stabilize deshake shaky handheld steady smooth",
+    },
+  ),
 ];
 
 const sndSame = (c: BuildContext) => sameCodec(extOfPath(c.inputs[0]!));
@@ -1659,5 +2353,148 @@ export const MORE_SOUND_DEFS: ConvDef[] = [
       options: [numberOpt("minutes", "Each part", "", 1, 600, 10, "minutes")],
       keywords: "split chunks segment pieces",
     },
+  ),
+  // ── Creator Audio Suite ──────────────────────────────────────────────────────
+  snd(
+    "aud-spectrogram",
+    "Draw a frequency spectrogram (.png)",
+    "Renders a high-resolution PNG showing sound frequencies over time.",
+    "png",
+    "spectrogram",
+    [
+      ffEngine((c) =>
+        ff(
+          c,
+          [],
+          [
+            "-lavfi",
+            `showspectrumpic=s=1400x560:color=${optStr(c.opts, "palette") || "intensity"}:legend=1`,
+            "-frames:v",
+            "1",
+          ],
+        ),
+      ),
+    ],
+    {
+      options: [
+        choiceOpt(
+          "palette",
+          "Color map",
+          "",
+          [
+            ["intensity", "Studio Intensity"],
+            ["fire", "Thermal Fire"],
+            ["cool", "Arctic Cyan"],
+          ],
+          "intensity",
+        ),
+      ],
+      keywords: "spectrogram spectrum frequency analyzer png chart",
+    },
+  ),
+  snd(
+    "aud-lufs-master",
+    "Master loudness for Streaming, Podcast or Broadcast (LUFS)",
+    "Evens out dynamics to exact industry EBU R128 loudness targets.",
+    (o) => String(o.format || "m4a"),
+    "mastered",
+    [
+      ffEngine((c) => {
+        const target = optStr(c.opts, "target") || "-14";
+        const fmt = optStr(c.opts, "format") || "m4a";
+        const codec =
+          fmt === "wav"
+            ? ["-c:a", "pcm_s24le"]
+            : fmt === "flac"
+              ? ["-c:a", "flac"]
+              : AAC("256k");
+        return ff(
+          c,
+          [],
+          [
+            "-vn",
+            "-af",
+            `loudnorm=I=${target}:TP=-1.5:LRA=11`,
+            "-ar",
+            "48000",
+            ...codec,
+          ],
+        );
+      }),
+    ],
+    {
+      options: [
+        choiceOpt(
+          "target",
+          "Loudness target",
+          "",
+          [
+            ["-14", "Spotify / YouTube (-14 LUFS)"],
+            ["-16", "Apple Podcasts (-16 LUFS)"],
+            ["-19", "Audiobook / Mono Voice (-19 LUFS)"],
+            ["-23", "Broadcast TV (-23 LUFS)"],
+          ],
+          "-14",
+        ),
+        choiceOpt(
+          "format",
+          "Output format",
+          "",
+          [
+            ["m4a", "M4A (AAC 256k)"],
+            ["wav", "WAV (Lossless 24-bit)"],
+            ["flac", "FLAC (Lossless)"],
+          ],
+          "m4a",
+        ),
+      ],
+      keywords: "master lufs loudness spotify youtube podcast acx broadcast",
+    },
+  ),
+  snd(
+    "aud-remove-pauses",
+    "Remove silent pauses inside a voice recording",
+    "Compacts podcasts, lectures, and voice notes by trimming long dead-air gaps inside the recording.",
+    "m4a",
+    "compact",
+    [
+      ffEngine((c) => {
+        const pauseSec = (optNum(c.opts, "pause") / 1000).toFixed(2);
+        return ff(
+          c,
+          [],
+          [
+            "-vn",
+            "-af",
+            `silenceremove=stop_periods=-1:stop_duration=${pauseSec}:stop_threshold=-38dB`,
+            ...AAC("160k"),
+          ],
+        );
+      }),
+    ],
+    {
+      options: [
+        numberOpt(
+          "pause",
+          "Trim pauses longer than",
+          "",
+          200,
+          2000,
+          450,
+          "ms",
+          50,
+        ),
+      ],
+      keywords: "silence pause gap dead air trim podcast lecture voice compact",
+    },
+  ),
+  snd(
+    "aud-alac",
+    "Convert to Apple Lossless (ALAC .m4a)",
+    "Bit-for-bit lossless audio inside an Apple-friendly .m4a container.",
+    "m4a",
+    "alac",
+    [ffEngine((c) => ff(c, [], ["-vn", "-c:a", "alac"]))],
+    { keywords: "alac apple lossless m4a hi-res" },
   ),
 ];

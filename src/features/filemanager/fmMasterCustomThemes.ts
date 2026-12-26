@@ -1451,7 +1451,7 @@ export interface FmBuiltinMasterThemeSpec {
  * Spans all 4 hardware tiers (`low`, `medium`, `high`, `ultra`) with an exact 7 Dark + 7 Light studio balance
  * and 100% WCAG AAA primary ink contrast + distinct semantic status tokens.
  */
-export const FM_BUILTIN_MASTER_THEME_SPECS: FmBuiltinMasterThemeSpec[] = [
+export const FM_CORE_MASTER_THEME_SPECS: FmBuiltinMasterThemeSpec[] = [
   // ── LOW TIER (0% GPU · Zero Blur · Static Studio Precision) ─────────────────
   {
     key: "ccfm_xdr_oled_slate",
@@ -2121,7 +2121,142 @@ export const FM_BUILTIN_MASTER_THEME_SPECS: FmBuiltinMasterThemeSpec[] = [
   },
 ];
 
-/** Validated `SimpleGUITheme` map of all 14 Codecaine File Manager Flagship Built-in Master Themes. */
+const GITHUB_VAULT_BUILTIN_META: Record<
+  string,
+  {
+    key: string;
+    group: FmBuiltinMasterThemeSpec["group"];
+    fallbackKey: string;
+  }
+> = {
+  "01_low_featherweight_eink_paper_daylight": {
+    key: "ccfm_featherweight_eink_daylight",
+    group: "Editors and classics",
+    fallbackKey: "ccfm_warm_archival_vellum",
+  },
+  "02_low_featherweight_oled_pitch_black": {
+    key: "ccfm_featherweight_oled_pitch_black",
+    group: "Editors and classics",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "03_low_featherweight_halloween_pumpkin_lite": {
+    key: "ccfm_featherweight_halloween_lite",
+    group: "Rare and beloved systems",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "04_low_featherweight_polar_ice_lite": {
+    key: "ccfm_featherweight_polar_ice_lite",
+    group: "Linux",
+    fallbackKey: "ccfm_nordic_fjord_twilight",
+  },
+  "05_medium_balanced_cupertino_sequoia_studio": {
+    key: "ccfm_balanced_cupertino_sequoia",
+    group: "macOS",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "06_medium_balanced_polar_nordic_frost_60fps": {
+    key: "ccfm_balanced_polar_nordic_frost",
+    group: "Linux",
+    fallbackKey: "ccfm_nordic_fjord_twilight",
+  },
+  "07_medium_balanced_autumn_halloween_lantern": {
+    key: "ccfm_balanced_autumn_lantern",
+    group: "Rare and beloved systems",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "08_medium_balanced_kyoto_matcha_botanical": {
+    key: "ccfm_balanced_kyoto_matcha",
+    group: "Editors and classics",
+    fallbackKey: "ccfm_warm_archival_vellum",
+  },
+  "09_high_tahoe_liquid_glass_pro": {
+    key: "ccfm_high_tahoe_liquid_glass_pro",
+    group: "macOS",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "10_high_polar_glacier_subzero": {
+    key: "ccfm_high_polar_glacier_subzero",
+    group: "Linux",
+    fallbackKey: "ccfm_nordic_fjord_twilight",
+  },
+  "11_high_cyberdeck_matrix_hud": {
+    key: "ccfm_high_cyberdeck_matrix_hud",
+    group: "Futuristic",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "12_high_sovereign_24k_gold_sapphire": {
+    key: "ccfm_high_sovereign_24k_gold",
+    group: "Futuristic",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "13_ultra_all_hallows_eve_6k_xdr": {
+    key: "ccfm_ultra_all_hallows_eve_6k",
+    group: "Futuristic",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "14_ultra_polar_aurora_borealis_6k": {
+    key: "ccfm_ultra_polar_aurora_6k",
+    group: "Linux",
+    fallbackKey: "ccfm_nordic_fjord_twilight",
+  },
+  "15_ultra_polar_daylight_glacier_6k": {
+    key: "ccfm_ultra_polar_daylight_6k",
+    group: "Linux",
+    fallbackKey: "ccfm_swiss_editorial_daylight",
+  },
+  "16_ultra_m4_liquid_titanium_6k": {
+    key: "ccfm_ultra_m4_liquid_titanium_6k",
+    group: "macOS",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "17_ultra_crimson_blood_moon_crypt": {
+    key: "ccfm_ultra_crimson_blood_moon",
+    group: "Futuristic",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "18_ultra_compiz_hellfire_forge_120hz": {
+    key: "ccfm_ultra_compiz_hellfire_120hz",
+    group: "Linux",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "19_ultra_bio_hazard_dali_screen_melt": {
+    key: "ccfm_ultra_bio_hazard_dali_melt",
+    group: "Futuristic",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+  "20_ultra_omega_pantheon_3099_singularity": {
+    key: "ccfm_ultra_omega_pantheon_3099",
+    group: "Futuristic",
+    fallbackKey: "ccfm_xdr_oled_slate",
+  },
+};
+
+/**
+ * All 20 Master Designer Custom Themes from `custom_themes/` promoted directly into
+ * the built-in File Manager catalog (`ccfm_*`) so users never need to import them manually.
+ */
+export const FM_GITHUB_VAULT_MASTER_THEME_SPECS: FmBuiltinMasterThemeSpec[] =
+  RAW_MASTER_ENTRIES.map((entry) => {
+    const meta = GITHUB_VAULT_BUILTIN_META[entry.slug]!;
+    return {
+      key: meta.key,
+      group: meta.group,
+      hardwareTier: entry.tier,
+      fallbackKey: meta.fallbackKey,
+      description: `${entry.summary} (Built-in GitHub Vault · ${entry.tier.toUpperCase()} tier)`,
+      draft: entry.draft,
+    };
+  });
+
+/**
+ * Complete built-in Flagship Master Theme catalog (14 Core Studio + 20 GitHub Vault = 34 themes).
+ */
+export const FM_BUILTIN_MASTER_THEME_SPECS: FmBuiltinMasterThemeSpec[] = [
+  ...FM_CORE_MASTER_THEME_SPECS,
+  ...FM_GITHUB_VAULT_MASTER_THEME_SPECS,
+];
+
+/** Validated `SimpleGUITheme` map of all 34 Codecaine File Manager Flagship Built-in Master Themes. */
 export const FM_BUILTIN_MASTER_THEMES: Record<string, SimpleGUITheme> =
   Object.fromEntries(
     FM_BUILTIN_MASTER_THEME_SPECS.map((spec) => {

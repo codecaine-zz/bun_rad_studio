@@ -206,13 +206,61 @@ export async function imagePreviewFor(
     const tmpTarget = nodePath.join(dir, `${key}.tmp.png`);
     try {
       // 1. Pure-TS decoder for fast, dependency-free conversion
+      let fileBuf: Buffer | null = null;
       if (st.size > 0 && st.size <= 64 * 1024 * 1024) {
-        const buf = await fsp.readFile(file);
-        const decoded = decodeImageToPngBuffer(buf, ext);
+        fileBuf = await fsp.readFile(file);
+        const decoded = decodeImageToPngBuffer(fileBuf, ext);
         if (decoded && decoded.length > 0) {
           await fsp.writeFile(target, decoded);
           await prune(dir).catch(() => {});
           return target;
+        }
+      }
+
+      // 1b. Bun 1.5 native Bun.Image in-process thumbnailer (zero external process spawn)
+      const BunImage = (
+        Bun as unknown as {
+          Image?: new (data: Uint8Array) => {
+            metadata(): Promise<{ width?: number; height?: number }>;
+            resize(
+              w: number,
+              h: number,
+            ): { png(): { bytes(): Promise<Uint8Array> } };
+            png(): { bytes(): Promise<Uint8Array> };
+          };
+        }
+      ).Image;
+      if (
+        typeof BunImage === "function" &&
+        fileBuf &&
+        fileBuf.length > 0 &&
+        /^(?:heic|heif|avif|webp|jpe?g|png|gif|tiff?|bmp)$/i.test(ext)
+      ) {
+        try {
+          const img = new BunImage(fileBuf);
+          const meta = await img.metadata();
+          const w = Number(meta?.width ?? 0);
+          const h = Number(meta?.height ?? 0);
+          const pipeline =
+            w > 0 && h > 0 && (w > THUMB_SIZE || h > THUMB_SIZE)
+              ? w >= h
+                ? img.resize(
+                    THUMB_SIZE,
+                    Math.max(1, Math.round((h * THUMB_SIZE) / w)),
+                  )
+                : img.resize(
+                    Math.max(1, Math.round((w * THUMB_SIZE) / h)),
+                    THUMB_SIZE,
+                  )
+              : img;
+          const pngBytes = await pipeline.png().bytes();
+          if (pngBytes && pngBytes.byteLength > 0) {
+            await fsp.writeFile(target, pngBytes);
+            await prune(dir).catch(() => {});
+            return target;
+          }
+        } catch {
+          // Fall through cleanly to external converters (ImageMagick, sips, ffmpeg).
         }
       }
 

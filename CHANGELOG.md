@@ -1,6 +1,21 @@
 # Changelog
 
-All notable changes. Version 1.6.14 is the forty-first release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12 and 1.6.13 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.15 is the forty-second release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13 and 1.6.14 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.15 (26 December 2026)
+
+### Added
+
+- **Codecaine File Manager Bun 1.5.0 Upgrade Pack (`src/features/filemanager/fmMasterCustomThemes.ts`, `fmThemes.ts`, `fmQuickLook.ts`, `fmDevManifest.ts`, `fmMovRepair.ts`, `fmConvBuiltin.ts`, `fmConvert.ts`, `fmConvMediaMore.ts`, `fmRadOps.ts`, `fmServer.ts`, `fmHostedStudios.ts`, `resources/file_manager/ui/themes.js`, `radStudio.js`, `radStudio.css`, `toolCatalog.js`, `power.js`).**
+  - **20 Built-In GitHub Custom Vault Themes:** Promoted all 20 Custom Vault themes (`ccfm_*`) into native built-in Master themes (`34` Master built-in themes / `358` total) so users get the full theme collection out of the box without importing external JSON files.
+  - **Bun 1.5.0 Native `Bun.Image` & `Bun.TOML` Support:** Added zero-install `Bun.Image` Quick Look thumbnailing and 8 built-in `img-bun-*` picture conversions (WebP, PNG, JPEG, AVIF, resize, grayscale, rotate, EXIF strip), plus native `Bun.TOML.parse` support in the dev manifest reader.
+  - **QuickTime Multi-`stsd` MOV YouTube Repair & Creator Media Presets:** Added pure-TypeScript multi-`stsd` QuickTime `.mov` repair (`vid-fix-multiformat-mov`) to fix green blocks/corrupted playback when uploading merged QuickTime clips to YouTube, along with 6 Creator Video presets and 4 Creator Audio presets.
+  - **Built-In `⚡ RAD Studio` Productivity Hub:** Added a dedicated lazy-loaded Power Tool tab with 5 Bun RAD scaffold templates, 8 Bun 1.5 native code recipes, live file-diff inspection, and quick launchers for 44 hosted RAD studio modules.
+
+### Changed
+
+- **Upgraded `systeminformation` to `v6.3.2` (`package.json`, `bun.lock`, `applications/system_studio.ts`).**
+  - Updated `systeminformation` from `^6.2.1` to `^6.3.2` and added `inodes`, `inodesUsed`, and `inodesUse` fields to the System Information Studio Pro demo `fsSize` fixture.
 
 ## 1.6.14 (22 December 2026)
 

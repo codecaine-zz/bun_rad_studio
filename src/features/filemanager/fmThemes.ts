@@ -918,7 +918,14 @@ function templateTierMeta(
         ? "ultra"
         : "high");
   return {
-    tier: explicitHwTier === "medium" ? "medium" : isUltra ? "ultra" : "medium",
+    tier:
+      explicitHwTier === "low"
+        ? "low"
+        : explicitHwTier === "medium"
+          ? "medium"
+          : isUltra
+            ? "ultra"
+            : "medium",
     hardwareTier: derivedHwTier,
     motion: fx.motion ?? "calm",
     ...(hasAtmo ? { atmosphere: fx.atmosphere } : {}),

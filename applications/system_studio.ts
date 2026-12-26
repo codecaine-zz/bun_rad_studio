@@ -2732,7 +2732,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         mem: { total: memTotal, free: memTotal - memUsed, used: memUsed, active: memUsed, available: memTotal - memUsed, buffers: 0, cached: 4294967296, slab: 0, swaptotal: 2147483648, swapused: 0, swapfree: 2147483648 },
         battery: [{ cycleCount: 42, isCharging: true, designedCapacity: 99600, maxCapacity: 98400, currentCapacity: 94500, voltage: 12.6, capacityUnit: "mWh", percent: 96, timeRemaining: null, acConnected: true, type: "Li-ion", model: "Studio Cell", manufacturer: "Studio Power", serial: "🔒 [Protected / Masked]" }],
         services: [{ name: "com.studio.telemetry", running: true, startmode: "auto", pids: [1001], cpu: 0.4, mem: 0.2 }],
-        fsSize: [{ fs: "/dev/disk1s1", type: "APFS", size: 1000000000000, used: 420000000000, available: 580000000000, use: 42.0, mount: "/", rw: true }],
+        fsSize: [{ fs: "/dev/disk1s1", type: "APFS", size: 1000000000000, used: 420000000000, available: 580000000000, use: 42.0, mount: "/", rw: true, inodes: 10000000, inodesUsed: 1250000, inodesUse: 12.5 }],
         fsStats: { rx: 500000000 + demoTick * 8192, wx: 320000000 + demoTick * 4096, tx: 820000000, rx_sec: 4096, wx_sec: 2048, tx_sec: 6144, ms: 10 },
         disksIO: { rIO: 12000 + demoTick * 3, wIO: 8400 + demoTick * 2, tIO: 20400 + demoTick * 5, rIO_sec: 12, wIO_sec: 8, tIO_sec: 20, rWaitTime: 0.2, wWaitTime: 0.1, tWaitTime: 0.3, rWaitPercent: 0.1, wWaitPercent: 0.1, tWaitPercent: 0.2, ms: 10 },
         wifiNetworks: [{ ssid: "Studio-Mesh-5G", bssid: "🔒 [Protected / Masked]", mode: "Infrastructure", channel: 36, frequency: 5180, signalLevel: -48, quality: 92, security: ["WPA3"], wpaFlags: [], rsnFlags: ["CCMP"] }],

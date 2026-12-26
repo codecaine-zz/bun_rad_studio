@@ -65,10 +65,57 @@ function splitList(body: string): string[] {
 
 const UNSAFE_TOML_KEY = new Set(["__proto__", "constructor", "prototype"]);
 
-/** Sections by dotted name (`[tool.poetry.dependencies]` -> "tool.poetry.dependencies"), each a map of key -> value. Never throws. */
+function toTomlLiteValue(v: unknown): TomlValue {
+  if (typeof v === "string" || typeof v === "number" || typeof v === "boolean")
+    return v;
+  if (Array.isArray(v)) return v.map((item) => String(item));
+  if (v && typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+function flattenTomlWithBun(
+  obj: Record<string, unknown>,
+  prefix: string,
+  out: Record<string, Record<string, TomlValue>>,
+): void {
+  if (!Object.prototype.hasOwnProperty.call(out, prefix)) out[prefix] = {};
+  const bucket = out[prefix]!;
+  for (const [k, v] of Object.entries(obj)) {
+    if (UNSAFE_TOML_KEY.has(k)) continue;
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      const next = prefix ? `${prefix}.${k}` : k;
+      if (UNSAFE_TOML_KEY.has(next)) continue;
+      // Preserve inline table values inside dependency maps (e.g. Cargo/Poetry) as strings AND flatten sub-tables.
+      bucket[k] = toTomlLiteValue(v);
+      flattenTomlWithBun(v as Record<string, unknown>, next, out);
+    } else if (v !== undefined && v !== null) {
+      bucket[k] = toTomlLiteValue(v);
+    }
+  }
+}
+
+/** Sections by dotted name (`[tool.poetry.dependencies]` -> "tool.poetry.dependencies"), each a map of key -> value. Uses native `Bun.TOML.parse` first with a forgiving fallback parser. Never throws. */
 export function parseTomlLite(
   text: string,
 ): Record<string, Record<string, TomlValue>> {
+  const nativeToml = (
+    Bun as unknown as { TOML?: { parse?: (s: string) => unknown } }
+  ).TOML;
+  if (
+    typeof nativeToml?.parse === "function" &&
+    text.length <= MAX_MANIFEST_BYTES
+  ) {
+    try {
+      const parsed = nativeToml.parse(text);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const out: Record<string, Record<string, TomlValue>> = { "": {} };
+        flattenTomlWithBun(parsed as Record<string, unknown>, "", out);
+        return out;
+      }
+    } catch {
+      // Partial or malformed TOML falls back to the forgiving line parser below.
+    }
+  }
   const out: Record<string, Record<string, TomlValue>> = { "": {} };
   let section = "";
   const lines = text.split("\n");

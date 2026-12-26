@@ -69,6 +69,7 @@ import {
   ensureCliUtilsFolder,
   findCliSourceRoot,
 } from "./fmCliUtils";
+import { radOperations } from "./fmRadOps";
 import { taskManagerOperations } from "./fmTaskManagerOps";
 import { sysinfoOperations } from "./fmSysinfoOps";
 import {
@@ -866,6 +867,7 @@ Object.assign(operations, downloadOperations);
 Object.assign(
   operations,
   cliUtilsOperations,
+  radOperations,
   taskManagerOperations,
   sysinfoOperations,
   PHONON_OPS,

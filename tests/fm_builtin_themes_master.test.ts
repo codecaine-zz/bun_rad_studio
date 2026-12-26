@@ -22,6 +22,8 @@ import {
   themeVars,
 } from "../src/features/filemanager/fmThemes";
 import {
+  FM_CORE_MASTER_THEME_SPECS,
+  FM_GITHUB_VAULT_MASTER_THEME_SPECS,
   MASTER_CUSTOM_THEMES,
   MASTER_CUSTOM_THEME_ENTRIES,
   FM_BUILTIN_MASTER_FALLBACKS,
@@ -56,14 +58,14 @@ import { state as uiState } from "../resources/file_manager/ui/state.js";
 const HEX_RE = /^#[0-9a-f]{6}$/;
 
 describe("Codecaine File Manager Master Built-in Themes & Palette Color Science", () => {
-  test("curates 14 studio-grade Flagship Master Built-in Themes balanced 7 Dark + 7 Light across all 4 hardware tiers", () => {
-    expect(FM_BUILTIN_MASTER_THEME_SPECS.length).toBe(14);
-    expect(Object.keys(FM_BUILTIN_MASTER_THEMES).length).toBe(14);
+  test("curates 34 studio-grade Flagship Master Built-in Themes (14 core 7 Dark + 7 Light + 20 GitHub Vault) across all 4 hardware tiers", () => {
+    expect(FM_CORE_MASTER_THEME_SPECS.length).toBe(14);
+    expect(FM_GITHUB_VAULT_MASTER_THEME_SPECS.length).toBe(20);
+    expect(FM_BUILTIN_MASTER_THEME_SPECS.length).toBe(34);
+    expect(Object.keys(FM_BUILTIN_MASTER_THEMES).length).toBe(34);
 
-    const darkSpecs = FM_BUILTIN_MASTER_THEME_SPECS.filter((s) => s.draft.dark);
-    const lightSpecs = FM_BUILTIN_MASTER_THEME_SPECS.filter(
-      (s) => !s.draft.dark,
-    );
+    const darkSpecs = FM_CORE_MASTER_THEME_SPECS.filter((s) => s.draft.dark);
+    const lightSpecs = FM_CORE_MASTER_THEME_SPECS.filter((s) => !s.draft.dark);
     expect(darkSpecs.length).toBe(7);
     expect(lightSpecs.length).toBe(7);
 

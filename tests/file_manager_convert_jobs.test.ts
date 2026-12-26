@@ -391,12 +391,12 @@ describe("the catalog", () => {
       for (const t of TOOL_IDS)
         expect(TOOLS[t].executables).not.toContain(gone);
     }
-    // ImageMagick is the only engine for pictures, ffmpeg the only one for video and sound
+    // ImageMagick is the engine for standard pictures; img-bun-* actions use built-in Bun.Image (zero install)
     for (const d of CATALOG.filter((x) => x.group === "Pictures"))
       expect(
         d.engines.map((e) => e.tool),
         d.id,
-      ).toEqual(["imagemagick"]);
+      ).toEqual(d.id.startsWith("img-bun-") ? ["builtin"] : ["imagemagick"]);
     for (const d of CATALOG.filter(
       (x) => x.group === "Video" || x.group === "Sound",
     ))
