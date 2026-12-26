@@ -662,13 +662,13 @@ describe("code/search", () => {
 
   test("a pattern that would run forever is stopped by the time limit, and the server stays responsive", async () => {
     const { work, op } = sandbox();
-    writeFileSync(join(work, "evil.txt"), `${"a".repeat(40)}!\n`.repeat(100));
+    writeFileSync(join(work, "evil.txt"), `${"a".repeat(48)}!\n`.repeat(1500));
     const started = Date.now();
     const r = await op("code/search", {
       root: work,
       query: "^(a+)+$",
       regex: true,
-      timeMs: 600,
+      timeMs: 400,
     });
     expect(r.timedOut).toBe(true);
     expect(Date.now() - started).toBeLessThan(5000);
