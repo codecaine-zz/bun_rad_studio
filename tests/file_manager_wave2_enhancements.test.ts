@@ -668,40 +668,51 @@ describe("Codecaine File Manager — Wave 2 Flagship Enhancements (Backend + Cro
 
         // 5. Quick Look Interactive Image Inspector Bar
         await openQuickLook(logoEntry);
-        await new Promise((r) => setTimeout(r, 80));
-        const inspector = doc.querySelector("[data-ql-img-inspector]");
-        expect(inspector).toBeTruthy();
-        const zoomInBtn = doc.querySelector(
-          "[data-ql-img-zoom-in]",
-        ) as HTMLButtonElement | null;
-        const rotRightBtn = doc.querySelector(
-          "[data-ql-img-rot-right]",
-        ) as HTMLButtonElement | null;
-        const flipHBtn = doc.querySelector(
-          "[data-ql-img-flip-h]",
-        ) as HTMLButtonElement | null;
-        const backdropBtn = doc.querySelector(
-          "[data-ql-img-backdrop]",
-        ) as HTMLButtonElement | null;
-        const qlImg = doc.querySelector(".ql-image") as HTMLImageElement | null;
-        const qlStage = doc.querySelector(
-          "[data-ql-img-stage]",
-        ) as HTMLElement | null;
+        try {
+          let inspector: Element | null = null;
+          for (let i = 0; i < 80; i++) {
+            inspector = doc.querySelector("[data-ql-img-inspector]");
+            if (inspector) break;
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          expect(inspector).toBeTruthy();
+          const zoomInBtn = doc.querySelector(
+            "[data-ql-img-zoom-in]",
+          ) as HTMLButtonElement | null;
+          const rotRightBtn = doc.querySelector(
+            "[data-ql-img-rot-right]",
+          ) as HTMLButtonElement | null;
+          const flipHBtn = doc.querySelector(
+            "[data-ql-img-flip-h]",
+          ) as HTMLButtonElement | null;
+          const backdropBtn = doc.querySelector(
+            "[data-ql-img-backdrop]",
+          ) as HTMLButtonElement | null;
+          const qlImg = doc.querySelector(
+            ".ql-image",
+          ) as HTMLImageElement | null;
+          const qlStage = doc.querySelector(
+            "[data-ql-img-stage]",
+          ) as HTMLElement | null;
 
-        zoomInBtn?.click();
-        rotRightBtn?.click();
-        flipHBtn?.click();
-        expect(qlImg?.style.transform).toContain("rotate(90deg) scale(-1, 1)");
-        expect(doc.querySelector("[data-ql-img-zoom-reset]")?.textContent).toBe(
-          "125%",
-        );
+          zoomInBtn?.click();
+          rotRightBtn?.click();
+          flipHBtn?.click();
+          expect(qlImg?.style.transform).toContain(
+            "rotate(90deg) scale(-1, 1)",
+          );
+          expect(
+            doc.querySelector("[data-ql-img-zoom-reset]")?.textContent,
+          ).toBe("125%");
 
-        expect(qlStage?.dataset.backdrop).toBe("grid");
-        backdropBtn?.click();
-        expect(qlStage?.dataset.backdrop).toBe("dark");
-        backdropBtn?.click();
-        expect(qlStage?.dataset.backdrop).toBe("light");
-        closeQuickLook();
+          expect(qlStage?.dataset.backdrop).toBe("grid");
+          backdropBtn?.click();
+          expect(qlStage?.dataset.backdrop).toBe("dark");
+          backdropBtn?.click();
+          expect(qlStage?.dataset.backdrop).toBe("light");
+        } finally {
+          closeQuickLook();
+        }
 
         // Clean up generated artifacts before testing next platform iteration
         await setNoteForPath(v1Entry.path, "");

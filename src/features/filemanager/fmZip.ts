@@ -102,8 +102,16 @@ class SafeWriter {
   }
   async finish(): Promise<void> {
     await new Promise<void>((resolve, reject) => {
-      this.stream.once("finish", () => resolve());
-      this.stream.once("error", reject);
+      if ((this.stream as any).closed) return resolve();
+      const done = (err?: Error) => {
+        this.stream.off("close", onClose);
+        this.stream.off("error", onError);
+        err ? reject(err) : resolve();
+      };
+      const onClose = () => done();
+      const onError = (err: Error) => done(err);
+      this.stream.once("close", onClose);
+      this.stream.once("error", onError);
       this.stream.end();
     });
     if (this.error) throw this.error;
