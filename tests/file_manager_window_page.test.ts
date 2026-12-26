@@ -544,8 +544,12 @@ describe("watching the window", () => {
 describe("the remembered-window message", () => {
   test("shown once, with the way back, the first time the window process says the mode switched", async () => {
     const f = { current: frame() };
+    let polls = 0;
     installDesktop({
-      poll: () => f.current,
+      poll: () => {
+        polls++;
+        return f.current;
+      },
       changed: () => ({
         ok: true,
         saved: true,
@@ -561,7 +565,7 @@ describe("the remembered-window message", () => {
       const reporter = ws.wireWindowState();
       expect(reporter).toBeTruthy();
       expect(ws.wireWindowState()).toBeNull(); // starting twice does nothing
-      await sleep(80);
+      await until(() => polls >= 2, "baseline poll");
       expect(toastText()).toBe("");
       f.current = frame({ x: 9, maximized: false });
       await until(() => toastText().includes("remembered"), "the message");

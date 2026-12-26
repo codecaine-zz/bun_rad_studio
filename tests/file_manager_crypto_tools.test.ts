@@ -78,9 +78,13 @@ describe("color converter (Bun.color)", () => {
     expect(value(convertColor("oklch(60% 0.2 30)"), "hex")).toBe("#de3e2d");
     const wide = convertColor("color(display-p3 1 0 0)");
     expect(wide.swatch).toBe("color(display-p3 1 0 0)");
-    expect(wide.notes.join(" ")).toMatch(/Not available for this color/);
     expect(wide.rows.some((x) => x.id === "css")).toBe(true);
-    expect(wide.rows.some((x) => x.id === "hex")).toBe(false);
+    // Bun 1.5+ gamut-maps display-p3 to sRGB hex/rgb/etc.; earlier Bun omitted sRGB-only forms with a note.
+    if (wide.rows.some((x) => x.id === "hex")) {
+      expect(value(wide, "hex")).toMatch(/^#[0-9a-f]{6}$/);
+    } else {
+      expect(wide.notes.join(" ")).toMatch(/Not available for this color/);
+    }
   });
 
   test("many named colors and hex shorthand round-trip through the hex form", () => {

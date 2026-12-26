@@ -55,7 +55,11 @@ let ql = null;
 
 export const quickLookIsOpen = () => ql !== null;
 
-on("close-quicklook", () => {
+const QL_UNSUB_SYM = Symbol.for("fm.quicklook.unsub");
+if (typeof globalThis[QL_UNSUB_SYM] === "function") {
+  globalThis[QL_UNSUB_SYM]();
+}
+const unsubCloseQuickLook = on("close-quicklook", () => {
   if (quickLookIsOpen()) closeQuickLook();
 });
 
@@ -1218,6 +1222,7 @@ function onKey(e) {
     return;
   }
   if (e.key === "Enter") {
+    e.stopImmediatePropagation?.();
     e.stopPropagation();
     e.preventDefault();
     return openCurrent();
@@ -1287,10 +1292,14 @@ function onKey(e) {
 }
 
 // ops.openPath asks for a look by event (it sits below this module).
-on("quicklook-open", (entry) => {
+const unsubOpenQuickLook = on("quicklook-open", (entry) => {
   closeQuickLook();
   openQuickLook(entry);
 });
+globalThis[QL_UNSUB_SYM] = () => {
+  unsubCloseQuickLook();
+  unsubOpenQuickLook();
+};
 
 /** Opens Quick Look on `entry` (default: the focused or first selected item of the active list). */
 export function openQuickLook(entry = null, pane = activePane()) {
