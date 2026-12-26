@@ -7,9 +7,10 @@ A high-performance Rapid Application Development (RAD) Visual IDE for **Bun** an
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org)
 [![RAD Designer](https://img.shields.io/badge/RAD%20Designer-Included-10b981?style=for-the-badge)](docs/API.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+[![YouTube Master Class](https://img.shields.io/badge/YouTube-Master%20Class%20%2829%3A22%29-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=RMGKb8xow34)
 [![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=flat-square&logo=paypal&logoColor=white)](https://paypal.me/codecaine81)
 
-> 📖 **Quick Links:** [📚 Documentation handbook](docs/index.md) • [🛠️ Developer handbook](docs/developer/handbook.md) • [🔒 Security](docs/security.md) • [🩺 Troubleshooting](docs/troubleshooting.md) • [📖 Glossary](docs/glossary.md) • [🍺 Homebrew Suite Guide](docs/HOMEBREW_SUITE_GUIDE.md) • [🗂️ File Manager](#codecaine-file-manager) • [⚡ Project Launcher](#-quick-start-clone-install--launch) • [Application User Guides](docs/userguides/README.md) • [API Specification](docs/API.md) • [SimpleGUI Manual](docs/SIMPLEGUI_API.md) • [Theme Gallery (76 Themes)](docs/THEMES.md) • [Interactive Demos](#3-run-interactive-feature-demos) • [Enterprise Applications](#-39-enterprise-production-workstations--utilities) • [Ecosystem Projects](#related-rad--gui-ecosystem-projects)
+> 📖 **Quick Links:** [🎬 YouTube Master Class (v1.6.16 Holiday Edition)](https://www.youtube.com/watch?v=RMGKb8xow34) • [📚 Documentation handbook](docs/index.md) • [🛠️ Developer handbook](docs/developer/handbook.md) • [🔒 Security](docs/security.md) • [🩺 Troubleshooting](docs/troubleshooting.md) • [📖 Glossary](docs/glossary.md) • [🍺 Homebrew Suite Guide](docs/HOMEBREW_SUITE_GUIDE.md) • [🗂️ File Manager](#codecaine-file-manager) • [⚡ Project Launcher](#-quick-start-clone-install--launch) • [Application User Guides](docs/userguides/README.md) • [API Specification](docs/API.md) • [SimpleGUI Manual](docs/SIMPLEGUI_API.md) • [Theme Gallery (76 Themes)](docs/THEMES.md) • [Interactive Demos](#3-run-interactive-feature-demos) • [Enterprise Applications](#-39-enterprise-production-workstations--utilities) • [Ecosystem Projects](#related-rad--gui-ecosystem-projects)
 
 ---
 
@@ -52,6 +53,36 @@ From a source checkout with [Bun](https://bun.sh) installed, run `.\build.cmd` i
 ## 🗂️ Featured: Codecaine File Manager
 
 **A friendly, safe file manager for macOS, Windows and Linux, with a whole workstation and arcade toolbox built in.** It looks after your files first (every delete can be undone, risky actions are explained in plain words) and then gives you the tools you would otherwise install ten programs for.
+
+> 🎬 **Watch the Complete v1.6.16 macOS Visual Master Class - Holiday Edition (`29:22`):** [**Codecaine File Manager v1.6.16 Full macOS Master Class (Every Feature & AI TTS)**](https://www.youtube.com/watch?v=RMGKb8xow34) - 22 chapters showcased in the Christmas Eve Nutcracker holiday theme with pure voice narration (no background music), a live Holiday Themes variety tour, real Text-to-Speech Read-Along demos (word-by-word Teleprompter, Book View & 1080p Read-Along MP4), Bun 1.5 `Bun.Image`/`Bun.TOML`, QuickTime MOV repair, ⚡ RAD Studio, Media Merge, 60 built-in games, Audio-to-Text, Ollama AI, LM Studio Bionic AI, 358 zero-blink built-in themes, and all 4 database studios. Pre-compiled binaries for macOS, Windows & Linux: [**GitHub Releases**](https://github.com/codecaine-zz/bun_rad_studio/releases).
+>
+> <details>
+> <summary>Jump to any chapter in the YouTube Master Class (22 chapters)</summary>
+>
+> - [`0:00`](https://www.youtube.com/watch?v=RMGKb8xow34&t=0s) Welcome - Codecaine File Manager v1.6.16
+> - [`0:37`](https://www.youtube.com/watch?v=RMGKb8xow34&t=37s) 01. The File Manager Window on macOS
+> - [`3:00`](https://www.youtube.com/watch?v=RMGKb8xow34&t=180s) 02. Moving Around, Folder Tabs & Tree
+> - [`4:26`](https://www.youtube.com/watch?v=RMGKb8xow34&t=266s) 03. Views, Color Tags, Quickbar & Palette
+> - [`5:58`](https://www.youtube.com/watch?v=RMGKb8xow34&t=358s) 04. Select, Create, Copy, Dual-Pane & Queue
+> - [`7:11`](https://www.youtube.com/watch?v=RMGKb8xow34&t=431s) 05. Recycle Bin, Review Plans, Graveyard & Zip
+> - [`8:25`](https://www.youtube.com/watch?v=RMGKb8xow34&t=505s) 06. Quick Look (Space), GIF Stepper & 500% Audio
+> - [`9:31`](https://www.youtube.com/watch?v=RMGKb8xow34&t=571s) 07. Details, Magic Bytes, Permissions & Lock
+> - [`10:48`](https://www.youtube.com/watch?v=RMGKb8xow34&t=648s) 08. Synced macOS Terminal & Headless CLI
+> - [`12:06`](https://www.youtube.com/watch?v=RMGKb8xow34&t=726s) 09. Native Bun.Image, MOV Repair & Actions
+> - [`13:26`](https://www.youtube.com/watch?v=RMGKb8xow34&t=806s) 10. Home, Split, Find, Replace & Compare
+> - [`14:50`](https://www.youtube.com/watch?v=RMGKb8xow34&t=890s) 11. Code Studio, .env Masking, Dev & Projects
+> - [`16:09`](https://www.youtube.com/watch?v=RMGKb8xow34&t=969s) 12. NEW v1.6.15 RAD Studio, CLI, Watch & Serve
+> - [`17:22`](https://www.youtube.com/watch?v=RMGKb8xow34&t=1042s) 13. Crypto, Secrets, IP, Network, QR & Clock
+> - [`18:38`](https://www.youtube.com/watch?v=RMGKb8xow34&t=1118s) 14. Task Manager & System Info v6.3.2 (80 APIs)
+> - [`19:42`](https://www.youtube.com/watch?v=RMGKb8xow34&t=1182s) 15. Image Studio, Media Studio & Media Merge
+> - [`21:03`](https://www.youtube.com/watch?v=RMGKb8xow34&t=1263s) 16. Media Deck (500%), Paint Studio & 60 Games
+> - [`22:00`](https://www.youtube.com/watch?v=RMGKb8xow34&t=1320s) 17. AI TTS Read-Along, Master Studio & Kindle Reader
+> - [`24:03`](https://www.youtube.com/watch?v=RMGKb8xow34&t=1443s) 18. Audio-to-Text, Ollama AI & Bionic AI
+> - [`25:18`](https://www.youtube.com/watch?v=RMGKb8xow34&t=1518s) 19. Holiday Themes, 358 Built-In Palettes & Settings
+> - [`27:01`](https://www.youtube.com/watch?v=RMGKb8xow34&t=1621s) 20. 4-Engine Databases Hub & SQLite Studio
+> - [`28:29`](https://www.youtube.com/watch?v=RMGKb8xow34&t=1709s) You Now Know Every Feature
+>
+> </details>
 
 | Browse, Folder Tabs, Color Tags & Preview                                                                                                               | Dual-Pane Commander (`F5` Copy / `F6` Move)                                                                                         |
 | :------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------- |

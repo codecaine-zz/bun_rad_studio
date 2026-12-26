@@ -67,14 +67,19 @@ function applySettings() {
   const s = state.settings;
   const root = document.documentElement;
   const desiredPalette = s.palette || effectiveAutoPalette();
+  let pendingPaletteSwitch = false;
   // While the theme editor shows a theme that isn't saved yet, the page keeps it.
   if (root.dataset.palette === "preview") {
     // nothing to change
   } else if (desiredPalette) {
-    if (root.dataset.palette !== desiredPalette) applyPalette(desiredPalette);
-    else applyUiImmersionProfiles();
-  } else if (root.dataset.palette) applyPalette("");
-  else {
+    if (root.dataset.palette !== desiredPalette) {
+      pendingPaletteSwitch = true;
+      void applyPalette(desiredPalette);
+    } else applyUiImmersionProfiles();
+  } else if (root.dataset.palette) {
+    pendingPaletteSwitch = true;
+    void applyPalette("");
+  } else {
     const prevTheme = root.dataset.theme || "";
     if (s.theme === "auto") delete root.dataset.theme;
     else root.dataset.theme = s.theme;
@@ -88,10 +93,14 @@ function applySettings() {
   const appEl = document.getElementById("app");
   if (appEl) appEl.dataset.density = s.rowDensity || "comfortable";
   $("#info").hidden = !s.showInfoPanel;
-  try {
-    applyAtmosphere();
-  } catch (err) {
-    console.warn("Atmosphere shader skipped:", err);
+  // When an async applyPalette() switch is in flight, paint()/clearPalette() calls applyAtmosphere()
+  // right after updating the new theme's CSS variables and data-fx-atmosphere attributes.
+  if (!pendingPaletteSwitch) {
+    try {
+      applyAtmosphere();
+    } catch (err) {
+      console.warn("Atmosphere shader skipped:", err);
+    }
   }
 }
 

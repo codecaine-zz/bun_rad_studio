@@ -24,6 +24,7 @@ import {
   randomTheme,
   recentThemes,
   redoThemeHistory,
+  resetThemeToFactoryNormal,
   shuffleSystemIconsKeepTheme,
   toggleCurrentThemeEffects,
   toggleKeepEffectsColorSwapMode,
@@ -111,15 +112,27 @@ export async function themeMenuItems() {
       await disableAllThemeAnimations({
         quiet: true,
         stripThemeEffects: true,
+        resetLocks: true,
         preserveLockedIcons: true,
       });
       await saveSettings({ palette: "", theme: value });
     },
   });
+  const fmtActiveBadge = (val, offVal = "off") =>
+    val && val !== offVal ? `ON: ${String(val).replace(/_/g, " ")}` : undefined;
   const items = [
     standard("auto", "Standard: follow my computer"),
     standard("light", "Standard light"),
     standard("dark", "Standard dark"),
+    {
+      label: "Reset everything to normal (default look)",
+      icon: "🔄",
+      shortcut: "Reset",
+      tip: "Clears all active themes, filters, Color-Vision guards, Kelvin tint, Chameleon folder accents, locked FX, and animations back to clean defaults.",
+      action: () => {
+        void resetThemeToFactoryNormal();
+      },
+    },
     { separator: true },
     {
       label:
@@ -193,7 +206,13 @@ export async function themeMenuItems() {
     {
       label: "3D Spinning Folders & Futuristic Flash 3000 (⌥9)",
       icon: "💿",
-      shortcut: "⌥9",
+      shortcut:
+        s.uiElementFx && s.uiElementFx !== "off" && s.uiElementFx !== "auto"
+          ? fmtActiveBadge(s.uiElementFx)
+          : "⌥9",
+      checked: Boolean(
+        s.uiElementFx && s.uiElementFx !== "off" && s.uiElementFx !== "auto",
+      ),
       tip: "Cycle High-End 120Hz 3D Spinning Folder Turntables, 2Advanced v3 Vector HUDs, Gyro Cube Matrices & Liquid Metal Morphs (Alt+9 / ⌥9).",
       action: () => {
         void cycleHighEnd3dFolderAnimation(1);
@@ -202,7 +221,8 @@ export async function themeMenuItems() {
     {
       label: "Cycle CRT / Cinema / Retro Screen Filter (⌥F)",
       icon: "📺",
-      shortcut: "⌥F",
+      shortcut: fmtActiveBadge(s.screenFilter) || "⌥F",
+      checked: Boolean(s.screenFilter && s.screenFilter !== "off"),
       tip: "Cycle built-in CRT Trinitron, Green/Amber Phosphor, 1999 VHS, Game Boy DMG, Cyber NVG, Matrix & Thermal Screen Filters (Alt+F / ⌥F).",
       action: () => {
         void cycleScreenFilter(1);
@@ -220,6 +240,12 @@ export async function themeMenuItems() {
     {
       label: "Cycle Dual-Pane Active Focus Spotlight",
       icon: "🧭",
+      shortcut: fmtActiveBadge(s.dualPaneFocusMode, "spotlight"),
+      checked: Boolean(
+        s.dualPaneFocusMode &&
+        s.dualPaneFocusMode !== "spotlight" &&
+        s.dualPaneFocusMode !== "off",
+      ),
       tip: "Cycle Dual-Pane Source vs. Target Active Focus Spotlight modes (Spotlight, Neon Rim, Dim Inactive, Source/Target Badges, Off).",
       action: () => {
         void cycleDualPaneFocusMode(1);
@@ -228,6 +254,10 @@ export async function themeMenuItems() {
     {
       label: "Cycle Chameleon Folder Mood (Auto-Accent)",
       icon: "🦎",
+      shortcut: fmtActiveBadge(s.chameleonFolderMode),
+      checked: Boolean(
+        s.chameleonFolderMode && s.chameleonFolderMode !== "off",
+      ),
       tip: "Cycle Chameleon Folder Mood (Auto-Detect by Folder Contents, Code, Media, Data & AI, Docs, Archives, Security Vault, Off).",
       action: () => {
         void cycleChameleonFolderMood(1);
@@ -236,6 +266,10 @@ export async function themeMenuItems() {
     {
       label: "Cycle Smart Zero-Watt Power Governor",
       icon: "🔋",
+      shortcut: fmtActiveBadge(s.zeroWattGovernorMode, "auto"),
+      checked: Boolean(
+        s.zeroWattGovernorMode && s.zeroWattGovernorMode !== "auto",
+      ),
       tip: "Cycle Smart Unfocused Window & Battery Zero-Watt Governor (Smart Auto Pause on Blur, Always 120Hz, Battery Eco Saver).",
       action: () => {
         void cycleZeroWattGovernorMode(1);
@@ -244,6 +278,8 @@ export async function themeMenuItems() {
     {
       label: "Cycle Kelvin White-Point & OLED Mastering",
       icon: "🌡️",
+      shortcut: fmtActiveBadge(s.colorTempMode, "neutral_6500k"),
+      checked: Boolean(s.colorTempMode && s.colorTempMode !== "neutral_6500k"),
       tip: "Cycle Color-Temperature Mastering across 2700K Candlelight, 3500K Golden Hour, 4300K Warm Halogen, 5000K D50 Print, 6500K D65 Neutral, 7500K Cyber Cool, 9300K Trinitron & True OLED Pitch-Black.",
       action: () => {
         void cycleColorTempMode(1);
@@ -252,6 +288,8 @@ export async function themeMenuItems() {
     {
       label: "Cycle Color-Vision & AAA Contrast Guard",
       icon: "👁️‍🗨️",
+      shortcut: fmtActiveBadge(s.colorVisionMode),
+      checked: Boolean(s.colorVisionMode && s.colorVisionMode !== "off"),
       tip: "Cycle Daltonism-Safe & WCAG AAA High-Contrast Vision Modes (Protanopia Safe, Deuteranopia Safe, Tritanopia Safe, Monochromacy, WCAG AAA 7:1 High-Contrast, Standard Vision).",
       action: () => {
         void cycleColorVisionMode(1);

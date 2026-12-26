@@ -488,12 +488,35 @@ export function themeVars(theme: SimpleGUITheme): ThemeVars {
     contrastRatio(fg, bg) >= 4.5 && contrastRatio(fg, panel) >= 4.5;
   const baseSurfaces = [bg, bg2, bg3, panel, surfaceElevated, surfaceSunken];
   let text = readablePreferred(fg, baseSurfaces, 7, 4.5);
-  let hover = over(panel, text, dark ? 0.1 : 0.085);
-  if (hover === panel) hover = nudgeRgb(panel, dark ? 8 : -8);
+  const pickHover = () => {
+    let h = over(panel, text, dark ? 0.1 : 0.085);
+    if (h === panel) h = nudgeRgb(panel, dark ? 8 : -8);
+    // Ensure --hover is clearly visible on --bg (the #list surface) as well as --panel.
+    if (contrastRatio(h, bg) < 1.085) {
+      h = over(bg, text, dark ? 0.125 : 0.105);
+      if (h === panel || contrastRatio(h, panel) < 1.045) {
+        h = over(bg, text, dark ? 0.165 : 0.145);
+      }
+      if (contrastRatio(h, bg) < 1.085) {
+        const toward =
+          contrastRatio("#ffffff", bg) >= contrastRatio("#000000", bg)
+            ? "#ffffff"
+            : "#000000";
+        for (let step = 1; step <= 10; step++) {
+          const cand = over(bg, toward, 0.08 + step * 0.025);
+          if (contrastRatio(cand, bg) >= 1.085 && cand !== panel) {
+            h = cand;
+            break;
+          }
+        }
+      }
+    }
+    return h;
+  };
+  let hover = pickHover();
   for (let i = 0; i < 3; i++) {
     text = readablePreferred(text, [...baseSurfaces, hover], 7, 4.5);
-    hover = over(panel, text, dark ? 0.1 : 0.085);
-    if (hover === panel) hover = nudgeRgb(panel, dark ? 8 : -8);
+    hover = pickHover();
   }
 
   const rawBorder =
@@ -518,8 +541,43 @@ export function themeVars(theme: SimpleGUITheme): ThemeVars {
   const accentSoft = over(panel, accent, dark ? 0.2 : 0.13);
   const focusRing = readable(accent, [bg, panel], 3);
   let selected = over(bg, accent, dark ? 0.28 : 0.24);
-  if (selected === hover || selected === panel) {
-    selected = over(bg, accent, dark ? 0.34 : 0.29);
+  if (
+    selected === hover ||
+    selected === panel ||
+    contrastRatio(selected, bg) < 1.2 ||
+    contrastRatio(selected, hover) < 1.09
+  ) {
+    for (const alpha of dark
+      ? [0.34, 0.38, 0.42, 0.46, 0.5]
+      : [0.29, 0.33, 0.36, 0.4, 0.45]) {
+      const cand = over(bg, accent, alpha);
+      selected = cand;
+      if (
+        cand !== hover &&
+        cand !== panel &&
+        contrastRatio(cand, bg) >= 1.2 &&
+        contrastRatio(cand, hover) >= 1.09
+      ) {
+        break;
+      }
+    }
+    if (
+      contrastRatio(selected, bg) < 1.2 ||
+      contrastRatio(selected, hover) < 1.09
+    ) {
+      for (const alpha of [0.22, 0.28, 0.34, 0.4]) {
+        const cand = over(selected, text, alpha * 0.5);
+        if (
+          cand !== hover &&
+          cand !== panel &&
+          contrastRatio(cand, bg) >= 1.2 &&
+          contrastRatio(cand, hover) >= 1.09
+        ) {
+          selected = cand;
+          break;
+        }
+      }
+    }
   }
   const selectedText = readablePreferred(text, [selected], 7, 4.5);
   let muted = readablePreferred(

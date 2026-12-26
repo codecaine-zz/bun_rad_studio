@@ -221,16 +221,26 @@ async function defaultLaunch(
   });
 }
 
-/** A path from a client: must be a non-empty string without null characters and absolute for this platform. */
+/** A path from a client: must be a non-empty string without null characters and absolute for this platform. Leading `~` / `~/` expands against `ctx.home`. */
 export function absolutePath(ctx: FmContext, input: unknown): string {
   if (typeof input !== "string" || !input.trim())
     throw new FmError("BAD_PATH", "No location was given.");
   if (input.includes("\0"))
     throw new FmError("BAD_PATH", "That location isn't valid.");
   const p = pathForSample(ctx.platform, input, ctx.home, ctx.dataDir);
-  if (!p.isAbsolute(input))
+  let expanded = input;
+  if (ctx.home) {
+    if (expanded === "~") expanded = ctx.home;
+    else if (
+      expanded.startsWith("~/") ||
+      (ctx.platform === "win32" && expanded.startsWith("~\\"))
+    ) {
+      expanded = p.join(ctx.home, expanded.slice(2));
+    }
+  }
+  if (!p.isAbsolute(expanded))
     throw new FmError("BAD_PATH", "That location isn't a full path.");
-  return p.resolve(input);
+  return p.resolve(expanded);
 }
 
 /** Returns `nodePath.win32` or `nodePath.posix` matching the context's target platform. */

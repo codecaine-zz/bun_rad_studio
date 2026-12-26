@@ -1,7 +1,7 @@
 cask "codecaine-file-manager" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.6.15"
+  version "1.6.16"
   sha256 arm:   "f15e1eee929da4bb33a24e847b7b4029d6c79b5a6fc9349a0fe30220fce4a0d1",
          intel: "53837608d388fddf9fb273bcae70e214b3c989793a4c8b3dbce26576fb7b02b5"
 

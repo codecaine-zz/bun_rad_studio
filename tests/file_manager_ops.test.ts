@@ -121,6 +121,16 @@ describe("absolutePath", () => {
     for (const bad of ["", "   ", "relative/path", "a\0b", 5, null, undefined])
       expect(() => absolutePath(ctx, bad as any)).toThrow();
   });
+
+  test("expands leading ~ and ~/ against ctx.home while rejecting ~otheruser", () => {
+    const { ctx } = sandbox();
+    expect(absolutePath(ctx, "~")).toBe(ctx.home);
+    expect(absolutePath(ctx, "~/sub/file.ts")).toBe(
+      join(ctx.home, "sub", "file.ts"),
+    );
+    expect(() => absolutePath(ctx, "~otheruser/foo")).toThrow(/full path/);
+    expect(() => absolutePath(ctx, "relative/path")).toThrow(/full path/);
+  });
 });
 
 describe("listFolder", () => {

@@ -76,6 +76,8 @@ youtube_production/assets/
 youtube_production/voice_samples/
 youtube_production/tutorial/
 youtube_production/*.mp4
+youtube_production/*.srt
+youtube_production/*.vtt
 
 youtube_production/file_manager_tutorial/
 youtube_production/designer_tutorial/
@@ -99,6 +101,8 @@ youtube_production/phonon_voice_reader_short/
 youtube_production/ai_complete_tutorial/
 youtube_production/mac_ultra_everything_zoey_short/
 youtube_production/kindle_macos_demo/
+youtube_production/cfm_masterclass_v1615/
+youtube_production/cfm_masterclass_v1616/
 youtube_production/*.png
 
 # Local User Recorded AI Voices & Private Voice Cloning Data (never upload to GitHub)

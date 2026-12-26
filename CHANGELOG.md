@@ -1,6 +1,23 @@
 # Changelog
 
-All notable changes. Version 1.6.15 is the forty-second release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13 and 1.6.14 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.16 is the forty-third release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14 and 1.6.15 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.16 (26 December 2026)
+
+### Fixed
+
+- **Built-In Theme Engine Production Overhaul & Zero-Blink Selection (`src/features/filemanager/fmThemes.ts`, `resources/file_manager/ui/atmosphereCatalog.js`, `main.js`, `style.css`, `themeEffects.css`, `themeMenu.js`, `themes.js`, `tests/file_manager_themes_live_qa.test.ts`).**
+  - Fixed `--hover` and `--selected` contrast across all 358 built-in light and dark themes, added 6 missing atmosphere aliases, and added missing `data-font-profile`, `data-corner-profile`, `data-icon-glow`, and `data-fx-cursor` rules.
+  - Made theme switches atomic via `html.fm-theme-switching` with cached payload fetching and immediate `applyAtmosphere()` sync inside `paint()` / `clearPalette()`, eliminating hover/selection blinking in Plain and `data-vision-mode` / `data-screen-filter` views.
+  - Added one-click `resetThemeToFactoryNormal()` ("Reset everything to normal (default look)") and active status badges in the Themes menu, plus a redesigned compact `#fm-quick-cycle-hud` with pinned `Reset`, `Done (Esc)`, and close controls.
+  - Added live headless Chrome QA suite `tests/file_manager_themes_live_qa.test.ts` validating visual stability and controls across Plain, Dark Ultra, Light Master, and Quick-Switcher modes.
+- **Native Home Tilde (`~` / `~/...`) Expansion in `absolutePath()` (`src/features/filemanager/fmCore.ts`, `tests/file_manager_ops.test.ts`).**
+  - Expanded leading `~` and `~/` (and `~\` on Windows) against `ctx.home` across backend file manager tools (`Find`, `Replace`, `Compare`, `Convert`, `Actions`, `Phonon`, `Serve`, `Dev`) while continuing to reject `~otheruser` and relative paths with `BAD_PATH`.
+
+### Changed
+
+- **Rebuilt macOS Visual Master Class YouTube Tutorial (Holiday Edition, `v1.6.16`).**
+  - Set the workspace showcase to the Christmas Eve Nutcracker holiday theme (`holiday_christmas_nutcracker_hearth`), added a multi-holiday theme showcase tour, added live Phonon Text-to-Speech Read-Along demos (word-by-word Teleprompter, Book View, and exported 1080p `.MP4`), removed background music for pure voice narration + live TTS audio, and verified zero UI error toasts via full-frame Apple Vision OCR.
 
 ## 1.6.15 (26 December 2026)
 

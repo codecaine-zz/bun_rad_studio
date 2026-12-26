@@ -2084,11 +2084,11 @@ export function ensureDistortionSvgFilters() {
       id: "fm-svg-distortion-filters",
       "aria-hidden": "true",
       style:
-        "position:fixed;width:0;height:0;overflow:hidden;pointer-events:none;z-index:-1;",
+        "position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;z-index:-1;",
     },
     svgEl(
       "svg",
-      { xmlns: SVG_NS, width: "0", height: "0" },
+      { xmlns: SVG_NS, width: "1", height: "1", "aria-hidden": "true" },
       svgEl(
         "defs",
         {},
@@ -2096,6 +2096,7 @@ export function ensureDistortionSvgFilters() {
           "filter",
           {
             id: "fm-filter-screen-melt",
+            "color-interpolation-filters": "sRGB",
             x: "-8%",
             y: "-8%",
             width: "116%",
@@ -2120,6 +2121,7 @@ export function ensureDistortionSvgFilters() {
           "filter",
           {
             id: "fm-filter-molten-glass",
+            "color-interpolation-filters": "sRGB",
             x: "-6%",
             y: "-6%",
             width: "112%",
@@ -2144,6 +2146,7 @@ export function ensureDistortionSvgFilters() {
           "filter",
           {
             id: "fm-filter-liquid-ripple",
+            "color-interpolation-filters": "sRGB",
             x: "-5%",
             y: "-5%",
             width: "110%",
@@ -2166,7 +2169,10 @@ export function ensureDistortionSvgFilters() {
         ),
         svgEl(
           "filter",
-          { id: "fm-vision-protanopia" },
+          {
+            id: "fm-vision-protanopia",
+            "color-interpolation-filters": "sRGB",
+          },
           svgEl("feColorMatrix", {
             type: "matrix",
             values:
@@ -2175,7 +2181,10 @@ export function ensureDistortionSvgFilters() {
         ),
         svgEl(
           "filter",
-          { id: "fm-vision-deuteranopia" },
+          {
+            id: "fm-vision-deuteranopia",
+            "color-interpolation-filters": "sRGB",
+          },
           svgEl("feColorMatrix", {
             type: "matrix",
             values:
@@ -2184,7 +2193,10 @@ export function ensureDistortionSvgFilters() {
         ),
         svgEl(
           "filter",
-          { id: "fm-vision-tritanopia" },
+          {
+            id: "fm-vision-tritanopia",
+            "color-interpolation-filters": "sRGB",
+          },
           svgEl("feColorMatrix", {
             type: "matrix",
             values:
@@ -2193,7 +2205,10 @@ export function ensureDistortionSvgFilters() {
         ),
         svgEl(
           "filter",
-          { id: "fm-vision-achromatopsia" },
+          {
+            id: "fm-vision-achromatopsia",
+            "color-interpolation-filters": "sRGB",
+          },
           svgEl("feColorMatrix", {
             type: "matrix",
             values:
@@ -3698,18 +3713,27 @@ function syncRootPlatform(root, platform) {
 }
 
 function clearPalette() {
-  clearEffects();
   const root = document.documentElement;
+  beginAtomicThemeSwitch(root);
+  clearEffects();
   for (const name of applied) root.style.removeProperty(`--${name}`);
   applied = [];
   currentVars = {};
   root.style.removeProperty("color-scheme");
   delete root.dataset.palette;
   wanted = "";
+  lastPaintedKey = null;
+  themePayloadCache.clear();
   const hw = probeClientHardware();
   if (!root.dataset.platform)
     syncRootPlatform(root, state.settings?.platformProfile || hw.platform);
+  if (typeof document !== "undefined") {
+    document.getElementById("fm-holiday-celebration-burst")?.remove();
+  }
   applyUiImmersionProfiles();
+  try {
+    applyAtmosphere();
+  } catch {}
   emit("theme-changed", currentThemePayload());
 }
 
@@ -4078,6 +4102,99 @@ function isThemeFxLockedOff(key) {
   );
 }
 
+/** Clears cached theme list and fetched payloads so edits/saves/imports/deletes always paint fresh data. */
+export function forgetThemeList() {
+  listCache = null;
+  themePayloadCache.clear();
+}
+
+const themePayloadCache = new Map();
+const inFlightThemeGets = new Map();
+let atomicSwitchTimer = 0;
+
+function beginAtomicThemeSwitch(root) {
+  if (!root?.classList) return;
+  root.classList.add("fm-theme-switching");
+  if (atomicSwitchTimer) clearTimeout(atomicSwitchTimer);
+  const finish = () => {
+    atomicSwitchTimer = 0;
+    root.classList?.remove("fm-theme-switching");
+  };
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(finish);
+    });
+    // Fallback in case tab is hidden / rAF is throttled.
+    atomicSwitchTimer = setTimeout(finish, 80);
+  } else {
+    atomicSwitchTimer = setTimeout(finish, 16);
+  }
+}
+
+async function fetchThemePayload(key) {
+  if (themePayloadCache.has(key)) return themePayloadCache.get(key);
+  if (inFlightThemeGets.has(key)) return inFlightThemeGets.get(key);
+  const req = call("themes/get", { key })
+    .then((res) => {
+      if (res?.theme) {
+        if (themePayloadCache.size > 64) {
+          const oldest = themePayloadCache.keys().next().value;
+          if (oldest !== undefined) themePayloadCache.delete(oldest);
+        }
+        themePayloadCache.set(key, res.theme);
+      }
+      return res.theme;
+    })
+    .finally(() => {
+      inFlightThemeGets.delete(key);
+    });
+  inFlightThemeGets.set(key, req);
+  return req;
+}
+
+function clearTransientSettingsForThemeSwitch(keepIcons = false) {
+  if (!state.settings) return;
+  state.settings.atmosphere = "none";
+  state.settings.uiElementFx = "auto";
+  state.settings.themeFontProfile = "default";
+  state.settings.themeCornerProfile = "default";
+  state.settings.screenFilter = "off";
+  state.settings.iconFinishMode = "off";
+  state.settings.workspaceStageMode = "off";
+  state.settings.cursorTrailMode = "off";
+  state.settings.folderSpringMode = "off";
+  state.settings.desktopWallpaperScene = "off";
+  state.settings.uiSoundProfile = "off";
+  if (!keepIcons) {
+    state.settings.iconPackStyle = "default";
+    state.settings.themeIconGlow = "off";
+    state.settings.themeIconAnimation = "off";
+  }
+}
+
+function themeSwitchSettingsResetPatch(keepIcons = false) {
+  return {
+    atmosphere: "none",
+    uiElementFx: "auto",
+    themeFontProfile: "default",
+    themeCornerProfile: "default",
+    screenFilter: "off",
+    iconFinishMode: "off",
+    workspaceStageMode: "off",
+    cursorTrailMode: "off",
+    folderSpringMode: "off",
+    desktopWallpaperScene: "off",
+    uiSoundProfile: "off",
+    ...(keepIcons
+      ? {}
+      : {
+          iconPackStyle: "default",
+          themeIconGlow: "off",
+          themeIconAnimation: "off",
+        }),
+  };
+}
+
 /** Puts a theme's color variables on the page. `key` marks which saved theme it is ("preview" while editing). */
 export function paint(theme, key) {
   if (
@@ -4091,8 +4208,9 @@ export function paint(theme, key) {
   const switchingKey = Boolean(
     key && key !== "preview" && key !== lastPaintedKey,
   );
-  clearEffects();
   const root = document.documentElement;
+  beginAtomicThemeSwitch(root);
+  clearEffects();
   const hw = probeClientHardware();
   syncRootPlatform(root, state.settings?.platformProfile || hw.platform);
   for (const name of applied) root.style.removeProperty(`--${name}`);
@@ -4232,12 +4350,15 @@ export function paint(theme, key) {
   if (key && key === suppressedFxForKey) {
     applySuppressedFxToDom(root);
   }
+  // Remove leftover holiday celebration burst particles whenever switching away from a holiday theme.
+  if (typeof document !== "undefined" && !resolveHolidayCrestForPalette(key)) {
+    document.getElementById("fm-holiday-celebration-burst")?.remove();
+  }
+  // Deterministically sync or clear the atmospheric particle canvas with the newly painted theme.
+  try {
+    applyAtmosphere();
+  } catch {}
   emit("theme-changed", currentThemePayload());
-}
-
-/** Forgets the list of themes, so the next gallery shows themes that were just made or deleted. */
-export function forgetThemeList() {
-  listCache = null;
 }
 
 /** Applies the theme `key`, or goes back to the plain Light/Dark/automatic choice (or Day/Night pair) when `key` is empty or unknown. Resolves the theme's name or "". */
@@ -4255,7 +4376,7 @@ export async function applyPalette(key) {
   }
   wanted = resolvedKey;
   try {
-    const { theme } = await call("themes/get", { key: resolvedKey });
+    const theme = await fetchThemePayload(resolvedKey);
     if (wanted !== resolvedKey) return theme.name; // another theme was chosen while this one loaded
     const hw = probeClientHardware(undefined, undefined, {
       probeGpu: Boolean(theme.hasEffects),
@@ -4267,13 +4388,13 @@ export async function applyPalette(key) {
       !state.settings?.disableThemeFallback
     ) {
       try {
-        const fb = await call("themes/get", { key: theme.fallbackKey });
-        if (wanted !== resolvedKey) return fb.theme.name;
-        paint(fb.theme, theme.fallbackKey);
+        const fbTheme = await fetchThemePayload(theme.fallbackKey);
+        if (wanted !== resolvedKey) return fbTheme.name;
+        paint(fbTheme, theme.fallbackKey);
         toast(
-          `Switched from ${theme.name} to ${fb.theme.name} for smooth performance on this system.`,
+          `Switched from ${theme.name} to ${fbTheme.name} for smooth performance on this system.`,
         );
-        return fb.theme.name;
+        return fbTheme.name;
       } catch {}
     }
     paint(theme, resolvedKey);
@@ -10354,14 +10475,106 @@ export async function chooseTheme(key, opts = {}) {
   if (!opts?.preserveSuppressedFx) {
     resetSuppressedFx();
   }
+  const resetTransient =
+    !keepCurrentEffectsLock &&
+    !opts?.keepEffectsOnly &&
+    !opts?.preserveFxSettings;
+  const patch = {
+    palette: key,
+    themeFxOff: keepFxOff,
+    ...(resetTransient
+      ? themeSwitchSettingsResetPatch(keepCurrentIconsLock)
+      : {}),
+  };
+  if (state.settings && resetTransient) {
+    clearTransientSettingsForThemeSwitch(keepCurrentIconsLock);
+  }
   rememberTheme(key);
-  await saveSettings({ palette: key, themeFxOff: keepFxOff });
+  await saveSettings(patch);
   if (!opts?.skipHistory && !isRestoringThemeHistory) {
     pushThemeHistorySnapshot(
       { palette: key, themeFxOff: keepFxOff },
       key || "Standard",
     );
   }
+}
+
+/**
+ * 1-click escape hatch: resets the active theme, locks, atmosphere particles, screen filters,
+ * color-vision/Kelvin mastering, chameleon accents, and all transient FX back to factory normal.
+ */
+export async function resetThemeToFactoryNormal(opts = {}) {
+  keepCurrentEffectsLock = false;
+  lockedEffectsSnapshot = null;
+  keepCurrentIconsLock = false;
+  lockedIconsSnapshot = null;
+  plainStaticLockKey = null;
+  keptEffectsForKey = null;
+  keptEffectsSnapshot = null;
+  resetSuppressedFx();
+  try {
+    if (typeof stopThemeShow === "function") stopThemeShow();
+  } catch {}
+  try {
+    closeTelemetryPopoutHud();
+  } catch {}
+  try {
+    applyAtmosphere("none");
+  } catch {}
+  if (typeof document !== "undefined") {
+    const root = document.documentElement;
+    delete root?.dataset?.keepFxLock;
+    delete root?.dataset?.keepIconsLock;
+    delete root?.dataset?.themePeek;
+    delete root?.dataset?.chameleonMood;
+    delete root?.dataset?.colorTemp;
+    delete root?.dataset?.visionMode;
+    delete root?.dataset?.screenFilter;
+    delete root?.dataset?.folderFxOnly;
+    root?.style?.removeProperty("--fm-temp-tint");
+    root?.style?.removeProperty("--fm-temp-mix");
+    root?.style?.removeProperty("--fm-temp-kelvin");
+    document.getElementById("fm-atmosphere-layer")?.remove();
+    document.getElementById("fm-holiday-celebration-burst")?.remove();
+    document.getElementById("fm-cursor-spotlight-layer")?.remove();
+  }
+  const patch = {
+    palette: opts.keepPalette ? state.settings?.palette || "" : "",
+    theme: opts.theme ?? "auto",
+    themeFxOff: false,
+    folderFxOnly: false,
+    atmosphere: "none",
+    atmosphereLayerMods: {},
+    ambientPlaylistEnabled: false,
+    solarScheduleEnabled: false,
+    themeFontProfile: "default",
+    themeCornerProfile: "default",
+    themeIconGlow: "off",
+    themeIconAnimation: "off",
+    uiElementFx: "off",
+    iconPackStyle: "default",
+    screenFilter: "off",
+    iconFinishMode: "off",
+    workspaceStageMode: "off",
+    uiSoundProfile: "off",
+    cursorTrailMode: "off",
+    folderSpringMode: "off",
+    desktopWallpaperScene: "off",
+    dualPaneFocusMode: "spotlight",
+    chameleonFolderMode: "off",
+    colorTempMode: "neutral_6500k",
+    colorVisionMode: "off",
+  };
+  if (state.settings) Object.assign(state.settings, patch);
+  clearEffects();
+  await saveSettings(patch);
+  await applyPalette(patch.palette);
+  if (!opts.quiet) {
+    toast("Reset theme & all visual filters/effects back to normal.", {
+      kind: "success",
+    });
+  }
+  return patch;
 }
 
 /** Curated 1-click Plain & Static Themes (Zero Animations, Zero GPU Shaders) for instant access in the Theme Gallery & Menu. */
@@ -10440,6 +10653,13 @@ export async function disableAllThemeAnimations(opts = {}) {
   if (opts.stripThemeEffects !== false) {
     plainStaticLockKey =
       opts.lockKey ?? state.settings?.palette ?? wanted ?? null;
+    if (opts.resetLocks) {
+      keepCurrentEffectsLock = false;
+      lockedEffectsSnapshot = null;
+      keepCurrentIconsLock = false;
+      lockedIconsSnapshot = null;
+      resetSuppressedFx();
+    }
     if (typeof document !== "undefined" && document.documentElement) {
       clearEffects();
     }
@@ -10471,6 +10691,10 @@ export async function disableAllThemeAnimations(opts = {}) {
           workspaceStageMode: "off",
           desktopWallpaperScene: "off",
           uiSoundProfile: "off",
+          chameleonFolderMode: "off",
+          colorTempMode: "neutral_6500k",
+          colorVisionMode: "off",
+          ambientPlaylistEnabled: false,
         }
       : {}),
     ...(opts.palette !== undefined ? { palette: opts.palette } : {}),
@@ -11037,6 +11261,26 @@ export function showQuickCycleHud(
           },
           "🎨 Full Gallery",
         ),
+      ),
+      h(
+        "div",
+        { class: "fm-quick-cycle-head-pinned" },
+        h(
+          "button",
+          {
+            type: "button",
+            class: "btn fm-quick-cycle-mini-btn",
+            "data-quick-hud-reset": "true",
+            title:
+              "Reset theme, filters, color-vision guard, Kelvin tint, and all visual effects back to normal",
+            onclick: (e) => {
+              e.stopPropagation();
+              hideQuickCycleHud();
+              void resetThemeToFactoryNormal();
+            },
+          },
+          "🔄 Reset",
+        ),
         h(
           "button",
           {
@@ -11198,6 +11442,11 @@ export function showQuickCycleHud(
   }
   document.body.appendChild(hud);
   syncThemeHistoryButtons(hud);
+  try {
+    hud
+      .querySelector(".fm-quick-cycle-tpl-chip.is-active")
+      ?.scrollIntoView?.({ block: "nearest", inline: "center" });
+  } catch {}
   quickHudOutsideListener = (e) => {
     const el = document.getElementById("fm-quick-cycle-hud");
     if (!el) {
@@ -11571,6 +11820,15 @@ export function getActiveWorkspaceEffects() {
       title: `Click to turn off Color-Vision & AAA Contrast Guard (${visionMeta?.label || visionMode})`,
     });
   }
+  const chameleonMood = root.dataset?.chameleonMood || "";
+  if (chameleonMood && chameleonMood !== "off") {
+    items.push({
+      kind: "chameleonFolderMode",
+      id: chameleonMood,
+      label: `🦎 Chameleon: ${chameleonMood}`,
+      title: `Click to turn off Chameleon Folder Mood (${chameleonMood})`,
+    });
+  }
   const hasRetroGlitch = Boolean(
     (root.getAttribute("data-fx-scanlines") &&
       root.getAttribute("data-fx-scanlines") !== "none") ||
@@ -11631,6 +11889,7 @@ export async function removeActiveWorkspaceEffect(
     soundProfile: "uiSoundProfile",
     colorTemp: "colorTempMode",
     visionMode: "colorVisionMode",
+    chameleonMood: "chameleonFolderMode",
   };
   const kind = KIND_ALIASES[rawKind] || rawKind;
   const root =
@@ -11840,6 +12099,18 @@ export async function removeActiveWorkspaceEffect(
     applyUiImmersionProfiles({ colorVisionMode: "off" });
     await saveSettings({ ...palettePatch, colorVisionMode: "off" });
     if (root?.dataset) delete root.dataset.visionMode;
+  } else if (kind === "chameleonFolderMode") {
+    if (root?.dataset) delete root.dataset.chameleonMood;
+    root?.style?.removeProperty("--fm-chameleon-accent");
+    root?.style?.removeProperty("--fm-chameleon-glow");
+    if (state.settings)
+      Object.assign(state.settings, {
+        ...palettePatch,
+        chameleonFolderMode: "off",
+      });
+    applyUiImmersionProfiles({ chameleonFolderMode: "off" });
+    await saveSettings({ ...palettePatch, chameleonFolderMode: "off" });
+    if (root?.dataset) delete root.dataset.chameleonMood;
   } else if (kind === "retroGlitch") {
     for (const attr of [
       "data-fx-scanlines",

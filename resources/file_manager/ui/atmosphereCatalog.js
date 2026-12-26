@@ -2257,6 +2257,12 @@ export const ATMOSPHERE_ALIASES = {
   matrix_code: "matrix",
   circuit_traces: "pcb_traces",
   thunderstorm: "cyberstorm",
+  abyssal_trench: "biolum_kelp",
+  neural: "neural_nexus",
+  hex_shield: "penrose_quasicrystal",
+  shrapnel_sparks: "static_sparks",
+  oscilloscope: "oscilloscope_lite",
+  moire_rings: "lissajous_harmonics",
 };
 
 export function resolveAtmosphereToken(tok) {
