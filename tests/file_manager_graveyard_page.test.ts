@@ -1104,6 +1104,10 @@ describe("Bury (Rip) in the file list", () => {
       "bury-me.txt",
     ]);
     expect(state.undoStack.at(-1).label).toBe("burial of 2 items");
+    await until(
+      () => !state.entries.some((e: any) => e.path === f),
+      "buried file to leave the list",
+    );
     expect(state.entries.some((e: any) => e.path === f)).toBe(false);
     // one Undo restores both
     key("z", { ctrlKey: true });

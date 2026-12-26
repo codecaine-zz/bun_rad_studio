@@ -162,17 +162,34 @@ describe("Bun 1.5 upgrades: Zero-install Bun.Image conversion & Quick Look", () 
     expect(existsSync(webpOut)).toBe(true);
     expect(readFileSync(webpOut).byteLength).toBeGreaterThan(0);
 
-    const avifOut = join(work, "sample.avif");
+    const jpgOut = join(work, "sample.jpg");
     await runBuiltin({
       kind: "bun-image",
       inputs: [src],
-      output: avifOut,
-      opts: { quality: 65 },
-      params: { op: "convert", to: "avif" },
+      output: jpgOut,
+      opts: { quality: 85 },
+      params: { op: "convert", to: "jpeg" },
       platform: process.platform as any,
       home: work,
     });
-    expect(readFileSync(avifOut).byteLength).toBeGreaterThan(0);
+    expect(readFileSync(jpgOut).byteLength).toBeGreaterThan(0);
+
+    const avifOut = join(work, "sample.avif");
+    try {
+      await runBuiltin({
+        kind: "bun-image",
+        inputs: [src],
+        output: avifOut,
+        opts: { quality: 65 },
+        params: { op: "convert", to: "avif" },
+        platform: process.platform as any,
+        home: work,
+      });
+      expect(readFileSync(avifOut).byteLength).toBeGreaterThan(0);
+    } catch (err: any) {
+      if (process.platform === "darwin") throw err;
+      expect(String(err?.message ?? err)).toContain("format not supported");
+    }
 
     const rotOut = join(work, "sample-rot.png");
     await runBuiltin({

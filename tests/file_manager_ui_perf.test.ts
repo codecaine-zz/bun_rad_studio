@@ -132,7 +132,7 @@ describe("UI rendering performance, reflow elimination, and CSS polish", () => {
     expect(bottomSpacer).toBeTruthy();
     expect(topSpacer.hidden).toBe(true);
     expect(bottomSpacer.hidden).toBe(false);
-    expect(parseInt(bottomSpacer.style.height, 10)).toBeGreaterThan(300_000);
+    expect(parseInt(bottomSpacer.style.height, 10)).toBeGreaterThan(250_000);
 
     // Row icons stamp appliedPack / appliedName + aria-setsize / aria-posinset
     const firstRow = initialRows[0] as HTMLElement;

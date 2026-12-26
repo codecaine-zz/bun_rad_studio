@@ -560,9 +560,7 @@ console.log(Bun.YAML.stringify(report));
   }
 }
 
-async function runAllowlistedBenchmark(
-  moduleId: string,
-): Promise<{
+async function runAllowlistedBenchmark(moduleId: string): Promise<{
   ok: boolean;
   moduleId: string;
   durationMs: number;
@@ -593,13 +591,29 @@ async function runAllowlistedBenchmark(
       const img = new Img(samplePng);
       const meta = await img.metadata();
       const webp = await img.webp({ quality: 85 }).bytes();
-      const avif = await img.avif({ quality: 65 }).bytes();
+      const jpeg = await img.jpeg({ quality: 85 }).bytes();
+      let avifBytes: number | null = null;
+      try {
+        const avif = await img.avif({ quality: 65 }).bytes();
+        avifBytes = avif.byteLength;
+      } catch {
+        // AVIF encoding depends on an OS AV1 codec (available on macOS, optional on Linux/Windows).
+      }
       lines.push(
         `backend=${Img.backend}`,
         `source=${meta.width}x${meta.height} ${meta.format}`,
       );
-      lines.push(`webp=${webp.byteLength} B`, `avif=${avif.byteLength} B`);
-      summary = `Native Bun.Image transcoded PNG → WebP (${webp.byteLength} B) & AVIF (${avif.byteLength} B)`;
+      lines.push(
+        `webp=${webp.byteLength} B`,
+        `jpeg=${jpeg.byteLength} B`,
+        avifBytes !== null
+          ? `avif=${avifBytes} B`
+          : "avif=unavailable (OS codec)",
+      );
+      summary =
+        avifBytes !== null
+          ? `Native Bun.Image transcoded PNG → WebP (${webp.byteLength} B) & AVIF (${avifBytes} B)`
+          : `Native Bun.Image transcoded PNG → WebP (${webp.byteLength} B) & JPEG (${jpeg.byteLength} B)`;
       break;
     }
     case "bun.archive": {
