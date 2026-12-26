@@ -284,12 +284,27 @@ export function toggleSidebar() {
 // The divider between the two panes
 // ---------------------------------------------------------------------------------------------------------------
 
-function setSize(value, { save = false } = {}) {
+let splitSaveTimer = 0;
+
+function setSize(value, { save = false, debounce = false } = {}) {
   const size = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, Math.round(value)));
   if (state.workspace === "dual") dualSize = size;
   else {
     state.settings.splitSize = size;
-    if (save) saveSettings({ splitSize: size }).catch(() => {});
+    if (save) {
+      if (splitSaveTimer) {
+        clearTimeout(splitSaveTimer);
+        splitSaveTimer = 0;
+      }
+      if (debounce) {
+        splitSaveTimer = setTimeout(() => {
+          splitSaveTimer = 0;
+          saveSettings({ splitSize: size }).catch(() => {});
+        }, 40);
+      } else {
+        saveSettings({ splitSize: size }).catch(() => {});
+      }
+    }
   }
   applySplit();
   return size;
@@ -343,7 +358,7 @@ function wireSplitter() {
     if (size === null) return;
     e.preventDefault();
     e.stopPropagation();
-    setSize(size, { save: true });
+    setSize(size, { save: true, debounce: true });
   });
 }
 
