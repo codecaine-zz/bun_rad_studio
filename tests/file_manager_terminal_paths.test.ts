@@ -630,6 +630,10 @@ function loadTerminal(platform: string) {
     "utf8",
   )
     .replace(/^import\s+[\s\S]*?from\s+["'][^"']+["'];\r?$/gm, "")
+    .replace(
+      /import\(\s*["']\.\/terminalXterm\.js["']\s*\)/g,
+      "Promise.resolve({ Terminal, FitAddon })",
+    )
     .replace(/^export /gm, "");
   const api = new Function(
     "deps",

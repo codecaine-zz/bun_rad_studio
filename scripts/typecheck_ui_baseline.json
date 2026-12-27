@@ -1,5 +1,5 @@
 {
-  "total": 3215,
+  "total": 3255,
   "files": {
     "resources/file_manager/ui/actions.js": 23,
     "resources/file_manager/ui/atmosphereCatalog.js": 1,
@@ -37,6 +37,7 @@
     "resources/file_manager/ui/crypto_secret.js": 21,
     "resources/file_manager/ui/crypto_tokens.js": 11,
     "resources/file_manager/ui/crypto_ui.js": 7,
+    "resources/file_manager/ui/dailyFeatures.js": 35,
     "resources/file_manager/ui/databases.js": 5,
     "resources/file_manager/ui/datacompare.js": 1,
     "resources/file_manager/ui/dbClone.js": 34,
@@ -156,8 +157,9 @@
     "resources/file_manager/ui/tabs.js": 9,
     "resources/file_manager/ui/tags.js": 2,
     "resources/file_manager/ui/tasks.js": 19,
-    "resources/file_manager/ui/terminal.js": 16,
+    "resources/file_manager/ui/terminal.js": 19,
     "resources/file_manager/ui/terminalClipboard.js": 3,
+    "resources/file_manager/ui/terminalXterm.js": 2,
     "resources/file_manager/ui/textInputs.js": 31,
     "resources/file_manager/ui/themeEditor.js": 118,
     "resources/file_manager/ui/themeMenu.js": 3,

@@ -618,13 +618,9 @@ describe("terminal helpers", () => {
       let status = 0;
       while (status === 0 && Date.now() < end) {
         await Bun.sleep(200);
-        status = Bun.spawnSync([
-          "wsl.exe",
-          "--exec",
-          "test",
-          "-d",
-          `/proc/${pid}`,
-        ]).exitCode;
+        status =
+          Bun.spawnSync(["wsl.exe", "--exec", "test", "-d", `/proc/${pid}`])
+            .exitCode ?? 1;
       }
       expect(status).toBe(1);
     },

@@ -30,7 +30,7 @@ function runGitInRepo(
   });
   return {
     stdout: proc.stdout.toString("utf8").trim(),
-    exitCode: proc.exitCode,
+    exitCode: proc.exitCode ?? 1,
   };
 }
 

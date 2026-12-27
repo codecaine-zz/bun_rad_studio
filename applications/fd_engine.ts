@@ -897,7 +897,7 @@ export function runFdCommand(
     return {
       stdout: stdoutBuf.trim(),
       stderr: stderrBuf.trim(),
-      exitCode: spawnResult.exitCode,
+      exitCode: spawnResult.exitCode ?? 1,
     };
   } catch (err: any) {
     return { stdout: "", stderr: err?.message || String(err), exitCode: 1 };

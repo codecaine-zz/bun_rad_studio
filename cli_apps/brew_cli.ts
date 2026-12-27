@@ -27,7 +27,7 @@ function runBrew(args: string[]): {
     return {
       stdout: proc.stdout.toString("utf8").trim(),
       stderr: proc.stderr.toString("utf8").trim(),
-      exitCode: proc.exitCode,
+      exitCode: proc.exitCode ?? 1,
     };
   } catch (err: any) {
     return {
