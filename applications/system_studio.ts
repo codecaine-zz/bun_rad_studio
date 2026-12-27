@@ -2732,7 +2732,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         },
         npu: [{ vendor: "Studio", name: "Neural Accelerator", model: "Studio NPU 16-Core", cores: 16, driver: "ane" }],
         wifiInterfaces: [{ id: "Wi-Fi", networkInterface: "en0", model: "AirPort AX", vendor: "Studio", mac: "🔒 [Protected / Masked]" }],
-        software: [{ name: "Bun RAD Studio", version: "1.6.17", installDate: "2026-12-27", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
+        software: [{ name: "Bun RAD Studio", version: "1.6.18", installDate: "2026-12-27", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
       };
 
       const dynamicSnap = {

@@ -1,6 +1,27 @@
 # Changelog
 
-All notable changes. Version 1.6.17 is the forty-fourth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15 and 1.6.16 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.18 is the forty-fifth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15, 1.6.16 and 1.6.17 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.18 (27 December 2026)
+
+### Added
+
+- **Daily-Driver File Manager Power Features (`src/features/filemanager/fmArchiveBrowse.ts`, `fmLinks.ts`, `fmQuickJump.ts`, `fmRemote.ts`, `fmDailyOps.ts`, `resources/file_manager/ui/dailyFeatures.js`).**
+  - Added Virtual Archive Browser & selective extraction for `.zip`/`.tar.*` archives, Metadata-Aware Bulk Rename with `{mtime}`/`{exif:date}`/`{exif:camera}`/`{parent}`/`{sha256:N}`/`{crc32}` token chips and live preview, Cross-Platform Symlink/Hardlink/Windows Junction Manager, Fuzzy Deep-Tree Quick Jump, Native macOS Finder `xattr` Tag Sync, and SFTP/WebDAV Remote Profiles & Transfer.
+
+### Changed
+
+- **Backend Cold-Start Lazy Dispatch, Async Subprocesses & Bounded Audio Caches (`src/features/filemanager/fmLazyOps.ts`, `fmAsyncSpawn.ts`, `fmAudioCache.ts`, `fmServer.ts`, `fmList.ts`, `fmPhononVoices.ts`, `fmPreviewMobi.ts`).**
+  - Lazy-loaded 24 cold backend subsystems on first API call, replaced async-path `Bun.spawnSync` calls with `runAsyncSubprocess`, made `/api/places` non-blocking via `listPlacesAsync`, unified bounded audio caches with `ctx.disposers` cleanup, and split `fmPhononVoices.ts` & `fmPreviewMobi.ts`.
+- **Frontend Cold-Start Trim (`resources/file_manager/index.html`, `ui/terminalXterm.js`, `ui/atmosphereBoot.js`, `ui/terminal.js`, `ui/quicklook.js`, `ui/info.js`).**
+  - Deferred `/vendor/xterm.mjs`, `/vendor/addon-fit.mjs`, `/vendor/xterm.css`, `atmosphereFx.js`, and `quicklookFormat.js` off initial page boot while preserving merged terminal state persistence.
+- **Slimmed Release Bundles, CLI Manifest Fast-Path & Windows PE Manifest (`cli_apps/*.ts`, `src/features/filemanager/fmCliUtils.ts`, `scripts/release/build_file_manager.ts`, `scripts/release/desktop.ts`).**
+  - Pointed 69 `cli_apps/*.ts` imports directly at `src/simplecli/index.ts`, stamped `cli-manifest.json` and `.cli_utils_manifest.json`, filtered standalone File Manager resources to `file_manager` + `EMBEDDED_APPS`, and embedded Windows PE `RT_MANIFEST` (`longPathAware` & `PerMonitorV2` DPI) plus `VERSIONINFO`.
+
+### Fixed
+
+- **Fail-Closed Installer SHA-256 Verification, UI JS Typecheck Ratchet & Cross-OS CI (`src/features/filemanager/fmNativeFs.ts`, `tsconfig.ui.json`, `tests/file_manager_crossos_qa.test.ts`, `.github/workflows/ci.yml`).**
+  - Enforced mandatory SHA-256 verification on executable/installer downloads, upgraded `@types/bun` to `^1.5.0`, added `bun run typecheck:ui` checkJs ratchet across all 260 UI JS modules, added cross-OS Chrome binary resolution, and gated CI on `file-manager-crossos` across Ubuntu & Windows.
 
 ## 1.6.17 (27 December 2026)
 
