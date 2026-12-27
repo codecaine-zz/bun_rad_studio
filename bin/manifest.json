@@ -1,7 +1,7 @@
 {
   "suite": "Codecaine Utility Suite",
-  "version": "1.6.16",
-  "generatedAt": "2026-12-26T20:32:49.830Z",
+  "version": "1.6.17",
+  "generatedAt": "2026-12-27T19:24:51.073Z",
   "totalWrappers": 338,
   "commands": [
     {

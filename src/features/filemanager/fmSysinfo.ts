@@ -39,7 +39,7 @@ export interface SysinfoProbeCatalogItem {
   defaultParam?: string;
 }
 
-/** Catalog of all 81 supported `systeminformation` v6 probes available in the System Info tool. */
+/** Catalog of all 84 supported `systeminformation` v6 probes available in the System Info tool. */
 export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
   // 1. System & Hardware (8)
   {
@@ -574,6 +574,31 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
     category: "Virtualization",
     label: "Docker Volumes",
     description: "Docker storage volumes, drivers, and host mountpoints.",
+  },
+  {
+    method: "dockerStacks",
+    category: "Virtualization",
+    label: "Docker Stacks (Compose / Swarm)",
+    description:
+      "Docker Compose and Swarm stacks, config files, services, and container states.",
+  },
+  {
+    method: "dockerPorts",
+    category: "Virtualization",
+    label: "Docker Port Bindings",
+    description:
+      "Published Docker host-to-container port mappings, IPs, protocols, and states.",
+    hasParam: true,
+    defaultParam: "false",
+  },
+  {
+    method: "dockerUpdates",
+    category: "Virtualization",
+    label: "Docker Image Updates",
+    description:
+      "Checks running Docker containers for newer upstream registry image digests.",
+    hasParam: true,
+    defaultParam: "*",
   },
   {
     method: "dockerAll",
@@ -2606,6 +2631,8 @@ export async function runSysinfoProbe(
     data = await si.dockerContainers(
       (cleanParam || entry.defaultParam) !== "false",
     );
+  } else if (method === "dockerPorts") {
+    data = await si.dockerPorts((cleanParam || entry.defaultParam) === "true");
   } else if (method === "inetPublicIp") {
     if (isScreenshotMode()) {
       data = { v4: "203.0.113.42", v6: "2001:db8::42", latencyMs: 12 };

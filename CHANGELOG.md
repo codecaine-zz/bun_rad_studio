@@ -1,6 +1,14 @@
 # Changelog
 
-All notable changes. Version 1.6.16 is the forty-third release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14 and 1.6.15 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.17 is the forty-fourth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15 and 1.6.16 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.17 (27 December 2026)
+
+### Changed
+
+- **Upgraded `systeminformation` to `v6.5.1` & Wired All 84 APIs (`package.json`, `bun.lock`, `applications/system_studio.ts`, `src/features/filemanager/fmSysinfo.ts`, `cli_apps/system_cli.ts`, `docs/HOMEBREW_SUITE_GUIDE.md`, `docs/userguides/02_system_package_studio.md`, `scripts/guides_generator/core_workstations.ts`, `tests/system_studio.test.ts`, `tests/file_manager_sysinfo.test.ts`).**
+  - Upgraded from `6.3.2` to `systeminformation@6.5.1` across System Information Studio Pro, `system-cli`, and Codecaine File Manager System Info.
+  - Added full support for the 3 new Docker APIs (`dockerStacks()`, `dockerPorts()`, `dockerUpdates()`), expanding the 1:1 mapped telemetry surface from 81 to **84 APIs**, plus upstream v6.4.0–v6.5.1 improvements (`disksIO()` per-disk `disks` breakdown across Linux/macOS/Windows, Linux `processes()` & macOS/BSD `users()`/`printer()` parsing fixes, and Linux `uuid()` MAC address fix).
 
 ## 1.6.16 (26 December 2026)
 

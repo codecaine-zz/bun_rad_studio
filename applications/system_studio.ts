@@ -675,6 +675,33 @@ export const SI_METHODS: Record<string, SiMethodMeta> = {
     description: "Docker storage volumes and mount points",
     execute: async () => si.dockerVolumes(),
   },
+  dockerStacks: {
+    name: "dockerStacks",
+    category: "Virtualization, Docker & Batch",
+    description:
+      "Docker Compose / Swarm stacks, config files, services, and container states",
+    execute: async () => si.dockerStacks(),
+  },
+  dockerPorts: {
+    name: "dockerPorts",
+    category: "Virtualization, Docker & Batch",
+    description:
+      "Published Docker container port bindings, host IPs, protocols & container states",
+    acceptsParam: true,
+    paramPlaceholder: "All containers including stopped (true/false)",
+    defaultParam: "false",
+    execute: async (param) => si.dockerPorts(param === "true"),
+  },
+  dockerUpdates: {
+    name: "dockerUpdates",
+    category: "Virtualization, Docker & Batch",
+    description:
+      "Check Docker container images for newer registry digests / updates",
+    acceptsParam: true,
+    paramPlaceholder: "Container ID(s) or * for all",
+    defaultParam: "*",
+    execute: async (param) => si.dockerUpdates(param || "*"),
+  },
   dockerAll: {
     name: "dockerAll",
     category: "Virtualization, Docker & Batch",
@@ -2705,7 +2732,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         },
         npu: [{ vendor: "Studio", name: "Neural Accelerator", model: "Studio NPU 16-Core", cores: 16, driver: "ane" }],
         wifiInterfaces: [{ id: "Wi-Fi", networkInterface: "en0", model: "AirPort AX", vendor: "Studio", mac: "🔒 [Protected / Masked]" }],
-        software: [{ name: "Bun RAD Studio", version: "1.6.13", installDate: "2026-12-19", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
+        software: [{ name: "Bun RAD Studio", version: "1.6.17", installDate: "2026-12-27", architecture: "arm64", path: "/Applications/BunRADStudio.app" }]
       };
 
       const dynamicSnap = {
@@ -2734,7 +2761,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         services: [{ name: "com.studio.telemetry", running: true, startmode: "auto", pids: [1001], cpu: 0.4, mem: 0.2 }],
         fsSize: [{ fs: "/dev/disk1s1", type: "APFS", size: 1000000000000, used: 420000000000, available: 580000000000, use: 42.0, mount: "/", rw: true, inodes: 10000000, inodesUsed: 1250000, inodesUse: 12.5 }],
         fsStats: { rx: 500000000 + demoTick * 8192, wx: 320000000 + demoTick * 4096, tx: 820000000, rx_sec: 4096, wx_sec: 2048, tx_sec: 6144, ms: 10 },
-        disksIO: { rIO: 12000 + demoTick * 3, wIO: 8400 + demoTick * 2, tIO: 20400 + demoTick * 5, rIO_sec: 12, wIO_sec: 8, tIO_sec: 20, rWaitTime: 0.2, wWaitTime: 0.1, tWaitTime: 0.3, rWaitPercent: 0.1, wWaitPercent: 0.1, tWaitPercent: 0.2, ms: 10 },
+        disksIO: { rIO: 12000 + demoTick * 3, wIO: 8400 + demoTick * 2, tIO: 20400 + demoTick * 5, rIO_sec: 12, wIO_sec: 8, tIO_sec: 20, rWaitTime: 0.2, wWaitTime: 0.1, tWaitTime: 0.3, rWaitPercent: 0.1, wWaitPercent: 0.1, tWaitPercent: 0.2, disks: [{ device: "disk0", rIO: 12000 + demoTick * 3, wIO: 8400 + demoTick * 2, tIO: 20400 + demoTick * 5, rIO_sec: 12, wIO_sec: 8, tIO_sec: 20, busyPercent: 1.8 }], ms: 10 },
         wifiNetworks: [{ ssid: "Studio-Mesh-5G", bssid: "🔒 [Protected / Masked]", mode: "Infrastructure", channel: 36, frequency: 5180, signalLevel: -48, quality: 92, security: ["WPA3"], wpaFlags: [], rsnFlags: ["CCMP"] }],
         wifiConnections: [{ id: "en0", iface: "en0", model: "AirPort AX", ssid: "Studio-Mesh-5G", bssid: "🔒 [Protected / Masked]", mode: "station", channel: 36, frequency: 5180, type: "802.11ax", security: "WPA3", signalLevel: -48, quality: 92, txRate: 1200 }],
         fsOpenFiles: { max: 368640, allocated: 8420 + demoTick, available: 360220 - demoTick },
@@ -2817,6 +2844,9 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         dockerContainerStats: [{ id: "demo-c1", cpuPercent: 1.4, memUsage: 48000000, memLimit: 2147483648, memPercent: 2.2 }],
         dockerContainerProcesses: [{ pid: 1, user: "developer", command: "bun run server.ts" }],
         dockerVolumes: [{ name: "studio_cache", driver: "local", mountpoint: "/var/lib/docker/volumes/studio_cache/_data" }],
+        dockerStacks: [{ name: "studio-stack", workingDir: "/srv/studio", configFiles: ["/srv/studio/compose.yml"], services: ["telemetry"], containers: [{ id: "demo-c1", name: "studio-telemetry", service: "telemetry", state: "running" }], containersRunning: 1, containersTotal: 1 }],
+        dockerPorts: [{ ip: "127.0.0.1", port: 8080, protocol: "tcp", containerPort: 8080, containerId: "demo-c1", containerName: "studio-telemetry", state: "running" }],
+        dockerUpdates: [{ id: "demo-c1", name: "studio-telemetry", image: "studio/worker:latest", currentDigest: "sha256:demo001", latestDigest: "sha256:demo001", updateAvailable: false }],
         dockerAll: [{ id: "demo-c1", name: "studio-telemetry", state: "running", cpuPercent: 1.4, memPercent: 2.2 }],
         vboxInfo: [],
         getStaticData: staticSnap,

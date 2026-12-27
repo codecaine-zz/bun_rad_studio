@@ -20,18 +20,18 @@ import { startSystemStudioServer } from "../applications/system_studio_server.ts
 import { SYSINFO_PROBE_CATALOG } from "../src/features/filemanager/fmSysinfo.ts";
 import * as si from "systeminformation";
 
-describe("⚡ System Information Studio Suite (All 81 systeminformation v6 APIs)", () => {
-  it("1. Method registry and File Manager probe catalog contain all 81 systeminformation v6 public methods", () => {
+describe("⚡ System Information Studio Suite (All 84 systeminformation v6 APIs)", () => {
+  it("1. Method registry and File Manager probe catalog contain all 84 systeminformation v6 public methods", () => {
     const keys = Object.keys(SI_METHODS);
     const siExports = Object.keys(si).filter(
       (k) => typeof (si as Record<string, unknown>)[k] === "function",
     );
-    expect(siExports.length).toBe(81);
-    expect(keys.length).toBe(81);
+    expect(siExports.length).toBe(84);
+    expect(keys.length).toBe(84);
     expect(keys.sort()).toEqual([...siExports].sort());
 
     const catalogMethods = SYSINFO_PROBE_CATALOG.map((c) => c.method);
-    expect(catalogMethods.length).toBe(81);
+    expect(catalogMethods.length).toBe(84);
     expect([...catalogMethods].sort()).toEqual([...siExports].sort());
 
     // Verify all 10 domain areas exist
@@ -307,6 +307,9 @@ describe("⚡ System Information Studio Suite (All 81 systeminformation v6 APIs)
       dImg,
       dCont,
       dVol,
+      dStacks,
+      dPorts,
+      dUpdates,
       dAll,
       vbox,
       staticData,
@@ -317,6 +320,9 @@ describe("⚡ System Information Studio Suite (All 81 systeminformation v6 APIs)
       executeSiMethod("dockerImages"),
       executeSiMethod("dockerContainers"),
       executeSiMethod("dockerVolumes"),
+      executeSiMethod("dockerStacks"),
+      executeSiMethod("dockerPorts"),
+      executeSiMethod("dockerUpdates"),
       executeSiMethod("dockerAll"),
       executeSiMethod("vboxInfo"),
       executeSiMethod("getStaticData"),
@@ -328,6 +334,12 @@ describe("⚡ System Information Studio Suite (All 81 systeminformation v6 APIs)
     expect(dImg.success).toBe(true);
     expect(dCont.success).toBe(true);
     expect(dVol.success).toBe(true);
+    expect(dStacks.success).toBe(true);
+    expect(Array.isArray(dStacks.data)).toBe(true);
+    expect(dPorts.success).toBe(true);
+    expect(Array.isArray(dPorts.data)).toBe(true);
+    expect(dUpdates.success).toBe(true);
+    expect(Array.isArray(dUpdates.data)).toBe(true);
     expect(dAll.success).toBe(true);
     expect(vbox.success).toBe(true);
 
@@ -480,7 +492,7 @@ describe("⚡ System Information Studio Suite (All 81 systeminformation v6 APIs)
     }
   });
 
-  it("14. Generated HTML includes responsive layout CSS, light-theme overrides, ARIA attributes, 81-API demo payloads, and valid script syntax", () => {
+  it("14. Generated HTML includes responsive layout CSS, light-theme overrides, ARIA attributes, 84-API demo payloads, and valid script syntax", () => {
     const html = generateEnterpriseAppHtml();
     expect(html).toContain('id="sysLightAndResponsiveCss"');
     expect(html).toContain("@media (max-width: 960px)");
@@ -675,12 +687,12 @@ describe("⚡ System Information Studio Suite (All 81 systeminformation v6 APIs)
           expect(layout.quickOverlap).toBe(false);
           expect(layout.catListH).toBeGreaterThanOrEqual(100);
           expect(layout.missingAria).toBe(0);
-          expect(layout.methodCount).toBe(81);
+          expect(layout.methodCount).toBe(84);
           expect(layout.catCount).toBe(10);
         }
       }
 
-      // Reset to Desktop dark and execute all 81 APIs in ?demo=1 + category filters + snapshot diff
+      // Reset to Desktop dark and execute all 84 APIs in ?demo=1 + category filters + snapshot diff
       await send("Emulation.setDeviceMetricsOverride", {
         width: 1440,
         height: 900,
@@ -720,7 +732,7 @@ describe("⚡ System Information Studio Suite (All 81 systeminformation v6 APIs)
         return { total: ALL_METHODS.length, badUndef, badNaN, badEmpty, gpuActive, gpuCount, overlayShow, diffRows };
       })()`);
 
-      expect(all80.total).toBe(81);
+      expect(all80.total).toBe(84);
       expect(all80.badUndef).toEqual([]);
       expect(all80.badNaN).toEqual([]);
       expect(all80.badEmpty).toEqual([]);
