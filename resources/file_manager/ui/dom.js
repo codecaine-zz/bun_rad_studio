@@ -15,10 +15,11 @@ export function quietInput(el) {
 /**
  * Creates an element. `attrs`: class, text, dataset, aria-* / other attributes, boolean flags, and on<event> handlers.
  * `children` may be strings, nodes, arrays or null.
- * @param {string} tag
+ * @template {string} K
+ * @param {K} tag
  * @param {Record<string, any>} [attrs]
  * @param {...any} children
- * @returns {HTMLElement}
+ * @returns {K extends keyof import("./types.js").FmTypedTagMap ? import("./types.js").FmTypedTagMap[K] : HTMLElement}
  */
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -52,7 +53,7 @@ export function h(tag, attrs = {}, ...children) {
     else el.setAttribute(key, String(value));
   }
   append(el, children);
-  return el;
+  return /** @type {any} */ (el);
 }
 
 function append(el, children) {
@@ -7348,7 +7349,10 @@ export function iconForEntry(entry, packOverride) {
 }
 export const entryIcon = iconForEntry;
 
-/** Updates all visible `.row .c-icon`, toolbar/action buttons, sidebar places, folder tree nodes, inspector icons, and tabs when the active Icon Pack changes. */
+/**
+ * Updates all visible `.row .c-icon`, toolbar/action buttons, sidebar places, folder tree nodes, inspector icons, and tabs when the active Icon Pack changes.
+ * @param {ParentNode | null} [root]
+ */
 export function syncVisibleIcons(
   root = typeof document !== "undefined" ? document : null,
 ) {
@@ -7371,10 +7375,15 @@ export function syncVisibleIcons(
       ? HOLIDAY_THEME_CRESTS.holiday_halloween_jack_o_lantern
       : null);
   const holidayCrest = holidaySpec?.crest || "";
-  root.querySelectorAll(".row").forEach((row) => {
-    const ico = row.querySelector(".c-icon");
+  root.querySelectorAll(".row").forEach((rawRow) => {
+    const row = /** @type {HTMLElement} */ (rawRow);
+    const ico = /** @type {HTMLElement | null} */ (
+      row.querySelector(".c-icon")
+    );
     if (!ico) return;
-    const nameEl = row.querySelector(".name-text");
+    const nameEl = /** @type {HTMLElement | null} */ (
+      row.querySelector(".name-text")
+    );
     const name = row.dataset.entryName || nameEl?.textContent || "";
     const isDir =
       (row.classList.contains("is-folder") || row.dataset.isDir === "1") &&
@@ -7452,7 +7461,8 @@ export function syncVisibleIcons(
   });
 
   // Sync Inspector `.info-icon[data-entry-name]`
-  root.querySelectorAll(".info-icon[data-entry-name]").forEach((el) => {
+  root.querySelectorAll(".info-icon[data-entry-name]").forEach((rawEl) => {
+    const el = /** @type {HTMLElement} */ (rawEl);
     const name = el.dataset.entryName || "";
     const isDir = el.dataset.isDir === "1";
     const elPack = !isDir && folderFxOnly ? "default" : pack;
@@ -7472,7 +7482,8 @@ export function syncVisibleIcons(
 
   // Sync toolbar & quick-action button icons (`[data-btn-icon]`)
   const btnPack = folderFxOnly ? "default" : pack;
-  root.querySelectorAll("[data-btn-icon]").forEach((el) => {
+  root.querySelectorAll("[data-btn-icon]").forEach((rawEl) => {
+    const el = /** @type {HTMLElement} */ (rawEl);
     const btnId = el.dataset.btnIcon;
     if (!btnId) return;
     const defaultIcon = el.dataset.defaultIcon || el.textContent || "";
@@ -7485,7 +7496,8 @@ export function syncVisibleIcons(
   });
 
   // Sync sidebar places, favorites, recents, and Home place cards (`[data-place-icon]`)
-  root.querySelectorAll("[data-place-icon]").forEach((el) => {
+  root.querySelectorAll("[data-place-icon]").forEach((rawEl) => {
+    const el = /** @type {HTMLElement} */ (rawEl);
     const placeId = el.dataset.placeIcon;
     const placeName = el.dataset.placeName || placeId || "";
     const defaultIcon = el.dataset.defaultIcon || el.textContent || "";
@@ -7500,7 +7512,8 @@ export function syncVisibleIcons(
   });
 
   // Sync folder tree nodes (`[data-tree-name]`)
-  root.querySelectorAll("[data-tree-name]").forEach((el) => {
+  root.querySelectorAll("[data-tree-name]").forEach((rawEl) => {
+    const el = /** @type {HTMLElement} */ (rawEl);
     const treeName = el.dataset.treeName || "";
     const defaultIcon = el.dataset.defaultIcon || el.textContent || "📁";
     if (!el.dataset.defaultIcon) el.dataset.defaultIcon = defaultIcon;
@@ -7514,7 +7527,8 @@ export function syncVisibleIcons(
   });
 
   // Sync folder tabs (`[data-tab-icon]`)
-  root.querySelectorAll("[data-tab-icon]").forEach((el) => {
+  root.querySelectorAll("[data-tab-icon]").forEach((rawEl) => {
+    const el = /** @type {HTMLElement} */ (rawEl);
     const tabKind = el.dataset.tabIcon || "folder";
     const tabName = el.dataset.tabName || "";
     const defaultIcon =
@@ -7538,6 +7552,7 @@ export function syncVisibleIcons(
 
 /** Runs `fn` at most once per `ms` after the last call. */
 export function debounce(fn, ms) {
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let timer = 0;
   return (...args) => {
     clearTimeout(timer);

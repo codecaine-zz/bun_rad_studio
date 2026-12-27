@@ -2227,6 +2227,7 @@ export function applyUiImmersionProfiles(overrides = {}) {
   if (typeof document === "undefined" || !document.documentElement) return;
   const root = document.documentElement;
   const isPreview = root.dataset.palette === "preview";
+  /** @type {import("./types.js").FmSettings} */
   const s = { ...(state.settings ?? {}), ...overrides };
   const fxLockedOff = !isPreview && Boolean(s.themeFxOff);
   if (fxLockedOff) {
@@ -2626,6 +2627,7 @@ export function applyUiImmersionProfiles(overrides = {}) {
 let applied = [];
 let wanted = "";
 let listCache = null;
+/** @type {Record<string, any>} */
 let currentVars = {};
 
 export function isSystemDark() {
@@ -3652,7 +3654,10 @@ export function currentThemePayload() {
   };
 }
 
-/** Computes harmonized xterm.js terminal colors from the active theme payload. */
+/**
+ * Computes harmonized xterm.js terminal colors from the active theme payload.
+ * @param {{ palette?: string, vars?: Record<string, string> }} [payload]
+ */
 export function terminalTheme(payload = currentThemePayload()) {
   const v = payload?.vars ?? {};
   if (!payload?.palette || !v.bg || !v.text) return { ...DEFAULT_TERM_THEME };
@@ -3767,7 +3772,9 @@ export function probeClientHardware(navOverride, winOverride, opts = {}) {
       !/jsdom/i.test(nav.userAgent || "")
     ) {
       const c = document.createElement("canvas");
-      const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+      const gl = /** @type {WebGLRenderingContext | null} */ (
+        c.getContext("webgl") || c.getContext("experimental-webgl")
+      );
       if (gl) {
         const dbg = gl.getExtension("WEBGL_debug_renderer_info");
         gpu = dbg
@@ -3782,12 +3789,12 @@ export function probeClientHardware(navOverride, winOverride, opts = {}) {
   const rawUa =
     `${nav.userAgent || ""} ${nav.platform || ""} ${nav.userAgentData?.architecture || ""} ${nav.userAgentData?.platform || ""}`.toLowerCase();
   const cleanUa = rawUa.replace(/like\s+android/g, "");
-  const metaPlatform =
+  const metaPlatformEl = /** @type {HTMLMetaElement | null} */ (
     !hasOverride && typeof document !== "undefined"
-      ? (
-          document.querySelector('meta[name="fm-platform"]')?.content || ""
-        ).toLowerCase()
-      : "";
+      ? document.querySelector('meta[name="fm-platform"]')
+      : null
+  );
+  const metaPlatform = (metaPlatformEl?.content || "").toLowerCase();
   const platform =
     metaPlatform === "linux" ||
     (/\blinux\b|\bx11\b|\bwayland\b|\bubuntu\b/.test(cleanUa) &&
@@ -4110,6 +4117,7 @@ export function forgetThemeList() {
 
 const themePayloadCache = new Map();
 const inFlightThemeGets = new Map();
+/** @type {ReturnType<typeof setTimeout> | number} */
 let atomicSwitchTimer = 0;
 
 function beginAtomicThemeSwitch(root) {
@@ -4244,7 +4252,9 @@ export function paint(theme, key) {
     if (activeKeptSnap.fxCss) {
       const style = document.createElement("style");
       style.id = "fm-theme-effects";
-      const nonce = document.querySelector('meta[name="fm-nonce"]')?.content;
+      const nonce = /** @type {HTMLMetaElement | null} */ (
+        document.querySelector('meta[name="fm-nonce"]')
+      )?.content;
       if (nonce) style.setAttribute("nonce", nonce);
       style.textContent = activeKeptSnap.fxCss
         .replace(/--fx-glow-color\s*:\s*[^;]+/g, `--fx-glow-color:${accentHex}`)
@@ -4291,7 +4301,9 @@ export function paint(theme, key) {
   } else if (theme.effects && !fxLockedOff) {
     const style = document.createElement("style");
     style.id = "fm-theme-effects";
-    const nonce = document.querySelector('meta[name="fm-nonce"]')?.content;
+    const nonce = /** @type {HTMLMetaElement | null} */ (
+      document.querySelector('meta[name="fm-nonce"]')
+    )?.content;
     if (nonce) style.setAttribute("nonce", nonce);
     style.textContent = `:root { ${theme.effects.css} }${theme.effects.customCss ? `\n${theme.effects.customCss}` : ""}`;
     document.head.append(style);
@@ -4444,6 +4456,7 @@ const RADIUS_PX = {
   squircle: ["11px", "7px"],
 };
 
+/** @returns {[number, number, number]} */
 function parseHexRgb(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
   if (!m) return [128, 128, 128];
@@ -4451,6 +4464,7 @@ function parseHexRgb(hex) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
+/** @param {[number, number, number]} rgb */
 function rgbToHex([r, g, b]) {
   const ch = (v) =>
     Math.max(0, Math.min(255, Math.round(v)))
@@ -4473,6 +4487,7 @@ function linearToSrgb(v) {
   return Math.round(Math.max(0, Math.min(255, s * 255)));
 }
 
+/** @param {[number, number, number]} rgb @returns {[number, number, number]} */
 function rgbToOklab([r, g, b]) {
   const lr = srgbToLinear(r),
     lg = srgbToLinear(g),
@@ -4493,6 +4508,7 @@ function rgbToOklab([r, g, b]) {
   ];
 }
 
+/** @param {[number, number, number]} lab @returns {[number, number, number]} */
 function oklabToRgb([L, a, b]) {
   const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
   const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
@@ -4629,8 +4645,9 @@ export function blendThemePair(sourceA, sourceB, ratio = 0.5, customName = "") {
  * Used by the "Chameleon Wallpaper Theme Generator" in the Theme Editor.
  */
 export function extractPaletteFromPixels(rgbaData, opts = {}) {
-  const data =
-    ArrayBuffer.isView(rgbaData) || Array.isArray(rgbaData) ? rgbaData : [];
+  const data = /** @type {ArrayLike<number>} */ (
+    ArrayBuffer.isView(rgbaData) || Array.isArray(rgbaData) ? rgbaData : []
+  );
   const totalPixels = Math.floor(data.length / 4);
   if (totalPixels <= 0) {
     return {
@@ -4699,6 +4716,7 @@ export function extractPaletteFromPixels(rgbaData, opts = {}) {
           gTotal / Math.max(1, samples),
           bTotal / Math.max(1, samples),
         ];
+  /** @type {[number, number, number]} */
   const top2 =
     sortedBuckets[1]?.count > 0
       ? [
@@ -4708,7 +4726,7 @@ export function extractPaletteFromPixels(rgbaData, opts = {}) {
         ]
       : [top1[2], top1[0], top1[1]];
 
-  const rawAccentHex = rgbToHex(top1);
+  const rawAccentHex = rgbToHex(/** @type {[number, number, number]} */ (top1));
   const rawSecHex = rgbToHex(top2);
   const accentHex = dark
     ? mixHexOklab(rawAccentHex, "#ffffff", 0.16)
@@ -4765,11 +4783,13 @@ export function extractPaletteFromPixels(rgbaData, opts = {}) {
   };
 }
 
+/** @type {ReturnType<typeof setInterval> | number} */
 let playlistTimerId = 0;
 let playlistIndex = 0;
 
 /** Advances the Ambient Playlist by 1 step across the configured theme/atmosphere pool. */
 export async function stepAmbientPlaylist() {
+  /** @type {import("./types.js").FmSettings} */
   const s = state.settings ?? {};
   const target = s.ambientPlaylistTarget || "both";
   const poolKind = s.ambientPlaylistPool || "favorites";
@@ -5674,13 +5694,18 @@ export async function cycleComputerIconFinish(delta = 1, opts = {}) {
  * Resolves the closest or matching US Holiday theme from `HOLIDAY_CELEBRATION_CATALOG` for any calendar `Date`
  * (or `{ month, day }` object), enabling 1-click "📅 Match Today's Holiday" celebration mode.
  */
+/** @param {Date | { month?: number, day?: number }} [dateOrSpec] */
 export function detectCalendarHolidayTheme(dateOrSpec = new Date()) {
   let month = 12;
   let day = 25;
   if (dateOrSpec instanceof Date && !Number.isNaN(dateOrSpec.getTime())) {
     month = dateOrSpec.getMonth() + 1;
     day = dateOrSpec.getDate();
-  } else if (dateOrSpec && typeof dateOrSpec === "object") {
+  } else if (
+    dateOrSpec &&
+    typeof dateOrSpec === "object" &&
+    !(dateOrSpec instanceof Date)
+  ) {
     month = Number(dateOrSpec.month) || 12;
     day = Number(dateOrSpec.day) || 25;
   }
@@ -5862,7 +5887,9 @@ export function playUiSound(eventType = "click", opts = {}) {
   try {
     const AudioCtx =
       typeof window !== "undefined"
-        ? window.AudioContext || window.webkitAudioContext
+        ? window.AudioContext ||
+          /** @type {import("./types.js").FmWindow} */ (window)
+            .webkitAudioContext
         : null;
     if (AudioCtx) {
       if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
@@ -6068,6 +6095,7 @@ function buildLookHistorySignature(snap) {
 export function captureCurrentLookHistoryEntry(labelOverride = "") {
   const root =
     typeof document !== "undefined" ? document.documentElement : null;
+  /** @type {import("./types.js").FmSettings} */
   const s = state.settings ?? {};
   const palette =
     root?.dataset?.palette && root.dataset.palette !== "preview"
@@ -6114,15 +6142,19 @@ export function captureCurrentLookHistoryEntry(labelOverride = "") {
   return entry;
 }
 
-/** Updates any mounted `⏪ Undo Look` / `⏩ Redo Look` buttons in the DOM. */
+/**
+ * Updates any mounted `⏪ Undo Look` / `⏩ Redo Look` buttons in the DOM.
+ * @param {ParentNode | null} [rootEl]
+ */
 export function syncThemeHistoryButtons(
   rootEl = typeof document !== "undefined" ? document : null,
 ) {
   if (!rootEl || typeof rootEl.querySelectorAll !== "function") return;
   const st = getThemeHistoryState();
-  for (const btn of rootEl.querySelectorAll(
+  for (const rawBtn of rootEl.querySelectorAll(
     '[data-theme-history-undo="true"]',
   )) {
+    const btn = /** @type {HTMLButtonElement} */ (rawBtn);
     btn.disabled = !st.canUndo;
     btn.setAttribute("aria-disabled", String(!st.canUndo));
     const prevItem =
@@ -6135,9 +6167,10 @@ export function syncThemeHistoryButtons(
       ? `Undo to previous look: ${prevItem.label || prevItem.palette || "Standard"} (Alt+Z / ⌥Z)`
       : "Undo to previous theme / FX roll (Alt+Z / ⌥Z)";
   }
-  for (const btn of rootEl.querySelectorAll(
+  for (const rawBtn of rootEl.querySelectorAll(
     '[data-theme-history-redo="true"]',
   )) {
+    const btn = /** @type {HTMLButtonElement} */ (rawBtn);
     btn.disabled = !st.canRedo;
     btn.setAttribute("aria-disabled", String(!st.canRedo));
     const nextItem = st.redoStack[st.redoStack.length - 1];
@@ -6542,6 +6575,7 @@ function escapeXmlText(raw) {
 export function generateThemePosterSvg(opts = {}) {
   const root =
     typeof document !== "undefined" ? document.documentElement : null;
+  /** @type {import("./types.js").FmSettings} */
   const s = state.settings ?? {};
   const themeName =
     opts.name ||
@@ -6752,7 +6786,11 @@ export function isThemePeekCompareActive() {
 // UPGRADE 6: 🎨 Deep Sub-Studio Theme Sync (Code Editor, Markdown Preview, Database Studio Grids)
 // =====================================================================================================================
 
-/** Computes harmonized syntax highlighting, code gutter, Markdown preview, and Database Studio CSS variables from the active theme palette. */
+/**
+ * Computes harmonized syntax highlighting, code gutter, Markdown preview, and Database Studio CSS variables from the active theme palette.
+ * @param {Record<string, any>} [vars]
+ * @param {boolean} [isDark]
+ */
 export function computeSubStudioThemeTokens(
   vars = currentVars,
   isDark = isSystemDark(),
@@ -7397,6 +7435,7 @@ export async function graftThemeAspect(
 export function computeAaaProductionScore(overrides = {}) {
   const root =
     typeof document !== "undefined" ? document.documentElement : null;
+  /** @type {import("./types.js").FmSettings} */
   const s = { ...(state.settings ?? {}), ...overrides };
   const palette = s.palette || root?.dataset?.palette || "";
   const uiFx = s.uiElementFx || root?.dataset?.uiFx || "off";
@@ -9148,6 +9187,7 @@ export function estimateThemeResourceTelemetry(theme, overrides = {}) {
 
 let telemetryActivePhosphor = "full_color";
 let telemetryActiveSkin = "vfd_logical_cores";
+/** @type {ReturnType<typeof setInterval> | number} */
 let telemetryPopoutInterval = 0;
 let telemetryPopoutEscHandler = null;
 
@@ -10026,7 +10066,10 @@ export function buildThemeTelemetryDeck({
 
   renderDeck();
 
-  deckRoot.inspectTheme = (newKey, force = false) => {
+  const deck = /** @type {import("./types.js").FmTelemetryDeckElement} */ (
+    deckRoot
+  );
+  deck.inspectTheme = (newKey, force = false) => {
     const nextKey = newKey ?? "";
     if (!force && inspectedKey === nextKey) return;
     inspectedKey = nextKey;
@@ -10038,7 +10081,7 @@ export function buildThemeTelemetryDeck({
     renderDeck();
   };
 
-  deckRoot.stepSample = () => {
+  deck.stepSample = () => {
     if (paused) return;
     tickPhase += 1;
     const tObj = resolveInspectedTheme();
@@ -10203,7 +10246,9 @@ export async function showTelemetryPopoutHud(existingThemes) {
       closeTelemetryPopoutHud();
       return;
     }
-    deck.stepSample?.();
+    /** @type {import("./types.js").FmTelemetryDeckElement} */ (
+      deck
+    ).stepSample?.();
   }, 1200);
   return wrap;
 }
@@ -10639,10 +10684,10 @@ export async function disableAllThemeAnimations(opts = {}) {
   if (!opts.keepTelemetryHud) {
     closeTelemetryPopoutHud();
     if (typeof document !== "undefined") {
-      for (const d of document.querySelectorAll(
+      for (const rawD of document.querySelectorAll(
         'details[data-telemetry-studio-drawer="true"]',
       )) {
-        d.open = false;
+        /** @type {HTMLDetailsElement} */ (rawD).open = false;
       }
     }
   }
@@ -10892,6 +10937,7 @@ export const OPTION_BRACKET_SHOWCASE_TEMPLATES = [
   { key: "eden_solarpunk_archology_3000", badge: "🌿 Year 3000 Solarpunk Day" },
 ];
 
+/** @type {ReturnType<typeof setTimeout> | number} */
 let quickHudTimer = 0;
 let quickHudOutsideListener = null;
 
@@ -12439,7 +12485,9 @@ export async function applyThemeColorsKeepingCurrentEffects(key, opts = {}) {
     if (snap.fxCss) {
       const style = document.createElement("style");
       style.id = "fm-theme-effects";
-      const nonce = document.querySelector('meta[name="fm-nonce"]')?.content;
+      const nonce = /** @type {HTMLMetaElement | null} */ (
+        document.querySelector('meta[name="fm-nonce"]')
+      )?.content;
       if (nonce) style.setAttribute("nonce", nonce);
       const retintedCss = snap.fxCss
         .replace(/--fx-glow-color\s*:\s*[^;]+/g, `--fx-glow-color:${accentHex}`)
@@ -12644,7 +12692,7 @@ export async function shuffleSystemIconsKeepTheme(opts = {}) {
   await saveSettings(patch);
   applyUiImmersionProfiles(patch);
   try {
-    refreshFileManagerIconsForPack(chosenPack.id);
+    syncVisibleIcons(document);
   } catch {}
   emit("theme-changed", currentThemePayload());
   if (!opts.quiet) {
@@ -12873,28 +12921,29 @@ export async function randomScreenFilter(opts = {}) {
 }
 
 if (typeof window !== "undefined") {
-  window.cycleAppTheme = cycleTheme;
-  window.randomAppTheme = (mode, opts) =>
+  const fmWin = /** @type {import("./types.js").FmWindow} */ (window);
+  fmWin.cycleAppTheme = cycleTheme;
+  fmWin.randomAppTheme = (mode, opts) =>
     randomTheme({ ...(opts || {}), mode: mode || "any" });
-  window.randomAppColorsKeepFx = (opts) =>
+  fmWin.randomAppColorsKeepFx = (opts) =>
     randomColorsKeepCurrentEffects(opts || {});
-  window.applyAppColorsKeepFx = (key, opts) =>
+  fmWin.applyAppColorsKeepFx = (key, opts) =>
     applyThemeColorsKeepingCurrentEffects(key, opts || {});
-  window.toggleAppKeepFxLock = (opts) =>
+  fmWin.toggleAppKeepFxLock = (opts) =>
     toggleKeepEffectsColorSwapMode(opts || {});
-  window.shuffleAppSystemIcons = (opts) =>
+  fmWin.shuffleAppSystemIcons = (opts) =>
     shuffleSystemIconsKeepTheme(opts || {});
-  window.toggleAppKeepIconsLock = (opts) =>
+  fmWin.toggleAppKeepIconsLock = (opts) =>
     toggleKeepIconsOnThemeSwitchMode(opts || {});
-  window.cycleApp3dFolderAnimation = (dir, opts) =>
+  fmWin.cycleApp3dFolderAnimation = (dir, opts) =>
     cycleHighEnd3dFolderAnimation(dir ?? 1, opts || {});
-  window.applyAppScreenFilter = (id, opts) => applyScreenFilter(id, opts || {});
-  window.cycleAppScreenFilter = (dir, opts) =>
+  fmWin.applyAppScreenFilter = (id, opts) => applyScreenFilter(id, opts || {});
+  fmWin.cycleAppScreenFilter = (dir, opts) =>
     cycleScreenFilter(dir ?? 1, opts || {});
-  window.randomAppScreenFilter = (opts) => randomScreenFilter(opts || {});
-  window.toggleAppThemeFx = toggleCurrentThemeEffects;
-  window.removeAppThemeFx = removeActiveWorkspaceEffect;
-  window.openAppThemes = (opts) => showThemePicker(opts);
+  fmWin.randomAppScreenFilter = (opts) => randomScreenFilter(opts || {});
+  fmWin.toggleAppThemeFx = toggleCurrentThemeEffects;
+  fmWin.removeAppThemeFx = removeActiveWorkspaceEffect;
+  fmWin.openAppThemes = (opts) => showThemePicker(opts);
 }
 
 const choose = chooseTheme;
@@ -14173,9 +14222,10 @@ export async function showThemePicker(opts = {}) {
             await applyPalette(keepPreview);
           }
           draw();
-          list
-            .querySelector(`.theme-pin[data-pin-key="${t.key}"]`)
-            ?.focus({ preventScroll: true });
+          const pinBtn = /** @type {HTMLElement | null} */ (
+            list.querySelector(`.theme-pin[data-pin-key="${t.key}"]`)
+          );
+          pinBtn?.focus({ preventScroll: true });
         },
       },
       pinned ? "★" : "☆",
@@ -14642,7 +14692,8 @@ export async function showThemePicker(opts = {}) {
     if (groupFilter.value === "recent") {
       draw();
     } else {
-      for (const c of list.querySelectorAll(".theme-card")) {
+      for (const rawC of list.querySelectorAll(".theme-card")) {
+        const c = /** @type {HTMLElement} */ (rawC);
         c.setAttribute("aria-pressed", String((c.dataset.key ?? "") === key));
       }
       for (const chip of plainQuickButtons) {
@@ -14651,12 +14702,17 @@ export async function showThemePicker(opts = {}) {
         chip.setAttribute("aria-pressed", String(active));
       }
     }
-    cards()
-      .find((c) => (c.dataset.key ?? "") === key)
-      ?.focus({ preventScroll: true });
+    const focusCard = /** @type {HTMLElement | undefined} */ (
+      cards().find((c) => {
+        const el = /** @type {HTMLElement} */ (c);
+        return (el.dataset.key ?? "") === key;
+      })
+    );
+    focusCard?.focus({ preventScroll: true });
   }
   list.addEventListener("focusin", (e) => {
-    const c = e.target.closest?.(".theme-card");
+    const t = /** @type {Element | null} */ (e.target);
+    const c = /** @type {HTMLElement | null} */ (t?.closest?.(".theme-card"));
     if (!c) return;
     const key = c.dataset.key ?? "";
     telemetryDeck?.inspectTheme?.(key);
@@ -14685,7 +14741,10 @@ export async function showThemePicker(opts = {}) {
     if (r.width > 0 && r.height > 0) {
       const x = r.left + r.width / 2;
       const rows = all
-        .map((c) => [c, c.getBoundingClientRect()])
+        .map(
+          (c) =>
+            /** @type {[Element, DOMRect]} */ ([c, c.getBoundingClientRect()]),
+        )
         .filter(([, b]) => (down ? b.top > r.top + 4 : b.top < r.top - 4));
       if (rows.length) {
         const rowTop = down
@@ -14715,7 +14774,10 @@ export async function showThemePicker(opts = {}) {
     const all = cards();
     if (!all.length) return;
     const currentKey = previewKey ?? state.settings.palette ?? "";
-    const curIdx = all.findIndex((c) => (c.dataset.key ?? "") === currentKey);
+    const curIdx = all.findIndex((c) => {
+      const el = /** @type {HTMLElement} */ (c);
+      return (el.dataset.key ?? "") === currentKey;
+    });
     const nextIdx =
       curIdx < 0
         ? delta > 0
@@ -14725,7 +14787,8 @@ export async function showThemePicker(opts = {}) {
     focusAndPreviewCard(all[nextIdx]);
   };
   list.addEventListener("keydown", (e) => {
-    const from = e.target.closest?.(".theme-card");
+    const t = /** @type {Element | null} */ (e.target);
+    const from = t?.closest?.(".theme-card");
     if (
       !from ||
       e.altKey ||
@@ -14870,10 +14933,9 @@ export async function showThemePicker(opts = {}) {
       open: Boolean(opts?.openTelemetry),
       ontoggle: () => {
         if (telemetryCollapsibleTray?.open) {
-          telemetryDeck?.inspectTheme?.(
-            previewKey ?? state.settings?.palette ?? "",
-            true,
-          );
+          /** @type {import("./types.js").FmTelemetryDeckElement | null | undefined} */ (
+            telemetryDeck
+          )?.inspectTheme?.(previewKey ?? state.settings?.palette ?? "", true);
         }
         syncTelemetryBtnLabel();
       },
@@ -14921,7 +14983,9 @@ export async function showThemePicker(opts = {}) {
         }
         telemetryCollapsibleTray.open = !telemetryCollapsibleTray.open;
         if (telemetryCollapsibleTray.open) {
-          telemetryDeck.stepSample?.();
+          /** @type {import("./types.js").FmTelemetryDeckElement} */ (
+            telemetryDeck
+          ).stepSample?.();
           telemetryCollapsibleTray.scrollIntoView?.({
             behavior: "smooth",
             block: "nearest",
@@ -15285,15 +15349,17 @@ export async function showThemePicker(opts = {}) {
   const dialogWrap = list.closest(".modal-backdrop") || list.parentElement;
   syncThemeHistoryButtons(dialogWrap || document);
   dialogWrap?.addEventListener("dragover", (e) => {
-    if (e.dataTransfer?.types?.includes?.("Files")) {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "copy";
+    const de = /** @type {DragEvent} */ (e);
+    if (de.dataTransfer?.types?.includes?.("Files")) {
+      de.preventDefault();
+      de.dataTransfer.dropEffect = "copy";
     }
   });
   dialogWrap?.addEventListener("drop", async (e) => {
-    const files = [...(e.dataTransfer?.files ?? [])];
+    const de = /** @type {DragEvent} */ (e);
+    const files = [...(de.dataTransfer?.files ?? [])];
     if (!files.length) return;
-    e.preventDefault();
+    de.preventDefault();
     try {
       const texts = await Promise.all(files.map((f) => f.text()));
       const combined = texts
@@ -15309,18 +15375,19 @@ export async function showThemePicker(opts = {}) {
     }
   });
   dialogWrap?.addEventListener("keydown", (e) => {
-    if (e.defaultPrevented) return;
-    if (e.key === "Escape") {
-      e.preventDefault();
-      e.stopPropagation();
+    const ke = /** @type {KeyboardEvent} */ (e);
+    if (ke.defaultPrevented) return;
+    if (ke.key === "Escape") {
+      ke.preventDefault();
+      ke.stopPropagation();
       dialog.close(null);
       return;
     }
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target === search) return;
-    if (e.key === "[" || e.key === "]") {
-      e.preventDefault();
-      stepThemeByDelta(e.key === "]" ? 1 : -1);
+    if (ke.altKey || ke.ctrlKey || ke.metaKey) return;
+    if (ke.target === search) return;
+    if (ke.key === "[" || ke.key === "]") {
+      ke.preventDefault();
+      stepThemeByDelta(ke.key === "]" ? 1 : -1);
     }
   });
   dialog.result.then(async (value) => {
@@ -16322,6 +16389,7 @@ export async function showDayNightPairDialog(existingThemes) {
 /**
  * Helper to save any exported theme text or code directly as a file in the currently open folder
  * (with automatic fallback to the user's home directory and pane refresh).
+ * @param {{ filename?: string, content?: string, folder?: string }} [opts]
  */
 export async function saveThemeFileToFolder({
   filename,
@@ -17019,7 +17087,7 @@ export async function showThemeShareDialog(initialKey = "", existingThemes) {
             onclick: () => {
               const k = themeSelect.value;
               dlg.close("hack");
-              dialogRef?.close();
+              activePickerDialog?.close();
               emit("theme-editor", { from: k });
             },
           },
@@ -18324,6 +18392,7 @@ export const THEME_SHOW_CHANNELS_META = [
 ];
 
 let activeShowState = null;
+/** @type {ReturnType<typeof setInterval> | number} */
 let idleWatcherTimer = 0;
 let idleListenersBound = false;
 let lastUserActivityAt = Date.now();
@@ -18451,6 +18520,7 @@ export async function startThemeShow(customOptions = {}) {
   if (activeShowState?.active) {
     await stopThemeShow();
   }
+  /** @type {import("./types.js").FmSettings} */
   const s = state.settings ?? {};
   const options = {
     mode: customOptions.mode || s.themeShowMode || "cinema_hud",
@@ -18767,7 +18837,7 @@ export async function startThemeShow(customOptions = {}) {
   };
   updateClock();
 
-  activeShowState = {
+  activeShowState = /** @type {any} */ ({
     active: true,
     paused: false,
     options,
@@ -18798,7 +18868,7 @@ export async function startThemeShow(customOptions = {}) {
         }
       }
     },
-  };
+  });
 
   await stepThemeShow(1);
 
@@ -18847,6 +18917,7 @@ export async function showThemeShowDialog(existingThemes) {
   if (!themes) {
     themes = await themeList().catch(() => []);
   }
+  /** @type {import("./types.js").FmSettings} */
   const s = state.settings ?? {};
   let pickedMode = s.themeShowMode || "cinema_hud";
   let pickedChannel = s.themeShowChannel || "all_ultra";
@@ -19178,7 +19249,7 @@ export function ensureGlobalThemeShortcutsBound() {
 
   window.addEventListener("paste", (e) => {
     if (e.defaultPrevented) return;
-    const target = e.target;
+    const target = /** @type {HTMLElement | null} */ (e.target);
     const isDedicatedImportBox = Boolean(
       target?.closest?.(
         "[data-share-import-box], [data-custom-css-input], .theme-export",
@@ -19224,7 +19295,7 @@ export function ensureGlobalThemeShortcutsBound() {
         hideQuickCycleHud();
         return;
       }
-      const t = e.target;
+      const t = /** @type {HTMLElement | null} */ (e.target);
       const tTag = t?.tagName;
       const inInput =
         tTag === "INPUT" ||
@@ -19251,7 +19322,7 @@ export function ensureGlobalThemeShortcutsBound() {
       !e.altKey &&
       (e.key === "v" || e.key === "V" || e.code === "KeyV")
     ) {
-      const target = e.target;
+      const target = /** @type {HTMLElement | null} */ (e.target);
       const isDedicatedImportBox = Boolean(
         target?.closest?.(
           "[data-share-import-box], [data-custom-css-input], .theme-export",
@@ -19270,7 +19341,7 @@ export function ensureGlobalThemeShortcutsBound() {
       !e.shiftKey &&
       (e.code === "Digit0" || e.code === "Numpad0" || e.key === "0")
     ) {
-      const target = e.target;
+      const target = /** @type {HTMLElement | null} */ (e.target);
       const tag = target?.tagName;
       const inEditable =
         tag === "INPUT" ||
@@ -19292,7 +19363,7 @@ export function ensureGlobalThemeShortcutsBound() {
     ) {
       return;
     }
-    const target = e.target;
+    const target = /** @type {HTMLElement | null} */ (e.target);
     const tag = target?.tagName;
     const isThemeSearch = Boolean(
       target?.classList?.contains?.("theme-search"),

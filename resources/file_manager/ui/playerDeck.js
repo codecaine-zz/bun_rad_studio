@@ -9,7 +9,12 @@ import { $, announce, h } from "./dom.js";
 import { toast } from "./menus.js";
 import { visibleEntries } from "./nav.js";
 import { currentPath } from "./pane.js";
-import { activePowerTab, powerIsOpen, registerPowerTab } from "./power.js";
+import {
+  activePowerTab,
+  openPower,
+  powerIsOpen,
+  registerPowerTab,
+} from "./power.js";
 import { openInMediaDeck } from "./toolCatalog.js";
 import { selectedEntries } from "./selection.js";
 import { on, state } from "./state.js";
@@ -195,6 +200,7 @@ function mount(root) {
   let fxSearchQuery = "";
   let fxCategory = "all";
   let sleepRemainingMin = 0;
+  /** @type {ReturnType<typeof setInterval> | number} */
   let sleepInterval = 0;
   const peaks = new Float32Array(64);
   let vizPhase = 0;
@@ -1960,7 +1966,10 @@ function mount(root) {
     if (graph || graphTried) return graph;
     graphTried = true;
     try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const Ctx =
+        window.AudioContext ||
+        /** @type {import("./types.js").FmWindow} */ (window)
+          .webkitAudioContext;
       if (!Ctx) return null;
       const ctx = new Ctx();
       await ctx.resume();
@@ -2440,7 +2449,10 @@ function mount(root) {
     );
 
     // 2. Highlight active Signature Mix Preset pill
-    for (const btn of fxPresetPillsRow.querySelectorAll(".wa-fx-preset-pill")) {
+    for (const rawBtn of fxPresetPillsRow.querySelectorAll(
+      ".wa-fx-preset-pill",
+    )) {
+      const btn = /** @type {HTMLElement} */ (rawBtn);
       btn.classList.toggle(
         "is-on",
         normalizeVizSpec(btn.dataset.presetId) === normalizedSpec,
@@ -2448,12 +2460,14 @@ function mount(root) {
     }
 
     // 3. Highlight active Hardware Tier button
-    for (const btn of fxTierRow.querySelectorAll(".wa-fx-tier-btn")) {
+    for (const rawBtn of fxTierRow.querySelectorAll(".wa-fx-tier-btn")) {
+      const btn = /** @type {HTMLElement} */ (rawBtn);
       btn.classList.toggle("is-on", btn.dataset.tierId === prefs.hwTier);
     }
 
     // 4. Highlight active Category button
-    for (const btn of fxCatRow.querySelectorAll(".wa-fx-cat-btn")) {
+    for (const rawBtn of fxCatRow.querySelectorAll(".wa-fx-cat-btn")) {
+      const btn = /** @type {HTMLElement} */ (rawBtn);
       btn.classList.toggle("is-on", btn.dataset.catId === fxCategory);
     }
 
@@ -3339,14 +3353,15 @@ function mount(root) {
   async function closeFloatingPip() {
     pipOpen = false;
     floatingPip.hidden = true;
+    const vm = /** @type {import("./types.js").FmVideoElement} */ (media);
     try {
       if (document.pictureInPictureElement)
         await document.exitPictureInPicture();
       else if (
-        typeof media.webkitSetPresentationMode === "function" &&
-        media.webkitPresentationMode === "picture-in-picture"
+        typeof vm.webkitSetPresentationMode === "function" &&
+        vm.webkitPresentationMode === "picture-in-picture"
       ) {
-        media.webkitSetPresentationMode("inline");
+        vm.webkitSetPresentationMode("inline");
       }
     } catch {
       /* ignore */
@@ -3355,16 +3370,17 @@ function mount(root) {
   }
 
   async function popOutNativeOsPip() {
+    const vm = /** @type {import("./types.js").FmVideoElement} */ (media);
     try {
       if (document.pictureInPictureElement) {
         await document.exitPictureInPicture();
         return;
       }
       if (
-        typeof media.webkitSetPresentationMode === "function" &&
-        media.webkitPresentationMode === "picture-in-picture"
+        typeof vm.webkitSetPresentationMode === "function" &&
+        vm.webkitPresentationMode === "picture-in-picture"
       ) {
-        media.webkitSetPresentationMode("inline");
+        vm.webkitSetPresentationMode("inline");
         return;
       }
       // 1. If playing a real video with decoded frames, request native OS PiP directly on <video>
@@ -3374,10 +3390,10 @@ function mount(root) {
           return;
         }
         if (
-          typeof media.webkitSupportsPresentationMode === "function" &&
-          media.webkitSupportsPresentationMode("picture-in-picture")
+          typeof vm.webkitSupportsPresentationMode === "function" &&
+          vm.webkitSupportsPresentationMode("picture-in-picture")
         ) {
-          media.webkitSetPresentationMode("picture-in-picture");
+          vm.webkitSetPresentationMode?.("picture-in-picture");
           return;
         }
       }
@@ -3496,8 +3512,10 @@ function mount(root) {
     }
   }
 
-  const fsElement = () =>
-    document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+  const fsElement = () => {
+    const doc = /** @type {import("./types.js").FmDocument} */ (document);
+    return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+  };
   function setStageFill(on) {
     stageCard.classList.toggle("is-stage-fullscreen", on);
     fsBtn.classList.toggle("is-on", on);
@@ -3513,26 +3531,25 @@ function mount(root) {
       setStageFill(false);
       return;
     }
+    const doc = /** @type {import("./types.js").FmDocument} */ (document);
+    const stageFs = /** @type {import("./types.js").FmFullscreenElement} */ (
+      stageCard
+    );
     if (fsElement()) {
       try {
-        await (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(
-          document,
-        );
+        await (doc.exitFullscreen ?? doc.webkitExitFullscreen)?.call(doc);
       } catch {
         /* ignore */
       }
       return;
     }
     try {
-      if (stageCard.requestFullscreen && document.fullscreenEnabled) {
+      if (stageCard.requestFullscreen && doc.fullscreenEnabled) {
         await stageCard.requestFullscreen();
         return;
       }
-      if (
-        stageCard.webkitRequestFullscreen &&
-        document.webkitFullscreenEnabled
-      ) {
-        stageCard.webkitRequestFullscreen();
+      if (stageFs.webkitRequestFullscreen && doc.webkitFullscreenEnabled) {
+        stageFs.webkitRequestFullscreen();
         return;
       }
     } catch {

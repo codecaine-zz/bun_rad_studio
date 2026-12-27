@@ -705,7 +705,10 @@ export function createPlayer({
     if (graph || graphTried) return graph;
     graphTried = true;
     try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const Ctx =
+        window.AudioContext ||
+        /** @type {import("./types.js").FmWindow} */ (window)
+          .webkitAudioContext;
       if (!Ctx) return null;
       const ctx = new Ctx();
       await ctx.resume();
@@ -1229,8 +1232,10 @@ export function createPlayer({
    * Full screen: the real thing where the engine allows it; otherwise (the desktop window's WebKit view has element
    * full screen switched off) the player fills the whole window, controls included. F, the button or Esc leaves it.
    */
-  const fsElement = () =>
-    document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+  const fsElement = () => {
+    const doc = /** @type {import("./types.js").FmDocument} */ (document);
+    return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+  };
   function setFill(on) {
     root.classList.toggle("mp-fill", on);
     fsBtn.setAttribute("aria-pressed", String(on));
@@ -1239,30 +1244,38 @@ export function createPlayer({
   }
   async function fullscreen() {
     if (root.classList.contains("mp-fill")) return setFill(false);
+    const doc = /** @type {import("./types.js").FmDocument} */ (document);
+    const stageFs = /** @type {import("./types.js").FmFullscreenElement} */ (
+      stage
+    );
     if (fsElement()) {
       try {
-        await (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(
-          document,
-        );
+        await (doc.exitFullscreen ?? doc.webkitExitFullscreen)?.call(doc);
       } catch {
         /* already out */
       }
       return;
     }
     try {
-      if (stage.requestFullscreen && document.fullscreenEnabled)
+      if (stage.requestFullscreen && doc.fullscreenEnabled)
         return await stage.requestFullscreen();
-      if (stage.webkitRequestFullscreen && document.webkitFullscreenEnabled)
-        return stage.webkitRequestFullscreen();
+      if (stageFs.webkitRequestFullscreen && doc.webkitFullscreenEnabled)
+        return stageFs.webkitRequestFullscreen();
     } catch {
       /* refused: fill the window instead */
     }
     setFill(true);
   }
   /** Picture in picture: native OS PiP where supported, or open Media Deck Floating PiP Mini-Monitor. */
-  const webkitPip = () =>
-    typeof media.webkitSupportsPresentationMode === "function" &&
-    media.webkitSupportsPresentationMode("picture-in-picture");
+  const videoMedia = () =>
+    /** @type {import("./types.js").FmVideoElement} */ (media);
+  const webkitPip = () => {
+    const vm = videoMedia();
+    return (
+      typeof vm.webkitSupportsPresentationMode === "function" &&
+      vm.webkitSupportsPresentationMode("picture-in-picture")
+    );
+  };
   async function pip() {
     try {
       if (isVideo() && media.readyState >= 1 && media.videoWidth > 0) {
@@ -1276,8 +1289,9 @@ export function createPlayer({
           return;
         }
         if (webkitPip()) {
-          media.webkitSetPresentationMode(
-            media.webkitPresentationMode === "picture-in-picture"
+          const vm = videoMedia();
+          vm.webkitSetPresentationMode?.(
+            vm.webkitPresentationMode === "picture-in-picture"
               ? "inline"
               : "picture-in-picture",
           );
@@ -1462,17 +1476,17 @@ export function createPlayer({
       /* already out */
     }
     try {
-      if (media.webkitPresentationMode === "picture-in-picture")
-        media.webkitSetPresentationMode("inline");
+      const vm = videoMedia();
+      if (vm.webkitPresentationMode === "picture-in-picture")
+        vm.webkitSetPresentationMode?.("inline");
     } catch {
       /* already out */
     }
     try {
+      const doc = /** @type {import("./types.js").FmDocument} */ (document);
       if (fsElement())
         Promise.resolve(
-          (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(
-            document,
-          ),
+          (doc.exitFullscreen ?? doc.webkitExitFullscreen)?.call(doc),
         ).catch(() => {});
     } catch {
       /* already out */
@@ -1483,7 +1497,7 @@ export function createPlayer({
     media.load();
     graph?.ctx.close?.().catch(() => {});
     if ("mediaSession" in navigator) {
-      for (const a of [
+      for (const a of /** @type {MediaSessionAction[]} */ ([
         "play",
         "pause",
         "previoustrack",
@@ -1491,7 +1505,7 @@ export function createPlayer({
         "seekbackward",
         "seekforward",
         "seekto",
-      ]) {
+      ])) {
         try {
           navigator.mediaSession.setActionHandler(a, null);
         } catch {

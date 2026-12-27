@@ -471,6 +471,7 @@ function mountPhononStudio(root, payload) {
   let isRecordingVoice = false;
   let isCloningVoice = false;
   let recStartTimeMs = 0;
+  /** @type {ReturnType<typeof setInterval> | number} */
   let recTimerId = 0;
   let recRafId = 0;
   let recStream = null;
@@ -522,7 +523,10 @@ function mountPhononStudio(root, payload) {
 
   function probeHardwareAudioLatency() {
     try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const Ctx =
+        window.AudioContext ||
+        /** @type {import("./types.js").FmWindow} */ (window)
+          .webkitAudioContext;
       if (!Ctx) return;
       const ctx = new Ctx();
       const hwSec =
@@ -559,20 +563,18 @@ function mountPhononStudio(root, payload) {
   function applyAudioPlaybackSettings() {
     const bakedPitch = Number(currentTeleprompterData.synthesizedPitch) || 0;
     const residualPitch = pitch - bakedPitch;
+    const a = /** @type {import("./types.js").FmAudioElement} */ (audioEl);
     if (Math.abs(residualPitch) >= 0.1) {
       const residualFactor = Math.pow(2, residualPitch / 12);
-      audioEl.preservesPitch = false;
-      audioEl.webkitPreservesPitch = false;
-      audioEl.mozPreservesPitch = false;
-      audioEl.playbackRate = Math.max(
-        0.25,
-        Math.min(4.0, speed * residualFactor),
-      );
+      a.preservesPitch = false;
+      a.webkitPreservesPitch = false;
+      a.mozPreservesPitch = false;
+      a.playbackRate = Math.max(0.25, Math.min(4.0, speed * residualFactor));
     } else {
-      audioEl.preservesPitch = true;
-      audioEl.webkitPreservesPitch = true;
-      audioEl.mozPreservesPitch = true;
-      audioEl.playbackRate = Math.max(0.25, Math.min(4.0, speed));
+      a.preservesPitch = true;
+      a.webkitPreservesPitch = true;
+      a.mozPreservesPitch = true;
+      a.playbackRate = Math.max(0.25, Math.min(4.0, speed));
     }
   }
 
@@ -3213,7 +3215,10 @@ function mountPhononStudio(root, payload) {
       recStream = await navigator.mediaDevices.getUserMedia(constraints);
       void refreshMicrophoneDevices();
 
-      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const Ctx =
+        window.AudioContext ||
+        /** @type {import("./types.js").FmWindow} */ (window)
+          .webkitAudioContext;
       recAudioCtx = new Ctx();
       recSampleRate = recAudioCtx.sampleRate || 48000;
       recSourceNode = recAudioCtx.createMediaStreamSource(recStream);
@@ -3382,7 +3387,10 @@ function mountPhononStudio(root, payload) {
     recStateBadge.textContent = `Decoding "${file.name}"…`;
     try {
       const arrayBuf = await file.arrayBuffer();
-      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const Ctx =
+        window.AudioContext ||
+        /** @type {import("./types.js").FmWindow} */ (window)
+          .webkitAudioContext;
       const decodeCtx = new Ctx();
       try {
         const audioBuffer = await decodeCtx.decodeAudioData(arrayBuf.slice(0));
@@ -4098,6 +4106,7 @@ function mountPhononStudio(root, payload) {
   // -----------------------------------------------------------------------------------------------------------
   let kindleExpanded = false;
   let kindleSessionId = "";
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let kindlePollTimer = 0;
   let kindleStripChrome = true;
   let kindleStopOnDuplicate = true;
