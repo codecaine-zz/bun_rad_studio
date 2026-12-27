@@ -4,6 +4,7 @@ import { viewMenuItems } from "./contextmenu.js";
 import { attachDropTarget } from "./dnd.js";
 import { showHelp, showSettings } from "./extras.js";
 import { showFavoritesMenu } from "./favorites.js";
+import { initLiveWatchGit } from "./liveWatchGit.js";
 import { showRecentsMenu } from "./recents.js";
 import { showToolsDialog } from "./tools.js";
 import { openPower, togglePower } from "./power.js";
@@ -1055,6 +1056,7 @@ export function wireToolbar() {
   buildToolbar();
   wireAddress();
   wireSearch();
+  initLiveWatchGit();
   const vbOllama = $("#viewbar-ollama");
   if (vbOllama) {
     vbOllama.addEventListener("click", () => {

@@ -5348,3 +5348,106 @@ pre.ql-hex-dump.ql-wrap-on {
   gap: 0.5rem;
   align-items: center;
 }
+
+/* ------------------------------------------------- live watch & git badges */
+.fm-git-branch-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.35rem;
+  margin-right: 0.2rem;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent-soft) 72%, var(--panel));
+  border: 1px solid color-mix(in oklab, var(--accent) 34%, var(--border));
+}
+.fm-git-branch-pill.is-dirty {
+  color: var(--warn-text);
+  background: color-mix(in oklab, var(--warn-bg) 78%, var(--panel));
+  border-color: color-mix(in oklab, var(--warn-text) 28%, var(--border));
+}
+.fm-git-branch-pill[hidden] {
+  display: none;
+}
+
+.fm-git-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 1.15rem;
+  height: 1.1rem;
+  margin-left: 0.4rem;
+  padding: 0 0.26rem;
+  border-radius: 0.28rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+  border: 1px solid transparent;
+}
+.fm-git-badge-mod {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-color: color-mix(in oklab, var(--warn-text) 30%, transparent);
+}
+.fm-git-badge-add {
+  background: color-mix(in oklab, var(--good) 18%, var(--panel));
+  color: var(--good);
+  border-color: color-mix(in oklab, var(--good) 36%, transparent);
+}
+.fm-git-badge-del {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: color-mix(in oklab, var(--danger-text) 30%, transparent);
+}
+.fm-git-badge-ren {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 36%, transparent);
+}
+.fm-git-badge-untracked {
+  background: color-mix(in oklab, var(--muted) 14%, var(--panel));
+  color: var(--muted);
+  border-color: color-mix(in oklab, var(--muted) 32%, transparent);
+}
+
+.fm-git-dirty-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.46rem;
+  height: 0.46rem;
+  margin-left: 0.42rem;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: var(--warn-text);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--panel) 80%, transparent);
+}
+
+.row.selected .fm-git-badge,
+.row[aria-selected="true"] .fm-git-badge {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--panel) 55%, transparent);
+}
+.view-icons .row .fm-git-badge {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  margin-left: 0;
+}
+.view-icons .row .fm-git-dirty-dot {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  margin-left: 0;
+}

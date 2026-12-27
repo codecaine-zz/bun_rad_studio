@@ -127,6 +127,12 @@ import {
 } from "./fmSettings";
 import { windowOperations } from "./fmWindow";
 import {
+  createWatchHub,
+  folderWatchOperations,
+  type WatchSocketData,
+} from "./fmFolderWatch";
+import { paneGitOperations } from "./fmPaneGit";
+import {
   MAX_INPUT_BYTES,
   clampSize,
   createTerminalHub,
@@ -809,6 +815,8 @@ Object.assign(
   windowOperations,
   hostedStudioOperations,
   cliUtilsOperations,
+  folderWatchOperations,
+  paneGitOperations,
 );
 
 // Heavy cold subsystems are mapped synchronously here for API_OPERATIONS parity
@@ -889,6 +897,7 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
   const assets = getFileManagerAssetsDir();
 
   const terminals = createTerminalHub(undefined, assets);
+  const folderWatch = createWatchHub(ctx);
   const terminalCwdPollMs = Math.max(
     50,
     options?.cwdPollMs ?? (Number(process.env.FM_TERMINAL_CWD_POLL_MS) || 1000),
@@ -1041,7 +1050,9 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
     return new Response(Bun.file(realFile), { headers });
   }
 
-  const server = Bun.serve<TerminalSocketData | HostedSocketData>({
+  const server = Bun.serve<
+    TerminalSocketData | HostedSocketData | WatchSocketData
+  >({
     port: options.port ?? 0,
     hostname: options.host ?? "127.0.0.1",
     maxRequestBodySize: 32 * 1024 * 1024,
@@ -1049,6 +1060,17 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
     websocket: {
       open(ws) {
         if ("kind" in ws.data) {
+          if (ws.data.kind === "watch") {
+            ws.data.client = folderWatch.attach({
+              send: (text) => void ws.send(text),
+              close: (code, reason) => {
+                try {
+                  ws.close(code, reason);
+                } catch {}
+              },
+            });
+            return;
+          }
           ws.data.peer = { send: (text) => void ws.send(text) };
           ws.data.session.attach(ws.data.peer);
           return;
@@ -1139,6 +1161,12 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
       },
       message(ws, message) {
         if ("kind" in ws.data) {
+          if (ws.data.kind === "watch") {
+            if (typeof message === "string" && ws.data.client) {
+              void folderWatch.handleMessage(ws.data.client, message);
+            }
+            return;
+          }
           if (typeof message === "string" && ws.data.peer)
             void ws.data.session.handleMessage(ws.data.peer, message);
           return;
@@ -1167,6 +1195,10 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
       },
       close(ws) {
         if ("kind" in ws.data) {
+          if (ws.data.kind === "watch") {
+            if (ws.data.client) folderWatch.detach(ws.data.client);
+            return;
+          }
           if (ws.data.peer) ws.data.session.detach(ws.data.peer);
           return;
         }
@@ -1302,6 +1334,33 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
               Pragma: "no-cache",
               Expires: "0",
             }),
+          });
+        }
+
+        // Live folder watch WebSocket: same token + loopback origin checks as /api/terminal.
+        if (req.method === "GET" && path === "/ws/watch") {
+          if (!tokenMatches(url.searchParams.get("token"), token))
+            return json(401, {
+              ok: false,
+              error: {
+                code: "NO_TOKEN",
+                message: "Not allowed. Reload the File Manager window.",
+              },
+            });
+          if (req.headers.get("origin") !== `http://${url.host}`)
+            return json(403, {
+              ok: false,
+              error: { code: "BAD_ORIGIN", message: "Not allowed." },
+            });
+          if (
+            srv.upgrade(req, {
+              data: { kind: "watch" } satisfies WatchSocketData,
+            })
+          )
+            return undefined;
+          return new Response("This address only accepts a WebSocket.", {
+            status: 426,
+            headers: secureHeaders(),
           });
         }
 
@@ -1922,6 +1981,7 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
   // Stopping the server must also end every shell it started and run session-aware cleanup only for loaded engines.
   const stopServer = server.stop.bind(server);
   server.stop = (closeActiveConnections?: boolean) => {
+    folderWatch.closeAll();
     terminals.closeAll();
     ctx.jobs.cancelAll();
     const ollamaMod = getLoadedOllamaModule();
