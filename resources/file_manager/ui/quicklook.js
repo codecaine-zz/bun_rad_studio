@@ -11,12 +11,9 @@ import { copyToClipboard, flashCopied } from "./copyclip.js";
 import { copyPathOf, openEntry, revealEntry } from "./ops.js";
 import { isStudioMedia, isStudioPicture, openInCode } from "./toolCatalog.js";
 import { isKnownTextName } from "./codeLang.js";
-import { renderMarkdown } from "./codePreview.js";
 import { showMoreInfo } from "./fileinfo.js";
 import { showProperties } from "./extras.js";
-import { createGifViewer } from "./gifviewer.js";
-import { createPlayer } from "./mediaplayer.js";
-import { mediaKindOfName } from "./mediacore.js";
+import { mediaKindOfName } from "./mediaExts.js";
 import { showOpenWith } from "./openwith.js";
 import { showToolsDialog } from "./tools.js";
 import { activePane, inTrash, isFolderView } from "./pane.js";
@@ -24,7 +21,6 @@ import { focusIndex, selectedEntries } from "./selection.js";
 import { emit, on, state } from "./state.js";
 import { parseTable } from "./quicklookTable.js";
 import { openPower } from "./power.js";
-import { quickMediaMenuItems } from "./mediaQuick.js";
 import {
   extensionOf,
   formatDate,
@@ -62,6 +58,54 @@ function loadQuickLookFormat() {
       });
   }
   return qlFormatPromise;
+}
+
+/** @type {Promise<any> | null} */
+let codePreviewPromise = null;
+function loadCodePreview() {
+  if (!codePreviewPromise) {
+    codePreviewPromise = import("./codePreview.js").catch((err) => {
+      codePreviewPromise = null;
+      throw err;
+    });
+  }
+  return codePreviewPromise;
+}
+
+/** @type {Promise<any> | null} */
+let gifViewerPromise = null;
+function loadGifViewer() {
+  if (!gifViewerPromise) {
+    gifViewerPromise = import("./gifviewer.js").catch((err) => {
+      gifViewerPromise = null;
+      throw err;
+    });
+  }
+  return gifViewerPromise;
+}
+
+/** @type {Promise<any> | null} */
+let mediaPlayerPromise = null;
+function loadMediaPlayer() {
+  if (!mediaPlayerPromise) {
+    mediaPlayerPromise = import("./mediaplayer.js").catch((err) => {
+      mediaPlayerPromise = null;
+      throw err;
+    });
+  }
+  return mediaPlayerPromise;
+}
+
+/** @type {Promise<any> | null} */
+let mediaQuickPromise = null;
+function loadMediaQuick() {
+  if (!mediaQuickPromise) {
+    mediaQuickPromise = import("./mediaQuick.js").catch((err) => {
+      mediaQuickPromise = null;
+      throw err;
+    });
+  }
+  return mediaQuickPromise;
 }
 
 export const quickLookIsOpen = () => ql !== null;
@@ -950,6 +994,8 @@ async function renderBody(entry, mine) {
         }
       }
       if (isMarkdownName(entry.name)) {
+        const { renderMarkdown } = await loadCodePreview();
+        if (!ql || mine !== ql.seq) return;
         const plainPre = h(
           "pre",
           {
@@ -1048,13 +1094,15 @@ const GIF_FOOT =
   "Space plays or pauses  ·  , and . step a frame  ·  [ and ] speed  ·  L loops  ·  F fits  ·  ← → show the next or previous item  ·  Esc closes";
 
 /** An animated GIF: a viewer with play, pause, frame stepping, speed and loop (a plain picture when it can't be read frame by frame). */
-function mountGif(entry, mine, open) {
+async function mountGif(entry, mine, open) {
   setCopy({
     label: "Copy picture",
     tip: "Put the picture on the clipboard, to paste into a document or chat",
     run: () => copyImageFile(entry),
   });
   destroyGif();
+  const { createGifViewer } = await loadGifViewer();
+  if (!ql || mine !== ql.seq) return;
   const viewer = createGifViewer(entry);
   ql.gif = viewer;
   open(viewer.root);
@@ -1071,12 +1119,13 @@ function mountGif(entry, mine, open) {
 }
 
 /** Sound and video: one player for the whole queue (the other sound and video files of the folder). */
-function mountPlayer(entry, mine) {
+async function mountPlayer(entry, mine) {
   if (ql.player) {
     if (ql.player.show(entry)) return;
     destroyPlayer();
   }
-  if (mine !== ql.seq) return;
+  const { createPlayer } = await loadMediaPlayer();
+  if (!ql || mine !== ql.seq) return;
   ql.player = createPlayer({
     entries: ql.entries,
     start: entry,
@@ -1455,12 +1504,19 @@ export function openQuickLook(entry = null, pane = activePane()) {
       class: "btn",
       "aria-haspopup": "menu",
       title: "More things to do with this file",
-      onclick: () => {
+      onclick: async () => {
         const e = current();
         if (!e) return;
         const isPkg =
           isDocumentPackageEntry(e) || (e.isDir && /\.app$/i.test(e.name));
-        const quick = quickMediaMenuItems([e], { limit: 8 });
+        let quick = [];
+        try {
+          const { quickMediaMenuItems } = await loadMediaQuick();
+          if (!ql || current() !== e) return;
+          quick = quickMediaMenuItems([e], { limit: 8 });
+        } catch {
+          if (!ql || current() !== e) return;
+        }
         showMenu(
           [
             { label: "Copy path", icon: "🔗", action: () => copyPathOf([e]) },

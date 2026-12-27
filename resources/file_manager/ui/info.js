@@ -14,11 +14,11 @@ import { openPower } from "./power.js";
 import { activePane, inTrash, isFolderView } from "./pane.js";
 import { selectedEntries } from "./selection.js";
 import { emit, on, state } from "./state.js";
-import { quickMediaBlock } from "./mediaQuick.js";
 import { editNoteDialog, noteForPath, setNoteForPath } from "./tags.js";
 import { verdictBlock } from "./typecheck.js";
 import {
   baseName,
+  extensionOf,
   formatDate,
   formatSize,
   isDocumentPackageEntry,
@@ -38,6 +38,79 @@ function loadQuickLookFormat() {
     });
   }
   return qlFormatPromise;
+}
+
+/** @type {Promise<any> | null} */
+let mediaQuickPromise = null;
+const QUICK_MEDIA_EXTS = new Set([
+  "jpg",
+  "jpeg",
+  "png",
+  "gif",
+  "webp",
+  "bmp",
+  "tif",
+  "tiff",
+  "heic",
+  "heif",
+  "avif",
+  "ico",
+  "svg",
+  "mp4",
+  "mov",
+  "mkv",
+  "avi",
+  "webm",
+  "m4v",
+  "wmv",
+  "flv",
+  "mpg",
+  "mpeg",
+  "3gp",
+  "ts",
+  "mp3",
+  "wav",
+  "flac",
+  "aac",
+  "m4a",
+  "ogg",
+  "opus",
+  "wma",
+  "aiff",
+  "aif",
+  "srt",
+  "vtt",
+  "ass",
+  "ssa",
+  "sub",
+]);
+
+function loadMediaQuick() {
+  if (!mediaQuickPromise) {
+    mediaQuickPromise = import("./mediaQuick.js").catch((err) => {
+      mediaQuickPromise = null;
+      throw err;
+    });
+  }
+  return mediaQuickPromise;
+}
+
+function appendQuickMediaLazy(box, entries, mine) {
+  if (
+    inTrash() ||
+    !entries?.length ||
+    entries.some((item) => item.isDir || item.isSymlink)
+  )
+    return;
+  if (!entries.every((item) => QUICK_MEDIA_EXTS.has(extensionOf(item.name))))
+    return;
+  loadMediaQuick()
+    .then(({ quickMediaBlock }) => {
+      if (mine !== sequence) return;
+      const block = quickMediaBlock(entries);
+      if (block) box.append(block);
+    })
+    .catch(() => {});
 }
 
 function fact(label, value) {
@@ -387,9 +460,9 @@ export async function renderInfo() {
           },
           "More info…",
         ),
-        quickMediaBlock(items),
       ].filter((part) => part !== null),
     );
+    appendQuickMediaLazy(box, items, mine);
     return;
   }
   const e = items[0];
@@ -507,9 +580,9 @@ export async function renderInfo() {
             },
             e.isDir ? "Open folder in Code editor" : "Edit in Code editor",
           ),
-      quickMediaBlock([e]),
     ].filter((part) => part !== null),
   );
+  appendQuickMediaLazy(box, [e], mine);
   const [preview, strip] = await Promise.all([
     previewFor(e, mine),
     !inTrash() && mayHavePhotoDetails(e) ? photoStrip(e) : null,

@@ -18,7 +18,7 @@ import {
 import { openDialog } from "./dialogs.js";
 import { $, announce, buttonIconFor, clear, h } from "./dom.js";
 import { renderList } from "./list.js";
-import { isPlayableOrPlaylist } from "./mediacore.js";
+import { isPlayableOrPlaylist } from "./mediaExts.js";
 import { showMenu, toast } from "./menus.js";
 import {
   busy,

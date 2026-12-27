@@ -8,7 +8,7 @@ import { db, errorText, loadOverview } from "./dbState.js";
 import { embeddedUrl, syncFrameTheme } from "./embed.js";
 import { toast } from "./menus.js";
 import { emit, on } from "./state.js";
-import { currentThemePayload } from "./themes.js";
+import { currentThemePayload } from "./themesBoot.js";
 
 /**
  * What the frame may do, and why each is needed:

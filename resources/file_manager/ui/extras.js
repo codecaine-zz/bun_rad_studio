@@ -17,7 +17,7 @@ import {
 import { formatShortcut } from "./shortcuts.js";
 import { showShortcutsDialog } from "./shortcutsDialog.js";
 import { state } from "./state.js";
-import { currentThemeName, showThemePicker } from "./themes.js";
+import { currentThemeName, showThemePicker } from "./themesBoot.js";
 import { verdictBlock } from "./typecheck.js";
 import { formatSize, plural } from "./util.js";
 import { resetWindowToDefault, windowSection } from "./windowSettings.js";

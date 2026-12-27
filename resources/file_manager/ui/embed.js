@@ -11,7 +11,7 @@ import {
   togglePowerExpanded,
 } from "./power.js";
 import { on } from "./state.js";
-import { currentThemePayload } from "./themes.js";
+import { currentThemePayload } from "./themesBoot.js";
 
 /** The address of an embedded app, on the other loopback spelling. */
 export function embeddedUrl(id) {

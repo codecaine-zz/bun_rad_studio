@@ -25,17 +25,16 @@ import {
   saveSettings,
   showTrash,
 } from "./nav.js";
-import { bulkRenameMetaDialog } from "./dailyFeatures.js";
 import { buryItems } from "./graveBury.js";
 import { activePane, currentPath, inTrash, isFolderView } from "./pane.js";
 import { openPower } from "./power.js";
 import { selectKeys, selectedEntries } from "./selection.js";
-import { AUDIO_EXTS, VIDEO_EXTS } from "./mediacore.js";
+import { AUDIO_EXTS, VIDEO_EXTS } from "./mediaExts.js";
 import { emit, on, state } from "./state.js";
 import {
   looksLikeThemeImportPayload,
   pasteImportThemesFromText,
-} from "./themes.js";
+} from "./themesBoot.js";
 import {
   announceVerdict,
   askOpenAnyway,
@@ -878,6 +877,7 @@ export async function renameSelection() {
     );
   const folder = [...folders][0];
   // The plan dialog runs the renames in the task queue and reports (with Undo) when they are done.
+  const { bulkRenameMetaDialog } = await import("./dailyFeatures.js");
   await bulkRenameMetaDialog(
     folder,
     items.map((e) => e.name),

@@ -1,11 +1,35 @@
 // Lightweight boot shim for atmospheric weather/particle effects.
-// Keeps `atmosphereFx.js` off the critical boot path when the active theme uses Plain/empty atmosphere tokens,
-// and dynamically imports it the first time a non-empty effect, cycle, or picker dialog is requested.
-import {
-  normalizeAtmosphereSpec,
-  parseAtmosphereIds,
-} from "./atmosphereCatalog.js";
+// Keeps `atmosphereFx.js` and `atmosphereCatalog.js` off the critical boot path when the active theme uses
+// Plain/empty atmosphere tokens, and dynamically imports them the first time a non-empty effect, cycle, or picker dialog is requested.
 import { on, state } from "./state.js";
+
+const MAX_BOOT_LAYERS = 4;
+
+function parseBootAtmosphereTokens(raw) {
+  const parts = Array.isArray(raw)
+    ? raw
+    : typeof raw === "string"
+      ? raw
+          .split(/[+,]/)
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean)
+      : [];
+  const out = [];
+  for (const part of parts) {
+    const id = typeof part === "string" ? part.trim().toLowerCase() : "";
+    if (!id || id === "none" || id === "off") continue;
+    if (!out.includes(id)) {
+      out.push(id);
+      if (out.length >= MAX_BOOT_LAYERS) break;
+    }
+  }
+  return out;
+}
+
+function normalizeBootAtmosphereSpec(raw) {
+  const ids = parseBootAtmosphereTokens(raw);
+  return ids.length ? ids.join("+") : "none";
+}
 
 const VALID_TIERS = new Set([
   "auto",
@@ -58,11 +82,11 @@ export function effectiveAtmosphere() {
     document.documentElement?.dataset?.folderFxOnly === "true"
   )
     return "none";
-  const fromSettings = normalizeAtmosphereSpec(state.settings?.atmosphere);
+  const fromSettings = normalizeBootAtmosphereSpec(state.settings?.atmosphere);
   if (fromSettings && fromSettings !== "none") return fromSettings;
   const fromTheme =
     typeof document !== "undefined"
-      ? normalizeAtmosphereSpec(
+      ? normalizeBootAtmosphereSpec(
           document.documentElement?.getAttribute?.("data-fx-atmosphere"),
         )
       : "none";
@@ -77,7 +101,7 @@ function resolveEffectSpec(overrideEffect) {
       document.documentElement?.dataset?.folderFxOnly === "true");
   if (folderOnly) return "none";
   return overrideEffect !== undefined
-    ? normalizeAtmosphereSpec(overrideEffect)
+    ? normalizeBootAtmosphereSpec(overrideEffect)
     : effectiveAtmosphere();
 }
 
@@ -99,7 +123,7 @@ export function applyAtmosphere(
     );
   }
   const effect = resolveEffectSpec(overrideEffect);
-  const layerIds = parseAtmosphereIds(effect);
+  const layerIds = parseBootAtmosphereTokens(effect);
   const args = [
     overrideEffect,
     overrideIntensity,
@@ -168,7 +192,7 @@ export function savedAtmospherePresets() {
     const key = name.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    const effect = normalizeAtmosphereSpec(
+    const effect = normalizeBootAtmosphereSpec(
       typeof item.effect === "string" ? item.effect : "none",
     );
     const intensity = Math.max(

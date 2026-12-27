@@ -25,7 +25,7 @@ import {
   applyUiImmersionProfiles,
   currentThemePayload,
   effectiveAutoPalette,
-} from "./themes.js";
+} from "./themesBoot.js";
 import { wireTypeCheck } from "./typecheck.js";
 import { wireWindowState } from "./windowState.js";
 import { startCopySections } from "./copysection.js";
@@ -36,7 +36,7 @@ import { restoreWorkspace, wireWorkspace } from "./workspace.js";
 import "./vault.js";
 import "./toolCatalog.js";
 import { applyAtmosphere } from "./atmosphereBoot.js";
-import { wireCommandPalette } from "./commandPalette.js";
+import { wireCommandPalette } from "./commandPaletteBoot.js";
 import { startQuietDetect } from "./dbDetect.js";
 import { wireQuickbar } from "./quickbar.js";
 import { wireTabs } from "./tabs.js";

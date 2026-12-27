@@ -31,7 +31,7 @@ import {
   toggleKeepIconsOnThemeSwitchMode,
   toggleTelemetryPopoutHud,
   undoThemeHistory,
-} from "./themes.js";
+} from "./themesBoot.js";
 import { emit, state } from "./state.js";
 
 /** Open the Theme Gallery pre-filtered to Ultra-tier flagship themes without modifying themes.js. */

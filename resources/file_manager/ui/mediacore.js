@@ -1,20 +1,22 @@
 // The player's brain, with no page dependencies (so it is tested on its own): reading the tags inside music files, turning
 // subtitle files into the form a <video> understands, clock text, which kinds of file play, and the play queue.
 
+import {
+  AUDIO_EXTS,
+  PLAYLIST_EXTS,
+  VIDEO_EXTS,
+  isPlayableOrPlaylist,
+  mediaKindOfName,
+} from "./mediaExts.js";
+
 /** The file endings the built-in player takes. They must match AUDIO_MIME and VIDEO_MIME in fmQuickLook.ts (a test checks it). */
-export const AUDIO_EXTS = new Set([
-  "mp3",
-  "wav",
-  "m4a",
-  "aac",
-  "flac",
-  "ogg",
-  "oga",
-  "opus",
-  "weba",
-]);
-export const VIDEO_EXTS = new Set(["mp4", "m4v", "mov", "webm", "ogv"]);
-export const PLAYLIST_EXTS = new Set(["m3u", "m3u8"]);
+export {
+  AUDIO_EXTS,
+  PLAYLIST_EXTS,
+  VIDEO_EXTS,
+  isPlayableOrPlaylist,
+  mediaKindOfName,
+};
 export const SUBTITLE_EXTS = ["vtt", "srt"];
 export const LYRIC_EXTS = ["lrc", "txt"];
 
@@ -23,15 +25,7 @@ const extOf = (name) => {
   const dot = base.lastIndexOf(".");
   return dot > 0 ? base.slice(dot + 1) : "";
 };
-export const mediaKindOfName = (name) =>
-  AUDIO_EXTS.has(extOf(name))
-    ? "audio"
-    : VIDEO_EXTS.has(extOf(name))
-      ? "video"
-      : null;
 export const isPlaylistFile = (name) => PLAYLIST_EXTS.has(extOf(name));
-export const isPlayableOrPlaylist = (name) =>
-  !!mediaKindOfName(name) || isPlaylistFile(name);
 
 /** "3:07" or "1:02:03". Anything that isn't a time gives "0:00". */
 export function formatClock(seconds) {

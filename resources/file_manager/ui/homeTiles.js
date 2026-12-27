@@ -3,7 +3,7 @@
 import { openAboutLink, showAbout, showDonate } from "./about.js";
 import { openCalendarDialog } from "./chrome.js";
 import { showHelp, showSettings } from "./extras.js";
-import { showThemePicker } from "./themes.js";
+import { showThemePicker } from "./themesBoot.js";
 import { showMoreInfo } from "./fileinfo.js";
 import { registerHomeTile, registerHomeTileProvider } from "./home.js";
 import { showTrash } from "./nav.js";

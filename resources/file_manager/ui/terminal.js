@@ -15,7 +15,7 @@ import { goTo, saveSettings } from "./nav.js";
 import { selectedEntries } from "./selection.js";
 import { emit, on, state } from "./state.js";
 import { wireTerminalClipboard } from "./terminalClipboard.js";
-import { terminalTheme } from "./themes.js";
+import { terminalTheme } from "./themesBoot.js";
 
 const MIN_HEIGHT = 120;
 const MAX_HEIGHT = 1200;
