@@ -18,6 +18,7 @@ import { connect, createServer } from "net";
 import { tmpdir } from "os";
 import * as nodePath from "path";
 import type { Subprocess } from "bun";
+import { runAsyncSubprocess } from "./fmAsyncSpawn";
 import type { FmContext } from "./fmCore";
 import { capture } from "./fmToolDetect";
 import { FmError } from "./fmPaths";
@@ -378,6 +379,49 @@ export function killTree(pid: number, signal: "SIGTERM" | "SIGKILL"): void {
   } catch {}
 }
 
+/**
+ * Non-blocking counterpart to {@link killTree} built on {@link runAsyncSubprocess}.
+ * Ends a process and its descendants (children first) for async stop/cleanup paths.
+ */
+export async function killProcessTreeAsync(
+  pid: number,
+  signal: "SIGTERM" | "SIGKILL",
+): Promise<void> {
+  if (!pid || pid <= 0) return;
+  if (process.platform === "win32") {
+    try {
+      await runAsyncSubprocess(["taskkill", "/PID", String(pid), "/T", "/F"], {
+        timeoutMs: 3000,
+        maxOutputBytes: 64 * 1024,
+        windowsHide: true,
+      });
+    } catch {}
+    try {
+      process.kill(pid, signal);
+    } catch {}
+    return;
+  }
+  try {
+    const found = await runAsyncSubprocess(["pgrep", "-P", String(pid)], {
+      timeoutMs: 2000,
+      maxOutputBytes: 64 * 1024,
+      windowsHide: true,
+    });
+    if (!found.timedOut) {
+      const children = found.stdout
+        .split(/\s+/)
+        .map(Number)
+        .filter((n) => n > 0);
+      for (const child of children) {
+        await killProcessTreeAsync(child, signal);
+      }
+    }
+  } catch {}
+  try {
+    process.kill(pid, signal);
+  } catch {}
+}
+
 /** Launch options for starting PHP's built-in development web server (`php -S`). */
 export interface PhpStartOptions {
   php: string;
@@ -582,7 +626,7 @@ export async function startPhp(o: PhpStartOptions): Promise<PhpProcess> {
   if (!ready) {
     const died = proc.exitCode !== null;
     if (!died) {
-      killTree(pid, "SIGKILL");
+      await killProcessTreeAsync(pid, "SIGKILL");
       try {
         proc.kill("SIGKILL");
       } catch {}
@@ -603,11 +647,11 @@ export async function startPhp(o: PhpStartOptions): Promise<PhpProcess> {
     async stop() {
       if (code !== null) return;
       if (process.platform === "win32") {
-        killTree(pid, "SIGKILL");
+        await killProcessTreeAsync(pid, "SIGKILL");
         await Promise.race([exited, Bun.sleep(1000)]);
         return;
       }
-      killTree(pid, "SIGTERM");
+      await killProcessTreeAsync(pid, "SIGTERM");
       try {
         proc.kill("SIGTERM");
       } catch {}
@@ -616,7 +660,7 @@ export async function startPhp(o: PhpStartOptions): Promise<PhpProcess> {
         Bun.sleep(o.termGraceMs ?? PHP_TERM_GRACE_MS).then(() => false),
       ]);
       if (!done) {
-        killTree(pid, "SIGKILL");
+        await killProcessTreeAsync(pid, "SIGKILL");
         try {
           proc.kill("SIGKILL");
         } catch {}

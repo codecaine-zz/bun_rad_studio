@@ -43,7 +43,7 @@ import {
   filterPath,
   SOCIAL_SIZES,
 } from "../src/features/filemanager/fmConvMedia";
-import { ghostscriptProfile } from "../src/features/filemanager/fmConvDocs";
+import { ghostscriptProfileAsync } from "../src/features/filemanager/fmConvDocs";
 import {
   defAccepts,
   extOf,
@@ -1328,7 +1328,7 @@ describe("commands are lists of arguments, exactly", () => {
   suite(
     "PDF/A needs Ghostscript's color profile, which is found from the folders gs reports",
     () => {
-      test("the profile is found next to the lib folder; a missing profile is a plain error", () => {
+      test("the profile is found next to the lib folder; a missing profile is a plain error", async () => {
         const share = join(root, "gs-share");
         mkdirSync(join(share, "lib"), { recursive: true });
         mkdirSync(join(share, "iccprofiles"), { recursive: true });
@@ -1339,7 +1339,7 @@ describe("commands are lists of arguments, exactly", () => {
           `#!/bin/sh\necho "Search path:"\necho "   ${share}/lib :"\necho "   /nonexistent/Font :"\n`,
         );
         chmodSync(fake, 0o755);
-        expect(ghostscriptProfile(fake)).toBe(
+        expect(await ghostscriptProfileAsync(fake)).toBe(
           join(share, "lib", "..", "iccprofiles", "default_rgb.icc"),
         );
         const argv = argvOf(
@@ -1357,7 +1357,7 @@ describe("commands are lists of arguments, exactly", () => {
         const empty = join(root, "empty-gs");
         writeFileSync(empty, "#!/bin/sh\necho nothing\n");
         chmodSync(empty, 0o755);
-        expect(ghostscriptProfile(empty)).toBeNull();
+        expect(await ghostscriptProfileAsync(empty)).toBeNull();
         expect(() =>
           argvOf(
             "pdf-pdfa",

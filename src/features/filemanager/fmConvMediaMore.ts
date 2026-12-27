@@ -4,6 +4,7 @@
  * `fmConvOptions.ts` before it gets here.
  */
 import { existsSync } from "fs";
+import { runAsyncSubprocess } from "./fmAsyncSpawn";
 import { inspectMovStsd, splitMultiStsdMovToSegments } from "./fmMovRepair";
 import { optNum, optStr, parseTime } from "./fmConvOptions";
 import {
@@ -916,70 +917,30 @@ export const MORE_PICTURE_DEFS: ConvDef[] = [
 // ---------------------------------------------------------------------------------------------------------------
 
 const FFPROBE_TIMEOUT_MS = 10_000;
+const PROBE_SECONDS_CACHE_TTL_MS = 30_000;
+const MAX_PROBE_SECONDS_CACHE_ENTRIES = 256;
+const probeSecondsCache = new Map<
+  string,
+  { at: number; value: number | null }
+>();
 
-/** Asynchronously probes media duration in seconds using `Bun.spawn` (`ffprobe`) with a hard timeout. */
+function cacheProbeSeconds(file: string, value: number | null): void {
+  if (probeSecondsCache.size >= MAX_PROBE_SECONDS_CACHE_ENTRIES) {
+    const firstKey = probeSecondsCache.keys().next().value;
+    if (firstKey !== undefined) probeSecondsCache.delete(firstKey);
+  }
+  probeSecondsCache.set(file, { at: Date.now(), value });
+}
+
+/** Asynchronously probes media duration in seconds using {@link runAsyncSubprocess} (`ffprobe`) with a hard timeout. */
 export async function probeSecondsAsync(
   bin: string | null,
   file: string,
   timeoutMs = FFPROBE_TIMEOUT_MS,
 ): Promise<number | null> {
   if (!bin) return null;
-  let proc: ReturnType<typeof Bun.spawn> | null = null;
-  let timer: ReturnType<typeof setTimeout> | null = null;
   try {
-    proc = Bun.spawn(
-      [
-        bin,
-        "-v",
-        "error",
-        "-show_entries",
-        "format=duration",
-        "-of",
-        "csv=p=0",
-        `file:${file}`,
-      ],
-      { stdin: "ignore", stdout: "pipe", stderr: "ignore", windowsHide: true },
-    );
-    const timedOut = new Promise<null>((resolve) => {
-      timer = setTimeout(() => {
-        try {
-          proc?.kill();
-        } catch {}
-        resolve(null);
-      }, timeoutMs);
-      timer.unref?.();
-    });
-    const result = await Promise.race([
-      (async () => {
-        const text = await new Response(
-          proc!.stdout as ReadableStream<Uint8Array>,
-        ).text();
-        await proc!.exited;
-        const n = parseFloat(text);
-        return Number.isFinite(n) && n > 0 ? n : null;
-      })(),
-      timedOut,
-    ]);
-    return result;
-  } catch {
-    return null;
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
-
-/** How long a sound or video is, in seconds, using ffprobe (installed with ffmpeg); null when it can't be told. */
-export function probeSeconds(c: BuildContext, file: string): number | null {
-  if (
-    c.probedDurationSeconds !== undefined &&
-    (file === c.inputs[0] || file === c.originals[0])
-  ) {
-    return c.probedDurationSeconds;
-  }
-  const bin = c.program("ffmpeg", "ffprobe");
-  if (!bin) return null;
-  try {
-    const r = Bun.spawnSync(
+    const r = await runAsyncSubprocess(
       [
         bin,
         "-v",
@@ -991,17 +952,37 @@ export function probeSeconds(c: BuildContext, file: string): number | null {
         `file:${file}`,
       ],
       {
-        stdout: "pipe",
-        stderr: "ignore",
-        timeout: FFPROBE_TIMEOUT_MS,
+        timeoutMs,
+        maxOutputBytes: 64 * 1024,
         windowsHide: true,
       },
     );
-    const n = parseFloat(r.stdout.toString());
-    return Number.isFinite(n) && n > 0 ? n : null;
+    if (r.timedOut || r.exitCode !== 0) {
+      cacheProbeSeconds(file, null);
+      return null;
+    }
+    const n = parseFloat(r.stdout);
+    const val = Number.isFinite(n) && n > 0 ? n : null;
+    cacheProbeSeconds(file, val);
+    return val;
   } catch {
     return null;
   }
+}
+
+/** How long a sound or video is, in seconds, from pre-probed metadata or the async probe cache; null when unavailable. */
+export function probeSeconds(c: BuildContext, file: string): number | null {
+  if (
+    c.probedDurationSeconds !== undefined &&
+    (file === c.inputs[0] || file === c.originals[0])
+  ) {
+    return c.probedDurationSeconds;
+  }
+  const hit = probeSecondsCache.get(file);
+  if (hit && Date.now() - hit.at < PROBE_SECONDS_CACHE_TTL_MS) {
+    return hit.value;
+  }
+  return null;
 }
 
 /** ffmpeg's crop to a width:height shape, kept to even sizes (H.264 needs them). */

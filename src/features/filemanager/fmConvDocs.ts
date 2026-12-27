@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, writeFileSync } from "fs";
 import * as nodePath from "path";
 import { pathToFileURL } from "url";
+import { runAsyncSubprocess } from "./fmAsyncSpawn";
 import { optNum, optStr, type OptionValues } from "./fmConvOptions";
 import {
   choiceOpt,
@@ -219,19 +220,11 @@ const pdfTool = (
 /** Page selection for Ghostscript: -sPageList takes the same "1-3,5" form. */
 const gsPages = (o: OptionValues) => (o.pages ? [`-sPageList=${o.pages}`] : []);
 
-/** Where Ghostscript keeps its sRGB color profile (a PDF/A file must name one), found from the folders it reports. */
-export function ghostscriptProfile(gsExe: string): string | null {
-  let text = "";
-  try {
-    const r = Bun.spawnSync([gsExe, "-h"], {
-      stdout: "pipe",
-      stderr: "pipe",
-      windowsHide: true,
-    });
-    text = `${r.stdout.toString()}\n${r.stderr.toString()}`;
-  } catch {
-    return null;
-  }
+const GS_PROFILE_CACHE_TTL_MS = 5 * 60_000;
+const MAX_GS_PROFILE_CACHE_ENTRIES = 64;
+const gsProfileCache = new Map<string, { at: number; value: string | null }>();
+
+function findGhostscriptIccFromOutput(text: string): string | null {
   const dirs = [...text.matchAll(/^\s+(\S.*?)\s*:?\s*$/gm)]
     .map((m) => m[1]!.replace(/\s*:$/, ""))
     .filter((d) => nodePath.isAbsolute(d));
@@ -242,6 +235,88 @@ export function ghostscriptProfile(gsExe: string): string | null {
     }
   }
   return null;
+}
+
+function findGhostscriptIccFallback(gsExe: string): string | null {
+  const exeDir = nodePath.dirname(gsExe);
+  const candidates = [
+    nodePath.join(
+      exeDir,
+      "..",
+      "share",
+      "ghostscript",
+      "iccprofiles",
+      "default_rgb.icc",
+    ),
+    nodePath.join(exeDir, "..", "iccprofiles", "default_rgb.icc"),
+    "/usr/share/ghostscript/iccprofiles/default_rgb.icc",
+    "/opt/homebrew/share/ghostscript/iccprofiles/default_rgb.icc",
+    "/usr/local/share/ghostscript/iccprofiles/default_rgb.icc",
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  // Check versioned Ghostscript folders (e.g. /opt/homebrew/share/ghostscript/10.04.0/iccprofiles/default_rgb.icc).
+  for (const root of [
+    nodePath.join(exeDir, "..", "share", "ghostscript"),
+    "/usr/share/ghostscript",
+    "/opt/homebrew/share/ghostscript",
+    "/usr/local/share/ghostscript",
+  ]) {
+    try {
+      for (const entry of readdirSync(root)) {
+        const p = nodePath.join(root, entry, "iccprofiles", "default_rgb.icc");
+        if (existsSync(p)) return p;
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function cacheGsProfile(gsExe: string, value: string | null): void {
+  if (gsProfileCache.size >= MAX_GS_PROFILE_CACHE_ENTRIES) {
+    const firstKey = gsProfileCache.keys().next().value;
+    if (firstKey !== undefined) gsProfileCache.delete(firstKey);
+  }
+  gsProfileCache.set(gsExe, { at: Date.now(), value });
+}
+
+/**
+ * Asynchronously discovers Ghostscript's sRGB ICC profile path (`default_rgb.icc`) via
+ * {@link runAsyncSubprocess} (`[gsExe, "-h"]`) and caches the result with a TTL.
+ */
+export async function ghostscriptProfileAsync(
+  gsExe: string,
+): Promise<string | null> {
+  const hit = gsProfileCache.get(gsExe);
+  if (hit && Date.now() - hit.at < GS_PROFILE_CACHE_TTL_MS) return hit.value;
+  try {
+    const r = await runAsyncSubprocess([gsExe, "-h"], {
+      timeoutMs: 5000,
+      maxOutputBytes: 512 * 1024,
+      windowsHide: true,
+    });
+    const text = `${r.stdout}\n${r.stderr}`;
+    const value = r.timedOut
+      ? null
+      : (findGhostscriptIccFromOutput(text) ?? null);
+    cacheGsProfile(gsExe, value);
+    return value;
+  } catch {
+    cacheGsProfile(gsExe, null);
+    return null;
+  }
+}
+
+/**
+ * Synchronous cache-only lookup (with well-known Ghostscript ICC path fallback) for where
+ * Ghostscript keeps its sRGB color profile (`default_rgb.icc`). Call {@link ghostscriptProfileAsync}
+ * first on async paths to populate the cache without blocking the event loop.
+ */
+export function ghostscriptProfile(gsExe: string): string | null {
+  const hit = gsProfileCache.get(gsExe);
+  if (hit && Date.now() - hit.at < GS_PROFILE_CACHE_TTL_MS) return hit.value;
+  return findGhostscriptIccFallback(gsExe);
 }
 
 const psString = (s: string) => s.replace(/[\\()]/g, (c) => `\\${c}`);

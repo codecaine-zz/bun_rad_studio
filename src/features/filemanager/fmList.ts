@@ -660,7 +660,8 @@ function readNoBrowse(): Set<string> {
   }
 }
 
-async function readNoBrowseAsync(): Promise<Set<string>> {
+/** Async, TTL-cached macOS `nobrowse` mount reader powered by {@link runAsyncSubprocess}. */
+export async function readNoBrowseAsync(): Promise<Set<string>> {
   const now = Date.now();
   if (cachedNoBrowse && now - cachedNoBrowse.at < 5000)
     return cachedNoBrowse.set;

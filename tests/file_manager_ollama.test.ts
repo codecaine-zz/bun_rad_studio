@@ -572,7 +572,8 @@ describe("Codecaine File Manager — Built-In Ollama AI Assistant & Full Capabil
     expect(source).not.toMatch(
       /from\s+["'](fs|path|os|child_process|crypto|http|https)["']/,
     );
-    expect(source).toContain("Bun.spawnSync");
+    expect(source).toContain("runAsyncSubprocess");
+    expect(source).not.toContain("Bun.spawnSync");
     expect(source).toContain("Bun.file");
     expect(source).toContain("Bun.write");
   });
