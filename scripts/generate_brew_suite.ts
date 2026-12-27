@@ -304,6 +304,19 @@ export function generateAllWrappers(clean = false): {
   if (!unchanged)
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 
+  const securityMdPath = join(BIN_DIR, "..", "SECURITY.md");
+  if (existsSync(securityMdPath)) {
+    const secText = readFileSync(securityMdPath, "utf8");
+    const verParts = manifest.version.split(".");
+    const branchPrefix =
+      verParts.length >= 2 ? `v${verParts[0]}.${verParts[1]}.x` : "v1.6.x";
+    const nextSec = secText.replace(
+      /\*\*`v\d+\.\d+\.x` release \(`v[^`]+`\)\*\*/,
+      `**\`${branchPrefix}\` release (\`v${manifest.version}\`)**`,
+    );
+    if (nextSec !== secText) writeFileSync(securityMdPath, nextSec);
+  }
+
   return { count: wrappers.length, wrappers };
 }
 
