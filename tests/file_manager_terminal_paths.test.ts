@@ -10,6 +10,21 @@ import {
   windowsToWsl,
 } from "../resources/file_manager/ui/codeRun.js";
 
+function readTerminalSource(): string {
+  const syncThenable =
+    "function syncResolved(val) { const p = { then(fn) { try { return syncResolved(fn(val)); } catch (err) { return { then() { return this; }, catch(onErr) { return syncResolved(onErr(err)); } }; } }, catch() { return p; } }; return p; }";
+  return readFileSync(
+    new URL("../resources/file_manager/ui/terminal.js", import.meta.url),
+    "utf8",
+  )
+    .replace(/^import\s+[\s\S]*?from\s+["'][^"']+["'];\r?$/gm, "")
+    .replace(
+      /function loadXtermAssets\(\) \{[\s\S]*?\n\}/,
+      `${syncThenable}\nfunction loadXtermAssets() { return syncResolved({ Terminal, FitAddon }); }`,
+    )
+    .replace(/^export /gm, "");
+}
+
 describe("selected paths for a terminal", () => {
   test("multiple files and folders become separate shell arguments, never a command", () => {
     const paths = ["/tmp/a file.txt", "/tmp/a folder", "/tmp/plain"];
@@ -202,12 +217,7 @@ describe("selected paths for a terminal", () => {
       style: { setProperty() {} },
       setAttribute() {},
     };
-    const source = readFileSync(
-      new URL("../resources/file_manager/ui/terminal.js", import.meta.url),
-      "utf8",
-    )
-      .replace(/^import\s+[\s\S]*?from\s+["'][^"']+["'];\r?$/gm, "")
-      .replace(/^export /gm, "");
+    const source = readTerminalSource();
     const insert = new Function(
       "deps",
       `
@@ -625,16 +635,7 @@ function loadTerminal(platform: string) {
       this.attrs.set(k, v);
     },
   };
-  const source = readFileSync(
-    new URL("../resources/file_manager/ui/terminal.js", import.meta.url),
-    "utf8",
-  )
-    .replace(/^import\s+[\s\S]*?from\s+["'][^"']+["'];\r?$/gm, "")
-    .replace(
-      /import\(\s*["']\.\/terminalXterm\.js["']\s*\)/g,
-      "Promise.resolve({ Terminal, FitAddon })",
-    )
-    .replace(/^export /gm, "");
+  const source = readTerminalSource();
   const api = new Function(
     "deps",
     `

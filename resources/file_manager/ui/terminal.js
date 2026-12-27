@@ -217,7 +217,7 @@ function followShell(path) {
 }
 
 /** Starts a shell in `folder`, ending any earlier one first. */
-function connect(folder) {
+function connect(folder, { savePath = true } = {}) {
   if (socket) {
     const old = socket;
     socket = null;
@@ -228,7 +228,7 @@ function connect(folder) {
   activeShell = shellFor(state.platform);
   wslInfo = {};
   startedIn = folder;
-  if (folder && state.terminalOpen)
+  if (savePath && folder && state.terminalOpen)
     persistTerminalState({ terminalPath: folder });
   setTitle();
   term.reset();
@@ -551,6 +551,7 @@ export function showTerminal(folder, { focus = true, save = true } = {}) {
     height = clampHeight(state.settings.terminalHeight);
   }
   const target = folder ?? currentFolder();
+  const savedPath = socket ? startedIn || target : target;
   const seq = ++openSeq;
   pendingOpenFolder = target;
   pendingOpenFocus = focus;
@@ -561,7 +562,7 @@ export function showTerminal(folder, { focus = true, save = true } = {}) {
     persistTerminalState({
       terminalOpen: true,
       terminalHeight: height,
-      ...(startedIn ? { terminalPath: startedIn } : {}),
+      ...(savedPath ? { terminalPath: savedPath } : {}),
     });
   }
   if (state.settings?.terminalExpanded && !isTerminalExpanded()) {
@@ -577,7 +578,7 @@ export function showTerminal(folder, { focus = true, save = true } = {}) {
     } catch {
       // the panel has no size yet
     }
-    if (!socket) connect(pendingOpenFolder);
+    if (!socket) connect(pendingOpenFolder, { savePath: !save });
     if (pendingOpenFocus) {
       term.focus();
       // Some web views ignore focus that is set while the key press that opened the panel is still being handled.
