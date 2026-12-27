@@ -4,10 +4,10 @@
  *   clip/text   {path}  -> {copied: true, chars, lines}
  * Both read the file here, on the server, so nothing large travels through the page, and both say plainly why they refused.
  */
-import { spawnSync } from "child_process";
 import { createHash } from "crypto";
 import { existsSync, lstatSync, promises as fsp, realpathSync } from "fs";
 import * as nodePath from "path";
+import { runAsyncSubprocess } from "./fmAsyncSpawn";
 import {
   absolutePath,
   assertCreatable,
@@ -356,40 +356,43 @@ export async function pasteClipboardImageToFile(
       "  end try",
       "end run",
     ].join("\n");
-    const r = spawnSync("osascript", ["-e", appleScript, targetPath], {
-      stdio: "ignore",
-      timeout: 6000,
-    });
-    wrote = r.status === 0 && existsSync(targetPath);
+    const r = await runAsyncSubprocess(
+      ["osascript", "-e", appleScript, targetPath],
+      { timeoutMs: 6000, maxOutputBytes: 4096 },
+    );
+    wrote = !r.timedOut && r.exitCode === 0 && existsSync(targetPath);
   } else if (ctx.platform === "win32") {
     const ps = `Add-Type -AssemblyName System.Drawing; $img = Get-Clipboard -Format Image; if ($null -eq $img) { exit 2 }; $img.Save($env:FM_CLIP_OUT, [System.Drawing.Imaging.ImageFormat]::Png)`;
-    const r = spawnSync(
-      "powershell",
-      ["-NoProfile", "-NonInteractive", "-Sta", "-Command", ps],
+    const r = await runAsyncSubprocess(
+      ["powershell", "-NoProfile", "-NonInteractive", "-Sta", "-Command", ps],
       {
-        stdio: "ignore",
-        timeout: 6000,
+        timeoutMs: 6000,
+        maxOutputBytes: 4096,
         windowsHide: true,
         env: { ...process.env, FM_CLIP_OUT: targetPath },
       },
     );
-    wrote = r.status === 0 && existsSync(targetPath);
+    wrote = !r.timedOut && r.exitCode === 0 && existsSync(targetPath);
   } else {
-    const wl = spawnSync("wl-paste", ["--type", "image/png"], {
-      maxBuffer: MAX_CLIP_IMAGE_BYTES,
-      timeout: 5000,
+    const wl = await runAsyncSubprocess(["wl-paste", "--type", "image/png"], {
+      maxOutputBytes: MAX_CLIP_IMAGE_BYTES,
+      timeoutMs: 5000,
+      binary: true,
     });
-    if (wl.status === 0 && wl.stdout && wl.stdout.length > 0) {
-      await fsp.writeFile(targetPath, wl.stdout);
+    if (!wl.timedOut && wl.exitCode === 0 && wl.stdoutBytes.byteLength > 0) {
+      await fsp.writeFile(targetPath, wl.stdoutBytes);
       wrote = true;
     } else {
-      const xc = spawnSync(
-        "xclip",
-        ["-selection", "clipboard", "-t", "image/png", "-o"],
-        { maxBuffer: MAX_CLIP_IMAGE_BYTES, timeout: 5000 },
+      const xc = await runAsyncSubprocess(
+        ["xclip", "-selection", "clipboard", "-t", "image/png", "-o"],
+        {
+          maxOutputBytes: MAX_CLIP_IMAGE_BYTES,
+          timeoutMs: 5000,
+          binary: true,
+        },
       );
-      if (xc.status === 0 && xc.stdout && xc.stdout.length > 0) {
-        await fsp.writeFile(targetPath, xc.stdout);
+      if (!xc.timedOut && xc.exitCode === 0 && xc.stdoutBytes.byteLength > 0) {
+        await fsp.writeFile(targetPath, xc.stdoutBytes);
         wrote = true;
       }
     }

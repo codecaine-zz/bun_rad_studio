@@ -13,6 +13,8 @@ import {
   assertModifiable,
   type FmContext,
 } from "./fmCore";
+import { runAsyncSubprocess } from "./fmAsyncSpawn";
+import { setBoundedMapEntry } from "./fmAudioCache";
 import {
   assertRealpathInsideSandboxSync,
   createSessionTempDirSync,
@@ -534,12 +536,12 @@ export async function resolveBionicServerStatus(ctx?: FmContext): Promise<{
   const lmsCli = resolveLmsCliPath(ctx);
   if (lmsCli) {
     try {
-      const res = Bun.spawnSync([lmsCli, "server", "status", "--json"], {
-        stdout: "pipe",
-        stderr: "ignore",
-      });
-      if (res.exitCode === 0) {
-        const text = res.stdout.toString("utf8").trim();
+      const res = await runAsyncSubprocess(
+        [lmsCli, "server", "status", "--json"],
+        { timeoutMs: 8000, maxOutputBytes: 256 * 1024 },
+      );
+      if (!res.timedOut && res.exitCode === 0) {
+        const text = res.stdout.trim();
         const jsonLine = text
           .split(/\r?\n/)
           .find((l) => l.trim().startsWith("{"));
@@ -596,9 +598,9 @@ export async function ensureBionicServerRunning(ctx?: FmContext): Promise<{
   const lmsCli = resolveLmsCliPath(ctx);
   if (lmsCli && !process.env.BIONIC_HOST) {
     try {
-      Bun.spawnSync([lmsCli, "server", "start"], {
-        stdout: "pipe",
-        stderr: "pipe",
+      await runAsyncSubprocess([lmsCli, "server", "start"], {
+        timeoutMs: 30_000,
+        maxOutputBytes: 256 * 1024,
       });
       const after = await resolveBionicServerStatus(ctx);
       if (after.running) {
@@ -627,9 +629,9 @@ export async function controlBionicServer(
       const targetApp = apps.bionicAppInstalled
         ? "/Applications/Bionic.app"
         : "/Applications/LM Studio.app";
-      Bun.spawnSync(["open", "-a", targetApp], {
-        stdout: "ignore",
-        stderr: "ignore",
+      await runAsyncSubprocess(["open", "-a", targetApp], {
+        timeoutMs: 10_000,
+        maxOutputBytes: 4096,
       });
       return { launched: true, app: targetApp };
     }
@@ -662,7 +664,10 @@ export async function controlBionicServer(
       if (typeof payload.port === "number" && payload.port > 0) {
         args.push("--port", String(payload.port));
       }
-      Bun.spawnSync([lmsCli, ...args], { stdout: "pipe", stderr: "pipe" });
+      await runAsyncSubprocess([lmsCli, ...args], {
+        timeoutMs: 30_000,
+        maxOutputBytes: 256 * 1024,
+      });
       bionicServerStartedByFm = true;
     }
     return await resolveBionicServerStatus(ctx);
@@ -670,9 +675,9 @@ export async function controlBionicServer(
 
   if (action === "stop") {
     if (lmsCli && !process.env.BIONIC_HOST) {
-      Bun.spawnSync([lmsCli, "server", "stop"], {
-        stdout: "pipe",
-        stderr: "pipe",
+      await runAsyncSubprocess([lmsCli, "server", "stop"], {
+        timeoutMs: 15_000,
+        maxOutputBytes: 256 * 1024,
       });
     }
     return await resolveBionicServerStatus(ctx);
@@ -706,18 +711,18 @@ export async function shutdownBionicForFileManager(
 
   if (policy === "unload_all" || policy === "stop_server") {
     try {
-      Bun.spawnSync([lmsCli, "unload", "--all"], {
-        stdout: "ignore",
-        stderr: "ignore",
+      await runAsyncSubprocess([lmsCli, "unload", "--all"], {
+        timeoutMs: 15_000,
+        maxOutputBytes: 4096,
       });
       unloadedModels.push(...bionicSessionLoadedModels);
       bionicSessionLoadedModels.clear();
     } catch {}
     if (policy === "stop_server") {
       try {
-        Bun.spawnSync([lmsCli, "server", "stop"], {
-          stdout: "ignore",
-          stderr: "ignore",
+        await runAsyncSubprocess([lmsCli, "server", "stop"], {
+          timeoutMs: 15_000,
+          maxOutputBytes: 4096,
         });
         serverStopped = true;
       } catch {}
@@ -728,9 +733,9 @@ export async function shutdownBionicForFileManager(
   // "smart" policy: only unload models that File Manager explicitly loaded in this session
   for (const modelKey of bionicSessionLoadedModels) {
     try {
-      Bun.spawnSync([lmsCli, "unload", modelKey], {
-        stdout: "ignore",
-        stderr: "ignore",
+      await runAsyncSubprocess([lmsCli, "unload", modelKey], {
+        timeoutMs: 15_000,
+        maxOutputBytes: 4096,
       });
       unloadedModels.push(modelKey);
     } catch {}
@@ -955,22 +960,22 @@ export async function listBionicModelsAndHardwareStatus(
   let cliLoadedModels: any[] = [];
   if (lmsCli && !process.env.BIONIC_HOST) {
     try {
-      const lsRes = Bun.spawnSync([lmsCli, "ls", "--json"], {
-        stdout: "pipe",
-        stderr: "ignore",
+      const lsRes = await runAsyncSubprocess([lmsCli, "ls", "--json"], {
+        timeoutMs: 10_000,
+        maxOutputBytes: 4 * 1024 * 1024,
       });
-      if (lsRes.exitCode === 0) {
-        const parsed = JSON.parse(lsRes.stdout.toString("utf8").trim() || "[]");
+      if (!lsRes.timedOut && lsRes.exitCode === 0) {
+        const parsed = JSON.parse(lsRes.stdout.trim() || "[]");
         if (Array.isArray(parsed)) cliDiskModels = parsed;
       }
     } catch {}
     try {
-      const psRes = Bun.spawnSync([lmsCli, "ps", "--json"], {
-        stdout: "pipe",
-        stderr: "ignore",
+      const psRes = await runAsyncSubprocess([lmsCli, "ps", "--json"], {
+        timeoutMs: 10_000,
+        maxOutputBytes: 4 * 1024 * 1024,
       });
-      if (psRes.exitCode === 0) {
-        const parsed = JSON.parse(psRes.stdout.toString("utf8").trim() || "[]");
+      if (!psRes.timedOut && psRes.exitCode === 0) {
+        const parsed = JSON.parse(psRes.stdout.trim() || "[]");
         if (Array.isArray(parsed)) cliLoadedModels = parsed;
       }
     } catch {}
@@ -1405,12 +1410,12 @@ export async function loadBionicModel(
     args.push("--gpu", String(rawGpu));
   }
 
-  const res = Bun.spawnSync([lmsCli, ...args], {
-    stdout: "pipe",
-    stderr: "pipe",
+  const res = await runAsyncSubprocess([lmsCli, ...args], {
+    timeoutMs: 120_000,
+    maxOutputBytes: 2 * 1024 * 1024,
   });
-  const out = res.stdout.toString("utf8").trim();
-  const err = res.stderr.toString("utf8").trim();
+  const out = res.stdout.trim();
+  const err = res.stderr.trim();
   if (res.exitCode !== 0 && !out.toLowerCase().includes("already loaded")) {
     throw new FmError(
       "BIONIC_LOAD_FAILED",
@@ -1460,9 +1465,9 @@ export async function unloadBionicModel(
   }
 
   if (unloadAll) {
-    Bun.spawnSync([lmsCli, "unload", "--all"], {
-      stdout: "pipe",
-      stderr: "pipe",
+    await runAsyncSubprocess([lmsCli, "unload", "--all"], {
+      timeoutMs: 15_000,
+      maxOutputBytes: 256 * 1024,
     });
     const prev = [...bionicSessionLoadedModels];
     bionicSessionLoadedModels.clear();
@@ -1474,9 +1479,9 @@ export async function unloadBionicModel(
     };
   }
 
-  Bun.spawnSync([lmsCli, "unload", "--", target], {
-    stdout: "pipe",
-    stderr: "pipe",
+  await runAsyncSubprocess([lmsCli, "unload", "--", target], {
+    timeoutMs: 15_000,
+    maxOutputBytes: 256 * 1024,
   });
   bionicSessionLoadedModels.delete(target);
   return {
@@ -2340,7 +2345,7 @@ export async function runBionicSpeech(
   ) {
     const sayBin = Bun.which("say") || "/usr/bin/say";
     try {
-      const sayProc = Bun.spawnSync(
+      const sayProc = await runAsyncSubprocess(
         [
           sayBin,
           "-o",
@@ -2349,9 +2354,13 @@ export async function runBionicSpeech(
           "--",
           cleanedText.slice(0, 8000),
         ],
-        { stdout: "ignore", stderr: "ignore" },
+        { timeoutMs: 60_000, maxOutputBytes: 4096 },
       );
-      if (sayProc.exitCode === 0 && (await fileExistsPure(tempWavPath))) {
+      if (
+        !sayProc.timedOut &&
+        sayProc.exitCode === 0 &&
+        (await fileExistsPure(tempWavPath))
+      ) {
         wavBytes = new Uint8Array(await Bun.file(tempWavPath).arrayBuffer());
         engineLabel = "macos-native-say-24khz";
       }
@@ -2364,7 +2373,7 @@ export async function runBionicSpeech(
     const espeakBin =
       Bun.which("espeak-ng") || Bun.which("espeak") || "/usr/bin/espeak-ng";
     try {
-      const esProc = Bun.spawnSync(
+      const esProc = await runAsyncSubprocess(
         [
           espeakBin,
           "-w",
@@ -2374,9 +2383,13 @@ export async function runBionicSpeech(
           "--",
           cleanedText.slice(0, 8000),
         ],
-        { stdout: "ignore", stderr: "ignore" },
+        { timeoutMs: 60_000, maxOutputBytes: 4096 },
       );
-      if (esProc.exitCode === 0 && (await fileExistsPure(tempWavPath))) {
+      if (
+        !esProc.timedOut &&
+        esProc.exitCode === 0 &&
+        (await fileExistsPure(tempWavPath))
+      ) {
         wavBytes = new Uint8Array(await Bun.file(tempWavPath).arrayBuffer());
         engineLabel = "linux-native-espeak-wav";
       }
@@ -3218,6 +3231,8 @@ export async function runBionicEmbeddings(
   };
 }
 
+/** Maximum number of embedding vectors retained in memory (matches disk cache slice). */
+export const MAX_BIONIC_EMBEDDING_CACHE_ENTRIES = 500;
 const bionicEmbeddingMemoryCache = new Map<string, number[]>();
 let bionicEmbeddingDiskLoadedFrom = "";
 
@@ -3242,7 +3257,12 @@ function loadEmbeddingCacheIntoMemory(ctx: FmContext): void {
           vec.length > 0 &&
           typeof vec[0] === "number"
         ) {
-          bionicEmbeddingMemoryCache.set(k, vec as number[]);
+          setBoundedMapEntry(
+            bionicEmbeddingMemoryCache,
+            k,
+            vec as number[],
+            MAX_BIONIC_EMBEDDING_CACHE_ENTRIES,
+          );
         }
       }
     }
@@ -3415,7 +3435,12 @@ export async function runBionicSemanticSearch(
     const vec = embedRes.embeddings[j + 1] || [];
     docVectors[candIdx] = vec;
     if (vec.length > 0) {
-      bionicEmbeddingMemoryCache.set(candidates[candIdx]!.cacheKey, vec);
+      setBoundedMapEntry(
+        bionicEmbeddingMemoryCache,
+        candidates[candIdx]!.cacheKey,
+        vec,
+        MAX_BIONIC_EMBEDDING_CACHE_ENTRIES,
+      );
     }
   }
 

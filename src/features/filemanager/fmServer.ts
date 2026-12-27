@@ -31,74 +31,44 @@ import {
   type FmContextOptions,
   type FmHandler,
 } from "./fmCore";
-import { codeOperations } from "./fmCodeOps";
 import { checkOperations } from "./fmCheckOps";
-import { cryptoOperations } from "./fmCryptoOps";
-import { dataCompareOperations } from "./fmDataCompare";
 import { editorOperations } from "./fmEditor";
 import { permsOperations } from "./fmPermsOps";
 import { aboutOperations } from "./fmAboutOps";
-import { devOperations } from "./fmDevOps";
 import { planSetup, setupOptions } from "./fmSetup";
 import { themeOperations } from "./fmThemes";
-import { findOperations } from "./fmFindOps";
 import { infoOperations } from "./fmInfoOps";
-import { ipOperations } from "./fmIpOps";
-import { netOperations } from "./fmNetOps";
-import { subdomainOperations } from "./fmSubdomainsOps";
-import { sdOperations } from "./fmSdOps";
-import { serveOperations } from "./fmServeOps";
-import { vaultOperations } from "./fmVaultOps";
-import { secretsOperations } from "./fmSecretsOps";
-import { graveyardOperations } from "./fmGraveyardOps";
 import { planOperations } from "./fmPlanOps";
 import { compareOperations } from "./fmCompare";
 import { workspaceOperations } from "./fmWorkspaces";
 import { actionOperations } from "./fmActions";
-import { databaseOperations } from "./fmDbOps";
-import { studioFrameResponse } from "./fmDbFrame";
 import {
   hostedPageResponse,
   hostedSessionFor,
   hostedStudioOperations,
 } from "./fmHostedStudios";
-import { downloadOperations } from "./fmDownloadOps";
 import {
   cliUtilsDir,
   cliUtilsOperations,
   ensureCliUtilsFolder,
   findCliSourceRoot,
 } from "./fmCliUtils";
-import { radOperations } from "./fmRadOps";
-import { taskManagerOperations } from "./fmTaskManagerOps";
-import { sysinfoOperations } from "./fmSysinfoOps";
 import {
-  PHONON_OPS,
-  getCachedAudioFile,
-  isPhononSupportedPlatform,
-} from "./fmPhonon";
-import {
-  OLLAMA_OPS,
-  getCachedOllamaAudioFile,
-  handleOllamaStreamRequest,
-  shutdownOllamaForFileManager,
-} from "./fmOllama";
-import {
-  BIONIC_OPS,
-  getCachedBionicAudioFile,
-  handleBionicStreamRequest,
-  shutdownBionicForFileManager,
-} from "./fmBionic";
-import { TRANSCRIBE_OPS } from "./fmTranscribe";
-import { KINDLE_OPS } from "./fmKindle";
+  LAZY_OPERATIONS,
+  getLoadedBionicModule,
+  getLoadedOllamaModule,
+  loadBionicModule,
+  loadDbFrameModule,
+  loadDbStateModule,
+  loadOllamaModule,
+  loadPhononModule,
+} from "./fmLazyOps";
 import type { HostedPeer, HostedSession } from "../../simplegui_host";
-import { dbState } from "./fmDbState";
-import { watchOperations } from "./fmWatchOps";
 import {
   calculateFolderSizes,
   entryFor,
   listFolder,
-  listPlaces,
+  listPlacesAsync,
   previewFile,
   propertiesOf,
   searchFolder,
@@ -529,7 +499,7 @@ type Handler = FmHandler;
 /** The API: one entry per operation. Each takes the JSON body and returns the JSON answer. */
 const operations: Record<string, Handler> = {
   async places(ctx) {
-    const places = listPlaces(ctx);
+    const places = await listPlacesAsync(ctx);
     const trash = await listTrash(ctx);
     const cliDir = ensureCliUtilsFolder(ctx);
     const cliSource = findCliSourceRoot()?.cliDir ?? "";
@@ -820,62 +790,30 @@ const operations: Record<string, Handler> = {
   },
 };
 
-// The power tools (Find, Watch, Crypto, IP info, Network) bring their own operations.
+// Eager lightweight operations kept resident at server boot.
 Object.assign(
   operations,
   aboutOperations,
   themeOperations,
   checkOperations,
   openWithOperations,
-  findOperations,
-  watchOperations,
-  cryptoOperations,
-  ipOperations,
-  netOperations,
-  sdOperations,
-  codeOperations,
-  vaultOperations,
-  devOperations,
   infoOperations,
-  serveOperations,
-  dataCompareOperations,
   editorOperations,
   permsOperations,
-);
-
-Object.assign(
-  operations,
-  secretsOperations,
-  databaseOperations,
-  graveyardOperations,
-  subdomainOperations,
   clipboardOperations,
   qrOperations,
   planOperations,
   compareOperations,
   workspaceOperations,
   actionOperations,
+  windowOperations,
+  hostedStudioOperations,
+  cliUtilsOperations,
 );
 
-// The window's size and position preference (window/get, window/set, window/reset).
-Object.assign(operations, windowOperations);
-// The API Studio, App Bundler and Env Studio, hosted in a frame.
-Object.assign(operations, hostedStudioOperations);
-// Fast, resumable downloads split over several connections.
-Object.assign(operations, downloadOperations);
-// Built-in RAD Studio command-line utilities folder and catalog.
-Object.assign(
-  operations,
-  cliUtilsOperations,
-  radOperations,
-  taskManagerOperations,
-  sysinfoOperations,
-  PHONON_OPS,
-  OLLAMA_OPS,
-  BIONIC_OPS,
-  TRANSCRIBE_OPS,
-  KINDLE_OPS,
-);
+// Heavy cold subsystems are mapped synchronously here for API_OPERATIONS parity
+// and loaded lazily on first invocation via fmLazyOps.ts.
+Object.assign(operations, LAZY_OPERATIONS);
 
 /** List of all registered File Manager JSON API operation names. */
 export const API_OPERATIONS = Object.keys(operations);
@@ -1297,6 +1235,10 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
           }
           if (embedded[1] === "dbstudio") {
             // Only on the other loopback spelling, like the other embedded apps: the File Manager's own origin never serves a studio frame.
+            const [{ studioFrameResponse }, { dbState }] = await Promise.all([
+              loadDbFrameModule(),
+              loadDbStateModule(),
+            ]);
             return studioFrameResponse(
               dbState(ctx).studios,
               embedded[2]!.replace(/\/$/, ""),
@@ -1343,8 +1285,7 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
                 "__FM_PHONON__",
                 ctx.platform === "darwin" ||
                   ctx.platform === "linux" ||
-                  ctx.platform === "win32" ||
-                  isPhononSupportedPlatform(ctx.platform, process.arch)
+                  ctx.platform === "win32"
                   ? "1"
                   : "0",
               )
@@ -1444,6 +1385,7 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
               error: { code: "NO_TOKEN", message: "Not allowed." },
             });
           const audioId = url.searchParams.get("id") ?? "";
+          const { getCachedAudioFile } = await loadPhononModule();
           const wavFile = getCachedAudioFile(ctx, audioId);
           if (!wavFile)
             return json(404, {
@@ -1477,6 +1419,7 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
               error: { code: "NO_TOKEN", message: "Not allowed." },
             });
           const audioId = url.searchParams.get("id") ?? "";
+          const { getCachedOllamaAudioFile } = await loadOllamaModule();
           const cached = getCachedOllamaAudioFile(audioId);
           if (!cached)
             return json(404, {
@@ -1515,6 +1458,7 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
                 message: "Not allowed. Reload the File Manager window.",
               },
             });
+          const { handleOllamaStreamRequest } = await loadOllamaModule();
           return await handleOllamaStreamRequest(ctx, req);
         }
 
@@ -1525,9 +1469,14 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
               error: { code: "NO_TOKEN", message: "Not allowed." },
             });
           const audioId = url.searchParams.get("id") ?? "";
+          const [{ getCachedBionicAudioFile }, ollamaMod] = await Promise.all([
+            loadBionicModule(),
+            Promise.resolve(getLoadedOllamaModule()),
+          ]);
           const cached =
             getCachedBionicAudioFile(audioId, ctx) ??
-            getCachedOllamaAudioFile(audioId);
+            ollamaMod?.getCachedOllamaAudioFile(audioId) ??
+            null;
           if (!cached)
             return json(404, {
               ok: false,
@@ -1565,6 +1514,7 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
                 message: "Not allowed. Reload the File Manager window.",
               },
             });
+          const { handleBionicStreamRequest } = await loadBionicModule();
           return await handleBionicStreamRequest(ctx, req);
         }
 
@@ -1969,13 +1919,19 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
     },
   });
 
-  // Stopping the server must also end every shell it started and run session-aware Ollama cleanup.
+  // Stopping the server must also end every shell it started and run session-aware cleanup only for loaded engines.
   const stopServer = server.stop.bind(server);
   server.stop = (closeActiveConnections?: boolean) => {
     terminals.closeAll();
     ctx.jobs.cancelAll();
-    void shutdownOllamaForFileManager(ctx, { timeoutMs: 1800 });
-    void shutdownBionicForFileManager(ctx);
+    const ollamaMod = getLoadedOllamaModule();
+    if (ollamaMod) {
+      void ollamaMod.shutdownOllamaForFileManager(ctx, { timeoutMs: 1800 });
+    }
+    const bionicMod = getLoadedBionicModule();
+    if (bionicMod) {
+      void bionicMod.shutdownBionicForFileManager(ctx);
+    }
     for (const dispose of ctx.disposers.splice(0)) {
       try {
         dispose();

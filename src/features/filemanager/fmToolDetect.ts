@@ -4,6 +4,7 @@
  * and the `fmConv*` files.)
  */
 import { statSync } from "fs";
+import { setBoundedMapEntry } from "./fmAudioCache";
 import type { FmContext } from "./fmCore";
 import { lastLines } from "./fmJobs";
 import {
@@ -149,6 +150,8 @@ function parseVersion(text: string): string | null {
 }
 
 // What a program says about itself rarely changes, and asking takes a moment, so answers are kept until the file changes.
+/** Maximum entries retained in `versionCache` and `capabilityCache`. */
+export const MAX_TOOL_DETECT_CACHE_ENTRIES = 256;
 const versionCache = new Map<string, { code: number | null; text: string }>();
 const capabilityCache = new Map<string, string[]>();
 
@@ -197,7 +200,9 @@ async function probe(
           ]
         : def.versionArgs;
     v = await capture([path, ...args], env, 15000);
-    if (v.code !== null) versionCache.set(key, v);
+    if (v.code !== null) {
+      setBoundedMapEntry(versionCache, key, v, MAX_TOOL_DETECT_CACHE_ENTRIES);
+    }
   }
   if (v.code !== 0 && !v.text.trim()) return base;
   // A program with the same name might be something else ("convert" on old systems, "tar" that isn't bsdtar).
@@ -257,7 +262,12 @@ async function capabilitiesOf(
         ...(i.code === 0 ? list(i.text, "reader") : []),
         ...(o.code === 0 ? list(o.text, "writer") : []),
       ];
-      capabilityCache.set(cacheKey, formats);
+      setBoundedMapEntry(
+        capabilityCache,
+        cacheKey,
+        formats,
+        MAX_TOOL_DETECT_CACHE_ENTRIES,
+      );
     }
     caps = [...caps, ...formats];
     return caps;
@@ -294,7 +304,14 @@ async function capabilitiesOf(
         : ["woff2"]
       : null;
   }
-  if (caps) capabilityCache.set(key, caps);
+  if (caps) {
+    setBoundedMapEntry(
+      capabilityCache,
+      key,
+      caps,
+      MAX_TOOL_DETECT_CACHE_ENTRIES,
+    );
+  }
   return caps;
 }
 

@@ -23,16 +23,14 @@
  */
 import type { Webview } from "webview-bun";
 import { delimiter, resolve } from "path";
-import {
-  APP_NAME,
-  startFileManagerServer,
-  type FileManagerServerOptions,
+import type {
+  FileManagerServerOptions,
+  startFileManagerServer as StartFileManagerServerFn,
 } from "../src/features/filemanager/fmServer";
 import {
   isFileManagerCliInvocation,
   runFileManagerCli,
 } from "../src/features/filemanager/fmCli";
-import { shutdownOllamaForFileManager } from "../src/features/filemanager/fmOllama";
 import { openManagedWindow } from "../src/features/filemanager/fmWindowControl";
 import {
   readWindowPrefs,
@@ -71,17 +69,45 @@ export interface FileManagerStudioOptions extends FileManagerServerOptions {
   openBrowser?: boolean;
 }
 
+const APP_NAME = "Codecaine File Manager";
+
 export interface FileManagerStudioInstance {
   title: string;
   width: number;
   height: number;
-  server?: ReturnType<typeof startFileManagerServer>;
+  server?: ReturnType<typeof StartFileManagerServerFn>;
   webview?: Webview;
   url?: string;
   run: () => Promise<void>;
 }
 
-export { startFileManagerServer };
+/**
+ * Lazily invokes `fmServer.startFileManagerServer` without eagerly importing
+ * `fmServer.ts` in the parent native WebView launcher process.
+ */
+export function startFileManagerServer(
+  options: FileManagerServerOptions = {},
+): ReturnType<typeof StartFileManagerServerFn> {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const mod =
+    require("../src/features/filemanager/fmServer") as typeof import("../src/features/filemanager/fmServer");
+  return mod.startFileManagerServer(options);
+}
+
+async function shutdownLoadedOllama(
+  context: ReturnType<typeof StartFileManagerServerFn>["context"],
+): Promise<void> {
+  try {
+    const { getLoadedOllamaModule } =
+      await import("../src/features/filemanager/fmLazyOps");
+    const ollamaMod = getLoadedOllamaModule();
+    if (ollamaMod) {
+      await ollamaMod.shutdownOllamaForFileManager(context, {
+        timeoutMs: 1800,
+      });
+    }
+  } catch {}
+}
 
 /** The command that starts only the server, with the same options, in a separate process. */
 function serverCommand(options: FileManagerServerOptions): string[] {
@@ -208,9 +234,7 @@ export function createFileManagerStudio(
         if (stopping) return;
         stopping = true;
         if (app.server?.context) {
-          void shutdownOllamaForFileManager(app.server.context, {
-            timeoutMs: 1800,
-          }).finally(() => {
+          void shutdownLoadedOllama(app.server.context).finally(() => {
             try {
               child?.kill();
             } catch {}
@@ -273,7 +297,9 @@ export function createFileManagerStudio(
           child?.kill();
         } catch {}
         child = undefined;
-        app.server = startFileManagerServer({
+        const { startFileManagerServer: startServer } =
+          await import("../src/features/filemanager/fmServer");
+        app.server = startServer({
           port: options.port ?? 0,
           host: "127.0.0.1",
           context: options.context,
@@ -494,7 +520,9 @@ if (import.meta.main) {
         "📁 The remembered window was forgotten: the File Manager fills the screen next time.",
       );
     }
-    const server = startFileManagerServer({ port, startPath, context });
+    const { startFileManagerServer: startServer } =
+      await import("../src/features/filemanager/fmServer");
+    const server = startServer({ port, startPath, context });
     console.log(
       `📁 ${APP_NAME} server running at: http://127.0.0.1:${server.port}/`,
     );
@@ -503,9 +531,7 @@ if (import.meta.main) {
     const gracefulServerStop = () => {
       if (serverStopping) return;
       serverStopping = true;
-      void shutdownOllamaForFileManager(server.context, {
-        timeoutMs: 1800,
-      }).finally(() => {
+      void shutdownLoadedOllama(server.context).finally(() => {
         try {
           server.stop(true);
         } catch {}

@@ -5,6 +5,7 @@
 import * as fs from "fs";
 import { promises as fsp } from "fs";
 import * as nodePath from "path";
+import { runAsyncSubprocess } from "./fmAsyncSpawn";
 import {
   absolutePath,
   assertFolder,
@@ -659,6 +660,50 @@ function readNoBrowse(): Set<string> {
   }
 }
 
+async function readNoBrowseAsync(): Promise<Set<string>> {
+  const now = Date.now();
+  if (cachedNoBrowse && now - cachedNoBrowse.at < 5000)
+    return cachedNoBrowse.set;
+  try {
+    const out = await runAsyncSubprocess(["/sbin/mount"], {
+      timeoutMs: 2000,
+      maxOutputBytes: 512 * 1024,
+      windowsHide: true,
+    });
+    const set =
+      !out.timedOut && out.exitCode === 0
+        ? parseNoBrowseMounts(out.stdout)
+        : new Set<string>();
+    cachedNoBrowse = { at: now, set };
+    return set;
+  } catch {
+    return new Set();
+  }
+}
+
+async function isDirectoryAsync(target: string): Promise<boolean> {
+  try {
+    return (await fsp.stat(target)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+async function diskSpaceAsync(
+  target: string,
+): Promise<{ total: number; free: number } | null> {
+  if (typeof fsp.statfs !== "function") return null;
+  try {
+    const s = await fsp.statfs(target);
+    return {
+      total: Number(s.blocks) * Number(s.bsize),
+      free: Number(s.bavail) * Number(s.bsize),
+    };
+  } catch {
+    return null;
+  }
+}
+
 const MAC_SYSTEM_VOLUMES = new Set([
   "Recovery",
   "Preboot",
@@ -784,6 +829,156 @@ export function listPlaces(ctx: FmContext): {
               icon: "💾",
               ...(diskSpace(full) ?? {}),
             });
+        }
+      }
+    }
+  }
+  return {
+    places,
+    drives,
+    platform: ctx.platform,
+    fileManagerName: systemFileManagerName(ctx.platform),
+    separator: p.sep,
+    home: ctx.home,
+  };
+}
+
+/**
+ * Non-blocking async variant of {@link listPlaces} used by the HTTP server so
+ * slow or stale network mounts cannot stall startup or the event loop.
+ */
+export async function listPlacesAsync(ctx: FmContext): Promise<{
+  places: Place[];
+  drives: Place[];
+  platform: string;
+  fileManagerName: string;
+  separator: string;
+  home: string;
+}> {
+  const p = pathApi(ctx);
+  const xdg = ctx.platform === "linux" ? xdgUserDirs(ctx.home) : {};
+  const candidates: Array<[string, string, string, string]> = [
+    ["home", "Home", ctx.home, "🏠"],
+    ["desktop", "Desktop", xdg.DESKTOP ?? p.join(ctx.home, "Desktop"), "🖥️"],
+    [
+      "documents",
+      "Documents",
+      xdg.DOCUMENTS ?? p.join(ctx.home, "Documents"),
+      "📄",
+    ],
+    [
+      "downloads",
+      "Downloads",
+      xdg.DOWNLOAD ?? p.join(ctx.home, "Downloads"),
+      "⬇️",
+    ],
+    [
+      "pictures",
+      "Pictures",
+      xdg.PICTURES ?? p.join(ctx.home, "Pictures"),
+      "🖼️",
+    ],
+    ["music", "Music", xdg.MUSIC ?? p.join(ctx.home, "Music"), "🎵"],
+    [
+      "videos",
+      ctx.platform === "darwin" ? "Movies" : "Videos",
+      xdg.VIDEOS ??
+        p.join(ctx.home, ctx.platform === "darwin" ? "Movies" : "Videos"),
+      "🎞️",
+    ],
+  ];
+  const placesChecks = await Promise.all(
+    candidates.map(async ([id, name, path, icon]) => ({
+      place: { id, name, path, icon },
+      keep: id === "home" || (await isDirectoryAsync(path)),
+    })),
+  );
+  const places: Place[] = placesChecks
+    .filter((item) => item.keep)
+    .map((item) => item.place);
+
+  const drives: Place[] = [];
+  if (ctx.platform === "win32") {
+    const letters = Array.from(
+      { length: 26 },
+      (_, i) => `${String.fromCharCode(65 + i)}:\\`,
+    );
+    const found = await Promise.all(
+      letters.map(async (root) => {
+        if (!(await isDirectoryAsync(root))) return null;
+        return {
+          id: `drive-${root}`,
+          name: `Local Disk (${root.slice(0, 2)})`,
+          path: root,
+          icon: "💽",
+          ...((await diskSpaceAsync(root)) ?? {}),
+        } satisfies Place;
+      }),
+    );
+    for (const d of found) {
+      if (d) drives.push(d);
+    }
+  } else {
+    const [rootSpace, hiddenVolumes, procMounts] = await Promise.all([
+      diskSpaceAsync("/"),
+      ctx.platform === "darwin"
+        ? readNoBrowseAsync()
+        : Promise.resolve(new Set<string>()),
+      ctx.platform === "linux"
+        ? fsp.readFile("/proc/mounts", "utf8").catch(() => null)
+        : Promise.resolve(null),
+    ]);
+    drives.push({
+      id: "drive-root",
+      name: "Computer",
+      path: "/",
+      icon: "💻",
+      ...(rootSpace ?? {}),
+    });
+    const mountParents =
+      ctx.platform === "darwin"
+        ? ["/Volumes"]
+        : ["/media", "/run/media", "/mnt"];
+    const user = nodePath.basename(ctx.home);
+    const mounted = procMounts ? parseMountPoints(procMounts) : null;
+    for (const parent of mountParents) {
+      for (const base of [parent, nodePath.join(parent, user)]) {
+        let names: string[] = [];
+        try {
+          names = await fsp.readdir(base);
+        } catch {
+          continue;
+        }
+        for (const n of names) {
+          const full = nodePath.join(base, n);
+          if (base === parent && nodePath.join(parent, user) === full) continue;
+          try {
+            const lst = await fsp.lstat(full);
+            if (lst.isSymbolicLink()) {
+              const real = await fsp.realpath(full).catch(() => "");
+              if (real === "/") continue;
+            }
+          } catch {
+            continue;
+          }
+          if (
+            hiddenVolumes.has(full) ||
+            (ctx.platform === "darwin" && MAC_SYSTEM_VOLUMES.has(n))
+          )
+            continue;
+          if (mounted && !mounted.has(full)) continue;
+          if (
+            (await isDirectoryAsync(full)) &&
+            !drives.some((d) => d.path === full)
+          ) {
+            drives.push({
+              id: `drive-${full}`,
+              name: n,
+              path: full,
+              icon: "💾",
+              ...((await diskSpaceAsync(full)) ?? {}),
+            });
+          }
         }
       }
     }

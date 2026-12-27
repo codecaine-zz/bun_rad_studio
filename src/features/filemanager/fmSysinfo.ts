@@ -16,6 +16,27 @@ import {
   type DataDiff,
 } from "../../system_report";
 import type { Platform } from "./fmPaths";
+import type { FmContext } from "./fmCore";
+
+const sysinfoDisposerAttached = new WeakSet<FmContext>();
+
+/**
+ * Registers a `ctx.disposers` hook that releases `systeminformation`'s
+ * persistent Windows PowerShell pool when the server stops.
+ */
+export function registerSysinfoDisposer(ctx: FmContext): void {
+  if (sysinfoDisposerAttached.has(ctx) || !Array.isArray(ctx.disposers)) return;
+  sysinfoDisposerAttached.add(ctx);
+  if (ctx.platform !== "win32") return;
+  ctx.disposers.push(() => {
+    try {
+      const release = (si as Record<string, any>).powerShellRelease;
+      if (typeof release === "function") {
+        void Promise.resolve(release.call(si)).catch(() => {});
+      }
+    } catch {}
+  });
+}
 
 /** Identifier for a top-level System Information telemetry section. */
 export type SysinfoSectionId =

@@ -147,6 +147,43 @@ export interface KindleDeps {
 const MAX_SESSIONS = 40;
 const SESSION_TTL_MS = 60 * 60 * 1000;
 const activeKindleSessions = new Map<string, KindleCaptureSession>();
+const kindleSessionsByCtx = new WeakMap<FmContext, Set<string>>();
+const kindleDisposerAttached = new WeakSet<FmContext>();
+
+/** Cancels all active Kindle capture sessions owned by `ctx`. */
+export function cancelKindleSessionsForContext(ctx: FmContext): number {
+  const ids = kindleSessionsByCtx.get(ctx);
+  if (!ids) return 0;
+  let cancelled = 0;
+  for (const id of ids) {
+    const sess = activeKindleSessions.get(id);
+    if (sess && sess.status === "running" && !sess.cancelRequested) {
+      sess.cancelRequested = true;
+      sess.stoppedReason = "Server shutting down.";
+      cancelled++;
+    }
+  }
+  ids.clear();
+  return cancelled;
+}
+
+function trackKindleSessionForContext(
+  ctx: FmContext,
+  session: KindleCaptureSession,
+): void {
+  let ids = kindleSessionsByCtx.get(ctx);
+  if (!ids) {
+    ids = new Set<string>();
+    kindleSessionsByCtx.set(ctx, ids);
+  }
+  ids.add(session.sessionId);
+  if (!kindleDisposerAttached.has(ctx) && Array.isArray(ctx.disposers)) {
+    kindleDisposerAttached.add(ctx);
+    ctx.disposers.push(() => {
+      cancelKindleSessionsForContext(ctx);
+    });
+  }
+}
 
 function pruneOldSessions(): void {
   const now = Date.now();
@@ -3019,6 +3056,7 @@ export async function captureKindlePagesBatch(
   const session = createInitialSession(window, opts);
   pruneOldSessions();
   activeKindleSessions.set(session.sessionId, session);
+  trackKindleSessionForContext(ctx, session);
 
   await runCaptureSessionLoop(session, window, opts, ctx, deps, onProgress);
   return session;
@@ -3042,6 +3080,7 @@ export async function startKindleCaptureSession(
   const session = createInitialSession(window, opts);
   pruneOldSessions();
   activeKindleSessions.set(session.sessionId, session);
+  trackKindleSessionForContext(ctx, session);
 
   void (async () => {
     try {

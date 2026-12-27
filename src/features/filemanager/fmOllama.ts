@@ -16,6 +16,8 @@
  *     Safe Memory Budget, explains in plain language that it would freeze the computer, and
  *     automatically suggests the best model that fits their RAM or the `:cloud` version.
  */
+import { runAsyncSubprocess } from "./fmAsyncSpawn";
+import { createBoundedAudioCache, setBoundedMapEntry } from "./fmAudioCache";
 import {
   absolutePath,
   assertCreatable,
@@ -573,10 +575,10 @@ export async function readImageAsBase64(absPath: string): Promise<string> {
       const ext = extnameLower(absPath) === "png" ? "png" : "jpg";
       const tmpOut = joinPath([tmpDir, `thumb.${ext}`], "darwin");
       await Bun.write(tmpOut, file);
-      const sipsRes = Bun.spawnSync(["/usr/bin/sips", "-Z", "768", tmpOut], {
-        stdout: "ignore",
-        stderr: "ignore",
-      });
+      const sipsRes = await runAsyncSubprocess(
+        ["/usr/bin/sips", "-Z", "768", tmpOut],
+        { timeoutMs: 15_000, maxOutputBytes: 4096 },
+      );
       if (sipsRes.exitCode === 0) {
         const resizedFile = Bun.file(tmpOut);
         if (await resizedFile.exists()) {
@@ -2678,6 +2680,8 @@ export interface BadgedOllamaModel {
   modifiedAt: string;
 }
 
+/** Maximum number of `/api/show` entries cached in memory. */
+export const MAX_MODEL_SHOW_CACHE_ENTRIES = 128;
 const modelShowCache = new Map<string, { ts: number; data: any }>();
 
 /**
@@ -2699,7 +2703,12 @@ export async function showModelDetails(
     timeoutMs: 8000,
   });
   if (res.ok && res.data) {
-    modelShowCache.set(key, { ts: Date.now(), data: res.data });
+    setBoundedMapEntry(
+      modelShowCache,
+      key,
+      { ts: Date.now(), data: res.data },
+      MAX_MODEL_SHOW_CACHE_ENTRIES,
+    );
     return res.data;
   }
   return null;
@@ -3487,17 +3496,16 @@ export async function shutdownOllamaForFileManager(
     ) {
       try {
         if (process.platform === "win32") {
-          const res = Bun.spawnSync(["taskkill", "/F", "/IM", "ollama.exe"], {
-            stdout: "ignore",
-            stderr: "ignore",
-            windowsHide: true,
-          });
+          const res = await runAsyncSubprocess(
+            ["taskkill", "/F", "/IM", "ollama.exe"],
+            { timeoutMs: 8000, maxOutputBytes: 4096, windowsHide: true },
+          );
           daemonStopped = res.exitCode === 0;
         } else {
-          const res = Bun.spawnSync(["pkill", "-f", "ollama serve"], {
-            stdout: "ignore",
-            stderr: "ignore",
-          });
+          const res = await runAsyncSubprocess(
+            ["pkill", "-f", "ollama serve"],
+            { timeoutMs: 8000, maxOutputBytes: 4096 },
+          );
           daemonStopped = res.exitCode === 0;
         }
       } catch {}
@@ -4231,7 +4239,7 @@ export async function runOllamaAutoInstall(
             percent: 46,
           });
           let extracted = false;
-          const directTar = Bun.spawnSync(
+          const directTar = await runAsyncSubprocess(
             [
               "tar",
               "--no-same-owner",
@@ -4241,12 +4249,12 @@ export async function runOllamaAutoInstall(
               "-C",
               localDir,
             ],
-            { stdout: "ignore", stderr: "pipe" },
+            { timeoutMs: 300_000, maxOutputBytes: 64 * 1024 },
           );
           if (directTar.exitCode === 0) {
             extracted = true;
           } else if (Bun.which("zstd")) {
-            const pipeRes = Bun.spawnSync(
+            const pipeRes = await runAsyncSubprocess(
               [
                 "/bin/sh",
                 "-c",
@@ -4256,7 +4264,7 @@ export async function runOllamaAutoInstall(
                 tmpZstPath,
                 localDir,
               ],
-              { stdout: "ignore", stderr: "pipe" },
+              { timeoutMs: 300_000, maxOutputBytes: 64 * 1024 },
             );
             extracted = pipeRes.exitCode === 0;
           }
@@ -4264,7 +4272,7 @@ export async function runOllamaAutoInstall(
             if (dlMeta.bytesWritten > 512 * 1024 ** 2) {
               throw new FmError(
                 "OLLAMA_LINUX_INSTALL_FAILED",
-                `Archive requires zstd or GNU tar --zstd to extract without buffering >512 MB in memory (${directTar.stderr.toString()}).`,
+                `Archive requires zstd or GNU tar --zstd to extract without buffering >512 MB in memory (${directTar.stderr}).`,
               );
             }
             const compressed = new Uint8Array(
@@ -4273,14 +4281,14 @@ export async function runOllamaAutoInstall(
             removePathForceSync(tmpZstPath);
             const tarBytes = Bun.zstdDecompressSync(compressed);
             await Bun.write(tmpTarPath, tarBytes);
-            const tarRes = Bun.spawnSync(
+            const tarRes = await runAsyncSubprocess(
               ["tar", "--no-same-owner", "-xf", tmpTarPath, "-C", localDir],
-              { stdout: "ignore", stderr: "pipe" },
+              { timeoutMs: 300_000, maxOutputBytes: 64 * 1024 },
             );
             if (tarRes.exitCode !== 0) {
               throw new FmError(
                 "OLLAMA_LINUX_INSTALL_FAILED",
-                `Failed to extract Linux archive: ${tarRes.stderr.toString()}`,
+                `Failed to extract Linux archive: ${tarRes.stderr}`,
               );
             }
           }
@@ -4360,16 +4368,16 @@ export async function runOllamaAutoInstall(
           const tarCmd = (await fileExistsPure(sysTar))
             ? sysTar
             : Bun.which("tar") || "tar";
-          const tarRes = Bun.spawnSync(
+          const tarRes = await runAsyncSubprocess(
             [tarCmd, "--no-same-owner", "-xf", tmpZipPath, "-C", installDir],
             {
-              stdout: "ignore",
-              stderr: "pipe",
+              timeoutMs: 300_000,
+              maxOutputBytes: 64 * 1024,
               windowsHide: true,
             },
           );
           if (tarRes.exitCode !== 0 || !(await fileExistsPure(winTarget))) {
-            Bun.spawnSync(
+            await runAsyncSubprocess(
               [
                 "powershell",
                 "-NoProfile",
@@ -4378,8 +4386,8 @@ export async function runOllamaAutoInstall(
                 "Expand-Archive -LiteralPath $env:FM_ZIP_PATH -DestinationPath $env:FM_DEST_DIR -Force",
               ],
               {
-                stdout: "ignore",
-                stderr: "ignore",
+                timeoutMs: 300_000,
+                maxOutputBytes: 64 * 1024,
                 windowsHide: true,
                 env: {
                   ...process.env,
@@ -4402,7 +4410,7 @@ export async function runOllamaAutoInstall(
               step: "Installing Ollama on Windows via winget...",
               percent: 47,
             });
-            Bun.spawnSync(
+            await runAsyncSubprocess(
               [
                 winget,
                 "install",
@@ -4413,7 +4421,11 @@ export async function runOllamaAutoInstall(
                 "--accept-source-agreements",
                 "--silent",
               ],
-              { stdout: "ignore", stderr: "ignore", windowsHide: true },
+              {
+                timeoutMs: 300_000,
+                maxOutputBytes: 64 * 1024,
+                windowsHide: true,
+              },
             );
           }
         }
@@ -4444,11 +4456,11 @@ export async function runOllamaAutoInstall(
               step: "Running silent Windows Ollama installer (/VERYSILENT /SUPPRESSMSGBOXES /NORESTART)...",
               percent: 52,
             });
-            Bun.spawnSync(
+            await runAsyncSubprocess(
               [tmpExe, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"],
               {
-                stdout: "ignore",
-                stderr: "ignore",
+                timeoutMs: 300_000,
+                maxOutputBytes: 64 * 1024,
                 windowsHide: true,
               },
             );
@@ -4483,9 +4495,9 @@ export async function runOllamaAutoInstall(
         });
         const brew = Bun.which("brew") || "/opt/homebrew/bin/brew";
         if (await fileExistsPure(brew)) {
-          Bun.spawnSync([brew, "install", "ollama"], {
-            stdout: "ignore",
-            stderr: "ignore",
+          await runAsyncSubprocess([brew, "install", "ollama"], {
+            timeoutMs: 300_000,
+            maxOutputBytes: 64 * 1024,
           });
         }
         binPath = await detectOllamaBinaryPure(ctx);
@@ -4518,9 +4530,9 @@ export async function runOllamaAutoInstall(
               step: "Extracting Ollama.app into ~/.ollama/bin...",
               percent: 45,
             });
-            Bun.spawnSync(["ditto", "-x", "-k", tmpZip, destDir], {
-              stdout: "ignore",
-              stderr: "ignore",
+            await runAsyncSubprocess(["ditto", "-x", "-k", tmpZip, destDir], {
+              timeoutMs: 300_000,
+              maxOutputBytes: 64 * 1024,
             });
             binPath = joinPath(
               [destDir, "Ollama.app", "Contents", "Resources", "ollama"],
@@ -5389,10 +5401,11 @@ function combineAudioChunks(
 }
 
 const MAX_CACHED_SPEECH_FILES = 64;
-const cachedSpeechFiles = new Map<
-  string,
-  { absPath: string; mime: string; createdAt: number }
->();
+const cachedSpeechFiles = createBoundedAudioCache<{
+  absPath: string;
+  mime: string;
+  createdAt: number;
+}>({ maxEntries: MAX_CACHED_SPEECH_FILES });
 
 /**
  * Retrieves a cached Ollama speech audio file entry (`absPath` and `mime`) by its audio ID.
@@ -5721,18 +5734,7 @@ export async function runOllamaSpeech(
   const audioId = hasher.digest("hex").slice(0, 16);
   const cacheWavPath = bunJoinPath(cacheDir, `speech_${audioId}.wav`);
   await Bun.write(cacheWavPath, wavForPlayback);
-  if (cachedSpeechFiles.size >= MAX_CACHED_SPEECH_FILES) {
-    const oldestKey = cachedSpeechFiles.keys().next().value;
-    if (oldestKey) {
-      const evicted = cachedSpeechFiles.get(oldestKey);
-      cachedSpeechFiles.delete(oldestKey);
-      if (evicted?.absPath) {
-        void Bun.file(evicted.absPath)
-          .delete()
-          .catch(() => {});
-      }
-    }
-  }
+  cachedSpeechFiles.attachDisposer(ctx);
   cachedSpeechFiles.set(audioId, {
     absPath: cacheWavPath,
     mime: "audio/wav",
