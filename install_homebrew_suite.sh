@@ -16,6 +16,7 @@ set -euo pipefail
 
 REPO_SLUG="codecaine-zz/bun_rad_studio"
 TAP_NAME="codecaine-zz/tap"
+TAP_GIT_URL="https://github.com/codecaine-zz/homebrew-tap.git"
 RAW_BASE="https://raw.githubusercontent.com/${REPO_SLUG}/main"
 
 SCRIPT_DIR=""
@@ -151,34 +152,43 @@ BREW_BIN="$BREW_PREFIX/bin"
 BREW_VER="$(brew --version | sed -n '1p')"
 echo -e "${GREEN}✔ Homebrew detected:${RESET} $BREW_VER ($BREW_PREFIX)"
 
-# Helper: Provision lightweight local tap & trust it on Homebrew 7+
+# Helper: Configure remote-tracking Homebrew tap (falling back to local snapshot if offline)
 setup_and_trust_tap() {
   local tap_dir
   tap_dir="$(brew --repository)/Library/Taps/codecaine-zz/homebrew-tap"
   mkdir -p "$(dirname "$tap_dir")"
 
-  if [[ "$IN_REPO" -eq 1 && ! -L "$tap_dir" ]]; then
+  local synced_remote=0
+  if [[ -d "$tap_dir/.git" && ! -L "$tap_dir" ]]; then
+    git -C "$tap_dir" remote set-url origin "$TAP_GIT_URL" 2>/dev/null \
+      || git -C "$tap_dir" remote add origin "$TAP_GIT_URL" 2>/dev/null || true
+    if git -C "$tap_dir" fetch -q origin main 2>/dev/null; then
+      git -C "$tap_dir" checkout -B main origin/main -q 2>/dev/null || true
+      git -C "$tap_dir" branch --set-upstream-to=origin/main main >/dev/null 2>&1 || true
+      synced_remote=1
+    fi
+  elif [[ ! -e "$tap_dir" ]]; then
+    if HOMEBREW_NO_AUTO_UPDATE=1 brew tap "$TAP_NAME" "$TAP_GIT_URL" >/dev/null 2>&1; then
+      synced_remote=1
+    fi
+  fi
+
+  # Offline / fallback snapshot if GitHub tap clone/fetch was unreachable
+  if [[ "$synced_remote" -eq 0 && ! -L "$tap_dir" ]]; then
     rm -rf "$tap_dir"
     mkdir -p "$tap_dir/Formula" "$tap_dir/Casks"
-    cp "$SCRIPT_DIR/Formula/"*.rb "$tap_dir/Formula/"
-    if [[ -d "$SCRIPT_DIR/Casks" ]]; then
-      cp "$SCRIPT_DIR/Casks/"*.rb "$tap_dir/Casks/"
+    if [[ "$IN_REPO" -eq 1 ]]; then
+      cp "$SCRIPT_DIR/Formula/"*.rb "$tap_dir/Formula/"
+      [[ -d "$SCRIPT_DIR/Casks" ]] && cp "$SCRIPT_DIR/Casks/"*.rb "$tap_dir/Casks/"
+    else
+      curl -fsSL "${RAW_BASE}/Formula/codecaine-utility-suite.rb" -o "$tap_dir/Formula/codecaine-utility-suite.rb"
+      curl -fsSL "${RAW_BASE}/Formula/codecaine.rb" -o "$tap_dir/Formula/codecaine.rb"
+      curl -fsSL "${RAW_BASE}/Casks/codecaine-file-manager.rb" -o "$tap_dir/Casks/codecaine-file-manager.rb"
     fi
     (
       cd "$tap_dir"
-      git init -q
-      git add .
-      git -c user.name="Codecaine Installer" -c user.email="noreply@codecaine.dev" commit -qm "Sync Codecaine Homebrew tap"
-    )
-  elif [[ "$IN_REPO" -eq 0 ]]; then
-    rm -rf "$tap_dir"
-    mkdir -p "$tap_dir/Formula" "$tap_dir/Casks"
-    curl -fsSL "${RAW_BASE}/Formula/codecaine-utility-suite.rb" -o "$tap_dir/Formula/codecaine-utility-suite.rb"
-    curl -fsSL "${RAW_BASE}/Formula/codecaine.rb" -o "$tap_dir/Formula/codecaine.rb"
-    curl -fsSL "${RAW_BASE}/Casks/codecaine-file-manager.rb" -o "$tap_dir/Casks/codecaine-file-manager.rb"
-    (
-      cd "$tap_dir"
-      git init -q
+      git init -q -b main
+      git remote add origin "$TAP_GIT_URL" 2>/dev/null || true
       git add .
       git -c user.name="Codecaine Installer" -c user.email="noreply@codecaine.dev" commit -qm "Sync Codecaine Homebrew tap"
     )

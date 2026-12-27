@@ -1,6 +1,12 @@
 import { describe, it, expect, beforeAll } from "bun:test";
 import { resolve, join } from "node:path";
-import { existsSync, statSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  statSync,
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import {
@@ -8,6 +14,10 @@ import {
   buildWrapperDefinitions,
 } from "../scripts/generate_brew_suite.ts";
 import { buildNpmPackage } from "../scripts/build_npm_package.ts";
+import {
+  assertNoPlaceholderSums,
+  syncHomebrewFiles,
+} from "../scripts/sync_homebrew.ts";
 
 describe("⚡ Codecaine Utility Suite — Homebrew Distribution & Binary Wrappers", () => {
   const root = resolve(process.cwd());
@@ -418,5 +428,33 @@ describe("⚡ Codecaine Utility Suite — Homebrew Distribution & Binary Wrapper
     expect(libMod.getIdeHtml().length).toBeGreaterThan(100_000);
     expect(typeof libMod.simplegui?.createWindow).toBe("function");
     expect(typeof sgMod.SimpleWindow).toBe("function");
+  });
+
+  it("17. syncHomebrewFiles exports standalone tap layout and assertNoPlaceholderSums rejects zero digests", () => {
+    const tapDir = mkdtempSync(join(tmpdir(), "codecaine-tap-unit-"));
+    try {
+      const { sums } = syncHomebrewFiles({
+        checkOnly: false,
+        exportTapDir: tapDir,
+      });
+      expect(
+        existsSync(join(tapDir, "Formula", "codecaine-utility-suite.rb")),
+      ).toBe(true);
+      expect(existsSync(join(tapDir, "Formula", "codecaine.rb"))).toBe(true);
+      expect(
+        existsSync(join(tapDir, "Casks", "codecaine-file-manager.rb")),
+      ).toBe(true);
+      const readme = readFileSync(join(tapDir, "README.md"), "utf8");
+      expect(readme).toContain("brew tap codecaine-zz/tap");
+      expect(readme).toContain("brew trust codecaine-zz/tap");
+      expect(readme).toContain("brew update && brew upgrade");
+
+      expect(() => assertNoPlaceholderSums(sums)).not.toThrow();
+      expect(() =>
+        assertNoPlaceholderSums({ ...sums, caskMacosArm64: "0".repeat(64) }),
+      ).toThrow(/placeholder SHA-256/);
+    } finally {
+      rmSync(tapDir, { recursive: true, force: true });
+    }
   });
 });

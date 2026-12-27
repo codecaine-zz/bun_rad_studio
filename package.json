@@ -270,6 +270,7 @@
     "brew:cask": "./install_homebrew_suite.sh --cask",
     "brew:sync": "bun run scripts/sync_homebrew.ts",
     "brew:sync:check": "bun run scripts/sync_homebrew.ts --check",
+    "brew:publish-tap": "bun run scripts/sync_homebrew.ts --publish-tap",
     "brew:link": "./install_homebrew_suite.sh --link",
     "brew:unlink": "./install_homebrew_suite.sh --unlink",
     "brew:doctor": "./install_homebrew_suite.sh --doctor",

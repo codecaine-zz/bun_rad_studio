@@ -56,8 +56,8 @@ curl -fsSL https://raw.githubusercontent.com/codecaine-zz/bun_rad_studio/main/in
 # Configure and trust the tap from a local checkout:
 ./install_homebrew_suite.sh --tap
 
-# Or if using a remote tap repository:
-brew tap codecaine-zz/tap https://github.com/codecaine-zz/bun_rad_studio.git
+# Or add the official GitHub tap repository directly:
+brew tap codecaine-zz/tap
 brew trust codecaine-zz/tap   # Required on Homebrew 7+
 
 # Install the pre-built suite (or short alias `codecaine`):
@@ -240,11 +240,12 @@ Sample output:
 ```
 
 ### Keeping Homebrew Formulae & Casks Synced on Release
-`bun run release:publish` automatically updates `Formula/codecaine-utility-suite.rb`, `Formula/codecaine.rb`, `Casks/codecaine-file-manager.rb`, and `dist/homebrew-tap/` with verified `SHA256SUMS.txt` hashes. You can also sync or verify them manually anytime:
+`bun run release:publish` automatically updates `Formula/codecaine-utility-suite.rb`, `Formula/codecaine.rb`, `Casks/codecaine-file-manager.rb`, `dist/homebrew-tap/`, and pushes to [`codecaine-zz/homebrew-tap`](https://github.com/codecaine-zz/homebrew-tap) with verified `SHA256SUMS.txt` hashes. You can also sync, verify, or publish the tap manually anytime:
 
 ```bash
 bun run brew:sync          # Syncs Formula/*.rb, Casks/*.rb, and dist/homebrew-tap/
 bun run brew:sync:check    # Verifies Homebrew files match current version & SHA256SUMS
+bun run brew:publish-tap   # Creates/updates codecaine-zz/homebrew-tap on GitHub
 ```
 
 ### Uninstallation

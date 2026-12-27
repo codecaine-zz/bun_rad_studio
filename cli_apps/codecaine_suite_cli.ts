@@ -526,7 +526,7 @@ async function handleUpgradeCommand(subArgs: string[]) {
       "  Download the latest release from:\n  \x1b[36mhttps://github.com/codecaine-zz/bun_rad_studio/releases/latest\x1b[0m\n",
     );
     console.log(
-      "  Or switch to 1-command updates via Homebrew or Bun/npm:\n  • \x1b[32mbrew tap codecaine-zz/tap https://github.com/codecaine-zz/bun_rad_studio.git && brew install codecaine\x1b[0m\n  • \x1b[32mbun add -g bun-rad-studio\x1b[0m  (or \x1b[32mnpm install -g bun-rad-studio\x1b[0m)\n",
+      "  Or switch to 1-command updates via Homebrew or Bun/npm:\n  • \x1b[32mbrew tap codecaine-zz/tap && brew install codecaine\x1b[0m\n  • \x1b[32mbun add -g bun-rad-studio\x1b[0m  (or \x1b[32mnpm install -g bun-rad-studio\x1b[0m)\n",
     );
     return;
   }

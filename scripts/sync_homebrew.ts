@@ -9,7 +9,15 @@
  *   bun run scripts/sync_homebrew.ts --export-tap     # Also emit a standalone 10 KB tap in dist/homebrew-tap/
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "fs";
+import { tmpdir } from "os";
 import { join, resolve } from "path";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -415,10 +423,25 @@ export function syncHomebrewFiles(options?: {
       join(tapDir, "README.md"),
       `# Homebrew Tap for Codecaine Utility Suite & File Manager (v${version})
 
+Official Homebrew tap for [Codecaine Utility Suite & File Manager](https://github.com/${repo}) (macOS & Linux).
+
+## Install
+
 \`\`\`bash
 brew tap codecaine-zz/tap
+brew trust codecaine-zz/tap   # Required on Homebrew 7+
+
+# Full utility suite (CLI + desktop studios)
 brew install codecaine
+
+# macOS native app (.app in /Applications)
 brew install --cask codecaine-file-manager
+\`\`\`
+
+## Upgrade
+
+\`\`\`bash
+brew update && brew upgrade
 \`\`\`
 `,
       "utf8",
@@ -428,9 +451,275 @@ brew install --cask codecaine-file-manager
   return { changed, sums };
 }
 
+/** Throws if any Homebrew formula/cask SHA-256 digest is still an all-zero placeholder. */
+export function assertNoPlaceholderSums(sums: HomebrewChecksums): void {
+  const entries = Object.entries(sums) as Array<
+    [keyof HomebrewChecksums, string]
+  >;
+  const bad = entries.filter(
+    ([, digest]) => !digest || digest === PLACEHOLDER_SHA,
+  );
+  if (bad.length > 0) {
+    throw new Error(
+      `Refusing to publish Homebrew tap with placeholder SHA-256 digest(s): ${bad.map(([k]) => k).join(", ")}.`,
+    );
+  }
+}
+
+async function resolveGitHubTokenForTap(options?: {
+  allowMissing?: boolean;
+  timeoutMs?: number;
+}): Promise<string> {
+  const envTok = (
+    process.env.GH_TOKEN ||
+    process.env.GITHUB_TOKEN ||
+    ""
+  ).trim();
+  if (envTok) return envTok;
+
+  const timeoutMs = options?.timeoutMs ?? 5000;
+  let tok = "";
+  try {
+    const proc = Bun.spawn(["git", "credential", "fill"], {
+      cwd: ROOT,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+      stdin: new Blob(["protocol=https\nhost=github.com\n\n"]),
+      stdout: "pipe",
+      stderr: "ignore",
+    });
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try {
+        proc.kill();
+      } catch {}
+    }, timeoutMs);
+    let out = "";
+    try {
+      const [stdoutText] = await Promise.all([
+        new Response(proc.stdout).text(),
+        proc.exited,
+      ]);
+      if (!timedOut) out = stdoutText;
+    } finally {
+      clearTimeout(timer);
+    }
+    tok =
+      out
+        .split(/\r?\n/)
+        .find((l) => l.startsWith("password="))
+        ?.slice("password=".length)
+        .trim() ?? "";
+  } catch {}
+
+  if (!tok && !options?.allowMissing) {
+    throw new Error(
+      "No GitHub token found (set GH_TOKEN/GITHUB_TOKEN or configure git credentials for github.com).",
+    );
+  }
+  return tok;
+}
+
+/**
+ * Ensures `tapRepo` (default `codecaine-zz/homebrew-tap`) exists on GitHub and pushes
+ * the synced Formula/, Casks/, and README.md when changed.
+ */
+export async function publishHomebrewTap(options?: {
+  rootDir?: string;
+  version?: string;
+  sumsMap?: Map<string, string>;
+  repo?: string;
+  tapRepo?: string;
+  dryRun?: boolean;
+}): Promise<{ pushed: boolean; tapRepo: string; version: string }> {
+  const rootDir = options?.rootDir ?? ROOT;
+  const pkg = JSON.parse(readFileSync(join(rootDir, "package.json"), "utf8"));
+  const version = options?.version ?? pkg.version;
+  const repo = options?.repo ?? "codecaine-zz/bun_rad_studio";
+  const tapRepo = options?.tapRepo ?? "codecaine-zz/homebrew-tap";
+  const [, tapName] = tapRepo.split("/");
+  if (!tapName) {
+    throw new Error(`Invalid tap repository slug: "${tapRepo}"`);
+  }
+
+  const stageDir = mkdtempSync(join(tmpdir(), "codecaine-tap-stage-"));
+  let gitDir: string | null = null;
+  try {
+    const { sums } = syncHomebrewFiles({
+      rootDir,
+      version,
+      sumsMap: options?.sumsMap,
+      repo,
+      exportTapDir: stageDir,
+    });
+    assertNoPlaceholderSums(sums);
+    syncHomebrewFiles({
+      rootDir,
+      version,
+      sumsMap: options?.sumsMap,
+      repo,
+      exportTapDir: join(rootDir, "dist", "homebrew-tap"),
+    });
+
+    if (options?.dryRun) {
+      console.log(
+        `🧪 Dry run: validated v${version} Formula/ & Casks/ for ${tapRepo} (nothing created or pushed).`,
+      );
+      return { pushed: false, tapRepo, version };
+    }
+
+    const token = await resolveGitHubTokenForTap();
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    };
+    const checkRes = await fetch(`https://api.github.com/repos/${tapRepo}`, {
+      headers,
+    });
+    if (checkRes.status === 404) {
+      const createRes = await fetch("https://api.github.com/user/repos", {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: tapName,
+          description:
+            "Official Homebrew Tap for Codecaine Utility Suite & Codecaine File Manager (macOS & Linux)",
+          homepage: `https://github.com/${repo}`,
+          private: false,
+          has_issues: true,
+          auto_init: false,
+        }),
+      });
+      if (!createRes.ok && createRes.status !== 422) {
+        throw new Error(
+          `Failed to create GitHub repo ${tapRepo} (HTTP ${createRes.status}): ${await createRes.text()}`,
+        );
+      }
+      console.log(
+        `🆕 Created public GitHub tap repository: https://github.com/${tapRepo}`,
+      );
+    } else if (!checkRes.ok) {
+      throw new Error(
+        `Failed to inspect GitHub repo ${tapRepo} (HTTP ${checkRes.status}): ${await checkRes.text()}`,
+      );
+    }
+
+    gitDir = mkdtempSync(join(tmpdir(), "codecaine-tap-git-"));
+    const remoteUrl = `https://github.com/${tapRepo}.git`;
+    const envToken = (
+      process.env.GH_TOKEN ||
+      process.env.GITHUB_TOKEN ||
+      ""
+    ).trim();
+    const authArgs = envToken
+      ? [
+          "-c",
+          `http.https://github.com/.extraheader=AUTHORIZATION: basic ${Buffer.from(`x-access-token:${envToken}`).toString("base64")}`,
+        ]
+      : [];
+
+    const cloneProc = Bun.spawnSync(
+      ["git", ...authArgs, "clone", "--depth", "1", remoteUrl, gitDir],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    if (cloneProc.exitCode !== 0) {
+      rmSync(gitDir, { recursive: true, force: true });
+      mkdirSync(gitDir, { recursive: true });
+      const initProc = Bun.spawnSync(["git", "init", "-b", "main", gitDir], {
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      if (initProc.exitCode !== 0) {
+        throw new Error(
+          `git init failed for tap: ${new TextDecoder().decode(initProc.stderr)}`,
+        );
+      }
+      Bun.spawnSync(
+        ["git", "-C", gitDir, "remote", "add", "origin", remoteUrl],
+        {
+          stdout: "pipe",
+          stderr: "pipe",
+        },
+      );
+    }
+
+    syncHomebrewFiles({
+      rootDir,
+      version,
+      sumsMap: options?.sumsMap,
+      repo,
+      exportTapDir: gitDir,
+    });
+
+    const statusProc = Bun.spawnSync(
+      ["git", "-C", gitDir, "status", "--porcelain"],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    const statusText = new TextDecoder().decode(statusProc.stdout).trim();
+    if (!statusText) {
+      console.log(
+        `✅ Homebrew tap ${tapRepo} is already up to date at v${version}.`,
+      );
+      return { pushed: false, tapRepo, version };
+    }
+
+    const addProc = Bun.spawnSync(
+      ["git", "-C", gitDir, "add", "Formula", "Casks", "README.md"],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    if (addProc.exitCode !== 0) {
+      throw new Error(
+        `git add failed for tap: ${new TextDecoder().decode(addProc.stderr)}`,
+      );
+    }
+
+    const commitProc = Bun.spawnSync(
+      [
+        "git",
+        "-C",
+        gitDir,
+        "-c",
+        "user.name=codecaine",
+        "-c",
+        "user.email=codecaine@gmail.com",
+        "commit",
+        "-m",
+        `chore(tap): release v${version}`,
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    if (commitProc.exitCode !== 0) {
+      throw new Error(
+        `git commit failed for tap: ${new TextDecoder().decode(commitProc.stderr)}`,
+      );
+    }
+
+    const pushProc = Bun.spawnSync(
+      ["git", "-C", gitDir, ...authArgs, "push", "-u", "origin", "main"],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    if (pushProc.exitCode !== 0) {
+      throw new Error(
+        `git push failed for tap ${tapRepo}: ${new TextDecoder().decode(pushProc.stderr)}`,
+      );
+    }
+
+    console.log(
+      `🍺 Published Homebrew tap https://github.com/${tapRepo} (v${version})`,
+    );
+    return { pushed: true, tapRepo, version };
+  } finally {
+    rmSync(stageDir, { recursive: true, force: true });
+    if (gitDir) rmSync(gitDir, { recursive: true, force: true });
+  }
+}
+
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const checkOnly = args.includes("--check");
+  const publishTap = args.includes("--publish-tap");
+  const dryRun = args.includes("--dry-run");
   const exportTap = args.includes("--export-tap");
   const exportIdx = args.indexOf("--export-tap");
   const customTapDir =
@@ -439,6 +728,11 @@ if (import.meta.main) {
       : exportTap
         ? join(ROOT, "dist", "homebrew-tap")
         : undefined;
+
+  if (publishTap) {
+    await publishHomebrewTap({ dryRun });
+    process.exit(0);
+  }
 
   const { changed } = syncHomebrewFiles({
     checkOnly,

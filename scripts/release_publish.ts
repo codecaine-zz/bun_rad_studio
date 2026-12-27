@@ -34,7 +34,7 @@ import {
   sha256File,
 } from "./release/common";
 import { listMacApps } from "./release/build_mac_apps";
-import { syncHomebrewFiles } from "./sync_homebrew";
+import { publishHomebrewTap, syncHomebrewFiles } from "./sync_homebrew";
 import { publishNpmPackage } from "./npm_publish";
 
 const RELEASE = join(ROOT, "release");
@@ -44,7 +44,43 @@ const dry = args.includes("--dry-run");
 const draft = args.includes("--draft");
 const update = args.includes("--update");
 const noNpm = args.includes("--no-npm");
+const noBrewTap = args.includes("--no-brew-tap");
 const mb = (n: number) => `${(n / 1024 / 1024).toFixed(0)} MB`;
+
+async function publishHomebrewTapIfNeeded(
+  sumsMap: Map<string, string>,
+  repo: string,
+): Promise<void> {
+  if (draft) {
+    log("ℹ️", "Skipping Homebrew tap publish because --draft was passed.");
+    return;
+  }
+  if (noBrewTap) {
+    log(
+      "ℹ️",
+      "Skipping Homebrew tap publish because --no-brew-tap was passed.",
+    );
+    return;
+  }
+  try {
+    const res = await publishHomebrewTap({
+      version: VERSION,
+      sumsMap,
+      repo,
+    });
+    log(
+      "🍺",
+      res.pushed
+        ? `Published Homebrew tap https://github.com/${res.tapRepo} (v${res.version})`
+        : `Homebrew tap https://github.com/${res.tapRepo} already at v${res.version}`,
+    );
+  } catch (err: any) {
+    log(
+      "⚠️",
+      `Homebrew tap publish failed (${err?.message ?? err}). Run "bun run brew:publish-tap" to retry.`,
+    );
+  }
+}
 
 async function publishNpmReleaseIfNeeded(): Promise<void> {
   if (draft) {
@@ -667,6 +703,7 @@ async function main() {
       if (!ok) throw new Error(`GitHub asset upload failed for ${item.name}.`);
     }
     log("🎉", `Updated: https://github.com/${repo}/releases/tag/${tag}`);
+    await publishHomebrewTapIfNeeded(hashByName, repo);
     await publishNpmReleaseIfNeeded();
     return;
   }
@@ -765,6 +802,7 @@ async function main() {
       if (!ok) throw new Error(`gh release upload failed for ${item.name}.`);
     }
     log("🎉", `Updated: https://github.com/${repo}/releases/tag/${tag}`);
+    await publishHomebrewTapIfNeeded(hashByName, repo);
     await publishNpmReleaseIfNeeded();
     return;
   }
@@ -797,6 +835,7 @@ async function main() {
   const code = await proc.exited;
   if (code !== 0) throw new Error(`gh release create failed (${code}).`);
   log("🎉", `Published: https://github.com/${repo}/releases/tag/${tag}`);
+  await publishHomebrewTapIfNeeded(hashByName, repo);
   await publishNpmReleaseIfNeeded();
 }
 
