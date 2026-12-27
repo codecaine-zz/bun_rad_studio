@@ -406,12 +406,12 @@ export function initLiveWatchGit() {
       return;
     }
     ws = socket;
-    socket.addEventListener("open", () => {
+    const onOpen = () => {
       reconnectDelay = RECONNECT_BASE_MS;
       sendSubscribe(true);
-    });
-    socket.addEventListener("message", (event) => {
-      if (typeof event.data !== "string") return;
+    };
+    const onMessage = (event) => {
+      if (typeof event?.data !== "string") return;
       let msg;
       try {
         msg = JSON.parse(event.data);
@@ -421,8 +421,8 @@ export function initLiveWatchGit() {
       if (msg?.type === "changed" && typeof msg.path === "string") {
         handleWatchChanged(msg.path);
       }
-    });
-    socket.addEventListener("close", () => {
+    };
+    const onClose = () => {
       if (ws === socket) ws = null;
       if (stopped) return;
       if (reconnectTimer) clearTimeout(reconnectTimer);
@@ -431,7 +431,16 @@ export function initLiveWatchGit() {
         reconnectDelay = Math.min(RECONNECT_MAX_MS, reconnectDelay * 2);
         connectWs();
       }, reconnectDelay);
-    });
+    };
+    if (typeof socket.addEventListener === "function") {
+      socket.addEventListener("open", onOpen);
+      socket.addEventListener("message", onMessage);
+      socket.addEventListener("close", onClose);
+    } else {
+      socket.onopen = onOpen;
+      socket.onmessage = onMessage;
+      socket.onclose = onClose;
+    }
   };
 
   on("view", () => {

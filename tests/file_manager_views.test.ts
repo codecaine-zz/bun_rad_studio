@@ -1282,6 +1282,7 @@ describe("the toolbar and the status bar", () => {
       "details",
       "list",
       "icons",
+      "columns",
     ]);
     expect(
       buttons.every(
