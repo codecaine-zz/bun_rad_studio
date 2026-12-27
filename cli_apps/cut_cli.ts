@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import * as fs from "node:fs";
 
 const app = SimpleCLI.newApp("cut-cli", "1.0.0").setDescription(

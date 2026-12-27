@@ -4,7 +4,7 @@
  * High-performance JSON processor powered natively by Bun JavaScript/V8 engine
  * Zero Homebrew or external jq binary required
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import { evaluateBunJsonQuery } from "../applications/jq_studio.ts";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI, TreeNode, sys } from "../src/index.ts";
+import { SimpleCLI, TreeNode, sys } from "../src/simplecli/index.ts";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as os from "node:os";

@@ -4,7 +4,7 @@
  * Terminal Command-Line Companion for Unified Application Auto-Detection & Launching
  */
 
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import {
   scanAllApplications,
   launchApplication,

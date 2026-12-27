@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI, stdlib } from "../src/index.ts";
+import { SimpleCLI, stdlib } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("apistudio-cli", "1.0.0").setDescription(
   "Interactive REST API Client & Request Builder CLI",

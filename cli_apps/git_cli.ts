@@ -3,7 +3,7 @@
  * Git Workbench Pro CLI -- Fast Working Tree Status, Diff & Commit Explorer
  * Powered by native Bun.spawn git stream processing
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("git-cli", "1.0.0").setDescription(
   "Working Tree Status, Colorized Diff Viewer & Commit Log Explorer",

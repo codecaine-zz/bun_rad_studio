@@ -4,7 +4,7 @@
  * Full CLI parity with modern rip (rm-improved / rip2)
  */
 
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import {
   getGraveyardDir,
   inspectTargets,

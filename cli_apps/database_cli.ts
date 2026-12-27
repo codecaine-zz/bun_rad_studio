@@ -3,7 +3,7 @@
  * Database Studio CLI -- High-Performance SQLite Workbench
  * Powered by native bun:sqlite with zero external dependencies
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import { Database } from "bun:sqlite";
 import { existsSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";

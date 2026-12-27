@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as nodePath from "node:path";
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("pandoc-cli", "1.0.0").setDescription(
   "Universal Document & Markup Converter",

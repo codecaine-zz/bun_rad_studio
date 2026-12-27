@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as nodePath from "node:path";
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("sed-cli", "1.0.0").setDescription(
   "Stream Editor & Line Transformation Utility",

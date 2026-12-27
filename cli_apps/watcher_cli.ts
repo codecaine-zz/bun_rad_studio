@@ -3,7 +3,7 @@
  * Task Watcher CLI -- Continuous File Watcher & Automated Command Runner
  * Powered by native node:fs.watch and Bun.spawn with zero external watcher binaries
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import { watch, existsSync, type FSWatcher } from "node:fs";
 import { resolve } from "node:path";
 

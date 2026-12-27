@@ -3,7 +3,7 @@
  * App Bundler Studio CLI -- Standalone Binary Compiler & Cross-Platform Desktop App Packager
  * Leverages Bun's native single-file executable compiler (bun build --compile)
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import {
   bundleIcon,
   bundleLinuxIcon,

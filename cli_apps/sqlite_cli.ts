@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { Database } from "bun:sqlite";
 import { existsSync } from "node:fs";
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("sqlite-cli", "1.0.0").setDescription(
   "SQLite Database Explorer & Table Formatter",

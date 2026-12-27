@@ -4,7 +4,7 @@
  * Parses, validates, audits diffs against .env.example, and masks environment variables
  */
 
-import { SimpleCLI, Ansi, AlertKind } from "../src/index.ts";
+import { SimpleCLI, Ansi, AlertKind } from "../src/simplecli/index.ts";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 

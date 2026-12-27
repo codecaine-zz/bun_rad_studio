@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI, sys, stdlib } from "../src/index.ts";
+import { SimpleCLI, sys, stdlib } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("DevOps-Sentinel", "1.0.0").setDescription(
   "System Resource Guardian & Hardware Telemetry Sentinel",

@@ -4,7 +4,7 @@
  * Benchmarks HTTP ping, download throughput, and latency distribution with sparklines
  */
 
-import { SimpleCLI, Ansi, AlertKind } from "../src/index.ts";
+import { SimpleCLI, Ansi, AlertKind } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("speedtest_cli", "1.0.0").setDescription(
   "Fast network latency and download bandwidth benchmarker",

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI, stdlib } from "../src/index.ts";
+import { SimpleCLI, stdlib } from "../src/simplecli/index.ts";
 import * as fs from "node:fs";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 

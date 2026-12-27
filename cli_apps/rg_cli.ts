@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI, sys } from "../src/index.ts";
+import { SimpleCLI, sys } from "../src/simplecli/index.ts";
 import * as fs from "node:fs";
 
 const app = SimpleCLI.newApp("rg-cli", "1.0.0").setDescription(

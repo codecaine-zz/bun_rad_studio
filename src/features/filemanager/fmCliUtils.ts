@@ -764,6 +764,31 @@ function shSingleQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
+function resolveCliDirInRoot(
+  root: string,
+  kind: "cli_apps" | "cli",
+): {
+  root: string;
+  cliDir: string;
+  ext: ".ts" | ".js";
+  binDir: string | null;
+} | null {
+  const dir = nodePath.join(root, kind);
+  if (!existsSync(dir)) return null;
+  try {
+    if (!statSync(dir).isDirectory()) return null;
+    const bin = nodePath.join(root, "bin");
+    return {
+      root,
+      cliDir: dir,
+      ext: kind === "cli_apps" ? ".ts" : ".js",
+      binDir: existsSync(bin) ? bin : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Finds the project root that holds `cli_apps/*.ts` or packaged `cli/*.js`. */
 export function findCliSourceRoot(): {
   root: string;
@@ -771,13 +796,17 @@ export function findCliSourceRoot(): {
   ext: ".ts" | ".js";
   binDir: string | null;
 } | null {
+  if (process.env.CODECAINE_ROOT) {
+    const envRoot = nodePath.resolve(process.env.CODECAINE_ROOT);
+    const match =
+      resolveCliDirInRoot(envRoot, "cli_apps") ??
+      resolveCliDirInRoot(envRoot, "cli");
+    if (match) return match;
+  }
   const mainDir =
     typeof Bun !== "undefined" && Bun.main ? nodePath.dirname(Bun.main) : "";
   const execDir = process.execPath ? nodePath.dirname(process.execPath) : "";
   const candidates = [
-    ...(process.env.CODECAINE_ROOT
-      ? [nodePath.resolve(process.env.CODECAINE_ROOT)]
-      : []),
     nodePath.resolve(import.meta.dir, "../../.."),
     nodePath.resolve(import.meta.dir, "../.."),
     nodePath.resolve(import.meta.dir, ".."),
@@ -797,36 +826,12 @@ export function findCliSourceRoot(): {
     uniqueRoots.push(root);
   }
   for (const root of uniqueRoots) {
-    const cliApps = nodePath.join(root, "cli_apps");
-    if (existsSync(cliApps)) {
-      try {
-        if (statSync(cliApps).isDirectory()) {
-          const bin = nodePath.join(root, "bin");
-          return {
-            root,
-            cliDir: cliApps,
-            ext: ".ts",
-            binDir: existsSync(bin) ? bin : null,
-          };
-        }
-      } catch {}
-    }
+    const match = resolveCliDirInRoot(root, "cli_apps");
+    if (match) return match;
   }
   for (const root of uniqueRoots) {
-    const bundledCli = nodePath.join(root, "cli");
-    if (existsSync(bundledCli)) {
-      try {
-        if (statSync(bundledCli).isDirectory()) {
-          const bin = nodePath.join(root, "bin");
-          return {
-            root,
-            cliDir: bundledCli,
-            ext: ".js",
-            binDir: existsSync(bin) ? bin : null,
-          };
-        }
-      } catch {}
-    }
+    const match = resolveCliDirInRoot(root, "cli");
+    if (match) return match;
   }
   return null;
 }
@@ -954,62 +959,282 @@ function buildExamples(stem: string, flags: CliFlagInfo[]): CliExampleInfo[] {
   return examples;
 }
 
-let cachedCatalog: Array<
-  Omit<
-    CliUtilEntry,
-    "wrapperPath" | "stemWrapperPath" | "command" | "stemCommand"
-  >
-> | null = null;
+/** Manifest filename written inside `cliUtilsDir(ctx)` to avoid rewriting unchanged wrappers. */
+export const CLI_UTILS_MANIFEST_FILE = ".cli_utils_manifest.json";
 
-function discoverCatalog(): Array<
-  Omit<
-    CliUtilEntry,
-    "wrapperPath" | "stemWrapperPath" | "command" | "stemCommand"
-  >
-> {
-  if (cachedCatalog) return cachedCatalog;
-  const loc = findCliSourceRoot();
-  if (!loc) return [];
-  let files: string[] = [];
+/** Prebuilt metadata filename placed next to bundled `cli/*.js` files in standalone releases. */
+export const CLI_CATALOG_MANIFEST_FILE = "cli-manifest.json";
+
+/** Stamp persisted inside `cliUtilsDir(ctx)/.cli_utils_manifest.json`. */
+export interface CliUtilsManifest {
+  version: string;
+  execPath: string;
+  platform: string;
+  count: number;
+}
+
+/** Prebuilt metadata entry stored in `cli/cli-manifest.json`. */
+export interface CliManifestEntry {
+  id: string;
+  stem: string;
+  dashedName: string;
+  suiteName: string;
+  description: string;
+  category: string;
+  icon: string;
+  flags: CliFlagInfo[];
+  examples: CliExampleInfo[];
+  file?: string;
+}
+
+/** Shape of `cli/cli-manifest.json` generated during standalone release packaging. */
+export interface CliCatalogManifest {
+  version: string;
+  count: number;
+  tools: CliManifestEntry[];
+}
+
+type CatalogItem = Omit<
+  CliUtilEntry,
+  "wrapperPath" | "stemWrapperPath" | "command" | "stemCommand"
+>;
+
+let cachedCatalog: CatalogItem[] | null = null;
+let cachedCatalogDir: string | null = null;
+
+/** Clears cached catalog metadata and in-memory provisioned directory tracking. */
+export function resetCliUtilsCache(): void {
+  cachedCatalog = null;
+  cachedCatalogDir = null;
+  provisionedDirs.clear();
+}
+
+function readPackageVersionFromDir(dir: string): string | null {
   try {
-    files = readdirSync(loc.cliDir)
+    const pkgPath = nodePath.join(dir, "package.json");
+    if (existsSync(pkgPath)) {
+      const parsed = JSON.parse(readFileSync(pkgPath, "utf8")) as {
+        version?: unknown;
+      };
+      if (typeof parsed.version === "string" && parsed.version.trim()) {
+        return parsed.version.trim();
+      }
+    }
+  } catch {}
+  try {
+    const versionPath = nodePath.join(dir, "VERSION");
+    if (existsSync(versionPath)) {
+      const v = readFileSync(versionPath, "utf8").trim();
+      if (v) return v;
+    }
+  } catch {}
+  return null;
+}
+
+function readManifestFile(
+  manifestPath: string,
+): { version: string | null; tools: CliManifestEntry[] } | null {
+  if (!existsSync(manifestPath)) return null;
+  try {
+    const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as
+      | CliManifestEntry[]
+      | {
+          version?: unknown;
+          tools?: CliManifestEntry[];
+          entries?: CliManifestEntry[];
+        };
+    if (Array.isArray(raw)) {
+      return { version: null, tools: raw };
+    }
+    const tools = Array.isArray(raw.tools)
+      ? raw.tools
+      : Array.isArray(raw.entries)
+        ? raw.entries
+        : null;
+    if (!tools) return null;
+    return {
+      version:
+        typeof raw.version === "string" && raw.version.trim()
+          ? raw.version.trim()
+          : null,
+      tools,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function readCliUtilsVersion(loc: {
+  root: string;
+  cliDir: string;
+  ext: ".ts" | ".js";
+}): string {
+  if (loc.ext === ".js") {
+    const manifest = readManifestFile(
+      nodePath.join(loc.cliDir, CLI_CATALOG_MANIFEST_FILE),
+    );
+    if (manifest?.version) return manifest.version;
+  }
+  return (
+    readPackageVersionFromDir(loc.root) ??
+    readPackageVersionFromDir(nodePath.resolve(loc.root, "..")) ??
+    "unknown"
+  );
+}
+
+function listCliSourceFiles(loc: {
+  cliDir: string;
+  ext: ".ts" | ".js";
+}): string[] {
+  try {
+    return readdirSync(loc.cliDir)
       .filter((f) => f.endsWith(loc.ext))
       .sort();
   } catch {
     return [];
   }
-  const items: Array<
-    Omit<
-      CliUtilEntry,
-      "wrapperPath" | "stemWrapperPath" | "command" | "stemCommand"
-    >
-  > = [];
-  for (const file of files) {
-    const stem = file.slice(0, -loc.ext.length).replace(/-/g, "_");
-    const id = stem.replace(/_cli$/, "");
-    const dashedName = stem.replace(/_/g, "-");
-    const suiteName = `codecaine-${id.replace(/_/g, "-")}`;
-    const scriptPath = nodePath.join(loc.cliDir, file);
-    let sourceHead = "";
-    try {
-      sourceHead = readFileSync(scriptPath, "utf8").slice(0, 8192);
-    } catch {}
-    const category = categorizeCli(stem);
-    const flags = extractFlags(stem, sourceHead);
-    items.push({
-      id,
-      stem,
-      dashedName,
-      suiteName,
-      description: extractDescription(stem, sourceHead),
-      category,
-      icon: iconForCli(stem, category),
-      flags,
-      examples: buildExamples(stem, flags),
-      scriptPath,
-    });
+}
+
+function inspectCliFile(
+  cliDir: string,
+  file: string,
+  ext: ".ts" | ".js",
+  fullScan: boolean,
+): CatalogItem {
+  const stem = file.slice(0, -ext.length).replace(/-/g, "_");
+  const id = stem.replace(/_cli$/, "");
+  const dashedName = stem.replace(/_/g, "-");
+  const suiteName = `codecaine-${id.replace(/_/g, "-")}`;
+  const scriptPath = nodePath.join(cliDir, file);
+  let source = "";
+  try {
+    const raw = readFileSync(scriptPath, "utf8");
+    source = fullScan ? raw : raw.slice(0, 8192);
+  } catch {}
+  const category = categorizeCli(stem);
+  const flags = extractFlags(stem, source);
+  return {
+    id,
+    stem,
+    dashedName,
+    suiteName,
+    description: extractDescription(stem, source.slice(0, 8192)),
+    category,
+    icon: iconForCli(stem, category),
+    flags,
+    examples: buildExamples(stem, flags),
+    scriptPath,
+  };
+}
+
+/**
+ * Generates a complete `cli/cli-manifest.json` payload by scanning `cliAppsDir` without the 8 KB truncation limit,
+ * so minified standalone bundles retain descriptions, flags, and examples.
+ */
+export function buildCliManifest(
+  cliAppsDir: string,
+  version?: string,
+): CliCatalogManifest {
+  const resolvedDir = nodePath.resolve(cliAppsDir);
+  const files = listCliSourceFiles({ cliDir: resolvedDir, ext: ".ts" });
+  const tools: CliManifestEntry[] = files.map((file) => {
+    const item = inspectCliFile(resolvedDir, file, ".ts", true);
+    return {
+      id: item.id,
+      stem: item.stem,
+      dashedName: item.dashedName,
+      suiteName: item.suiteName,
+      description: item.description,
+      category: item.category,
+      icon: item.icon,
+      flags: item.flags,
+      examples: item.examples,
+      file: `${item.dashedName}.js`,
+    };
+  });
+  return {
+    version:
+      version?.trim() ||
+      readPackageVersionFromDir(nodePath.resolve(resolvedDir, "..")) ||
+      "unknown",
+    count: tools.length,
+    tools,
+  };
+}
+
+function resolveManifestScriptPath(
+  cliDir: string,
+  entry: CliManifestEntry,
+  ext: ".ts" | ".js",
+): string {
+  const candidates = [
+    ...(entry.file ? [entry.file] : []),
+    `${entry.dashedName}${ext}`,
+    `${entry.stem}${ext}`,
+  ];
+  for (const name of candidates) {
+    const candidate = nodePath.join(cliDir, name);
+    if (existsSync(candidate)) return candidate;
+  }
+  return nodePath.join(cliDir, candidates[0]!);
+}
+
+function discoverCatalog(): CatalogItem[] {
+  const loc = findCliSourceRoot();
+  if (!loc) return [];
+  if (cachedCatalog && cachedCatalogDir === loc.cliDir) return cachedCatalog;
+
+  const manifest = readManifestFile(
+    nodePath.join(loc.cliDir, CLI_CATALOG_MANIFEST_FILE),
+  );
+  const items: CatalogItem[] = [];
+  const seenFiles = new Set<string>();
+
+  if (manifest && manifest.tools.length > 0) {
+    for (const entry of manifest.tools) {
+      if (!entry || typeof entry.stem !== "string" || !entry.stem) continue;
+      const scriptPath = resolveManifestScriptPath(loc.cliDir, entry, loc.ext);
+      seenFiles.add(nodePath.basename(scriptPath));
+      const stem = entry.stem;
+      const id = entry.id || stem.replace(/_cli$/, "");
+      const dashedName = entry.dashedName || stem.replace(/_/g, "-");
+      const suiteName = entry.suiteName || `codecaine-${id.replace(/_/g, "-")}`;
+      const category = entry.category || categorizeCli(stem);
+      const flags = Array.isArray(entry.flags) ? entry.flags : [];
+      const examples =
+        Array.isArray(entry.examples) && entry.examples.length > 0
+          ? entry.examples
+          : buildExamples(stem, flags);
+      items.push({
+        id,
+        stem,
+        dashedName,
+        suiteName,
+        description:
+          entry.description ||
+          `${stem.replace(/_cli$/, "").replace(/_/g, " ")} command-line utility`,
+        category,
+        icon: entry.icon || iconForCli(stem, category),
+        flags,
+        examples,
+        scriptPath,
+      });
+    }
+    for (const file of listCliSourceFiles(loc)) {
+      if (seenFiles.has(file)) continue;
+      items.push(inspectCliFile(loc.cliDir, file, loc.ext, false));
+    }
+    items.sort((a, b) => a.stem.localeCompare(b.stem));
+    cachedCatalog = items;
+    cachedCatalogDir = loc.cliDir;
+    return items;
+  }
+
+  for (const file of listCliSourceFiles(loc)) {
+    items.push(inspectCliFile(loc.cliDir, file, loc.ext, false));
   }
   cachedCatalog = items;
+  cachedCatalogDir = loc.cliDir;
   return items;
 }
 
@@ -1038,6 +1263,32 @@ function windowsCmdWrapper(execPath: string, scriptPath: string): string {
 
 const provisionedDirs = new Set<string>();
 
+function readCliUtilsManifest(dir: string): CliUtilsManifest | null {
+  const stampPath = nodePath.join(dir, CLI_UTILS_MANIFEST_FILE);
+  if (!existsSync(stampPath)) return null;
+  try {
+    const parsed = JSON.parse(
+      readFileSync(stampPath, "utf8"),
+    ) as Partial<CliUtilsManifest>;
+    if (
+      typeof parsed.version !== "string" ||
+      typeof parsed.execPath !== "string" ||
+      typeof parsed.platform !== "string" ||
+      typeof parsed.count !== "number"
+    ) {
+      return null;
+    }
+    return {
+      version: parsed.version,
+      execPath: parsed.execPath,
+      platform: parsed.platform,
+      count: parsed.count,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Materializes the built-in `cli_utils` directory for `ctx` with executable wrappers for every `cli_apps/*.ts` tool,
  * so the user can open the terminal in `cliUtilsDir(ctx)` and run `./<name>` or `./<stem>` directly.
@@ -1048,11 +1299,53 @@ export function ensureCliUtilsFolder(
 ): string {
   const dir = cliUtilsDir(ctx);
   if (!options.force && provisionedDirs.has(dir) && existsSync(dir)) return dir;
+  const loc = findCliSourceRoot();
+  const execPath = process.execPath;
+  const expectedVersion = loc ? readCliUtilsVersion(loc) : "unknown";
+  if (!options.force && existsSync(dir)) {
+    try {
+      if (lstatSync(dir).isSymbolicLink()) return dir;
+    } catch {
+      return dir;
+    }
+    const existing = readCliUtilsManifest(dir);
+    if (existing) {
+      const expectedCount = loc
+        ? (() => {
+            if (loc.ext === ".js") {
+              const manifest = readManifestFile(
+                nodePath.join(loc.cliDir, CLI_CATALOG_MANIFEST_FILE),
+              );
+              if (manifest && manifest.tools.length > 0) {
+                const known = new Set(
+                  manifest.tools.map((t) =>
+                    nodePath.basename(
+                      resolveManifestScriptPath(loc.cliDir, t, loc.ext),
+                    ),
+                  ),
+                );
+                for (const file of listCliSourceFiles(loc)) known.add(file);
+                return known.size;
+              }
+            }
+            return listCliSourceFiles(loc).length;
+          })()
+        : 0;
+      if (
+        existing.version === expectedVersion &&
+        existing.execPath === execPath &&
+        existing.platform === ctx.platform &&
+        existing.count === expectedCount
+      ) {
+        provisionedDirs.add(dir);
+        return dir;
+      }
+    }
+  }
   const catalog = discoverCatalog();
   try {
     mkdirSync(dir, { recursive: true });
     if (lstatSync(dir).isSymbolicLink()) return dir;
-    const execPath = process.execPath;
     for (const item of catalog) {
       const names = item.id === item.stem ? [item.id] : [item.id, item.stem];
       const shContent = posixWrapperScript(execPath, item.scriptPath);
@@ -1079,6 +1372,17 @@ export function ensureCliUtilsFolder(
         }
       }
     }
+    const stamp: CliUtilsManifest = {
+      version: expectedVersion,
+      execPath,
+      platform: ctx.platform,
+      count: catalog.length,
+    };
+    writeFileSync(
+      nodePath.join(dir, CLI_UTILS_MANIFEST_FILE),
+      `${JSON.stringify(stamp, null, 2)}\n`,
+      "utf8",
+    );
     provisionedDirs.add(dir);
   } catch {
     // A read-only test directory should not crash the server or terminal.

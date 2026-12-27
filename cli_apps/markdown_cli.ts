@@ -2,7 +2,7 @@
 /**
  * Markdown Studio Pro CLI -- Document Statistics & Standalone HTML Generator
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 

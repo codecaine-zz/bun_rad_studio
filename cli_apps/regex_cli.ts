@@ -2,7 +2,7 @@
 /**
  * Regex Studio Pro CLI -- Regular Expression Tester & Code Generator
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("regex-cli", "1.0.0").setDescription(
   "Regular Expression Pattern Tester, Substitution Engine & Code Generator",

@@ -8,7 +8,7 @@ import {
 } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import {
   packTarGz,
   unpackTarGz,

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI, stdlib } from "../src/index.ts";
+import { SimpleCLI, stdlib } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("calc-cli", "1.0.0").setDescription(
   "Programmer Calculator (HEX, DEC, OCT, BIN, Bitwise Ops) CLI",

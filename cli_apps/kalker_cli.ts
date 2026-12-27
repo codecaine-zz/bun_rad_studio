@@ -3,7 +3,7 @@
  * Kalker Scientific Math & Calculus Studio for Bun
  */
 
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import { evaluateSafeMath } from "./calculator_cli.ts";
 
 const app = SimpleCLI.newApp("kalker-cli", "1.0.0").setDescription(

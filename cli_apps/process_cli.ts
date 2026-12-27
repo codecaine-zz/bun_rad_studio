@@ -3,7 +3,7 @@
  * Process Monitor Studio CLI
  * Real-time macOS process manager, activity inspector, and signal controller
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("process-cli", "1.0.0").setDescription(
   "Native macOS Process Explorer, Resource Monitor & Process Controller",

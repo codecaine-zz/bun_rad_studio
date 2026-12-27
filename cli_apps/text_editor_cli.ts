@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import * as nodePath from "node:path";
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("texteditor-cli", "1.0.0").setDescription(
   "Zero-Dependency Console Text Viewer & Editor",

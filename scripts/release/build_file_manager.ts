@@ -26,11 +26,17 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "fs";
-import { basename, join } from "path";
+import { basename, join, relative } from "path";
+import {
+  CLI_CATALOG_MANIFEST_FILE,
+  buildCliManifest,
+} from "../../src/features/filemanager/fmCliUtils";
+import { EMBEDDED_APPS } from "../../src/features/filemanager/fmServer";
 import {
   WINDOWS_SETUP,
   desktopInfo,
@@ -88,6 +94,35 @@ export const WINDOWS_TROUBLESHOOT = `@echo off\r\nsetlocal\r\npushd "%~dp0" || e
 export const OUT_DIR = join(RELEASE_DIR, "file-manager");
 const STAGE = join(RELEASE_DIR, ".stage-fm");
 const MAIN = "file-manager-studio";
+export const ALLOWED_RESOURCE_DIRS = new Set<string>([
+  "file_manager",
+  ...Object.values(EMBEDDED_APPS).map((a) => a.dir),
+]);
+
+/** Returns true when a `resources/` path belongs to `file_manager` or an `EMBEDDED_APPS` directory. */
+export function shouldCopyFileManagerResource(
+  resourcesRoot: string,
+  srcPath: string,
+): boolean {
+  const rel = relative(resourcesRoot, srcPath);
+  if (!rel) return true;
+  const top = rel.split(/[\\/]/)[0];
+  return top !== undefined && ALLOWED_RESOURCE_DIRS.has(top);
+}
+
+/** Generates and writes `cli-manifest.json` into the bundled `cli/` directory. */
+export function writeBundledCliManifest(
+  outCliDir: string,
+  cliAppsDir = join(ROOT, "cli_apps"),
+  version = VERSION,
+): string {
+  mkdirSync(outCliDir, { recursive: true });
+  const manifest = buildCliManifest(cliAppsDir, version);
+  const outPath = join(outCliDir, CLI_CATALOG_MANIFEST_FILE);
+  writeFileAtomic(outPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  return outPath;
+}
+
 const STUDIOS = [
   "sqlite-studio",
   "mysql-studio",
@@ -494,6 +529,14 @@ async function buildMac(
     jobs: 1,
   } as const;
   const bundle = await buildApp(app, runtime, { ...opts }, assets.icnsPng);
+  const macResources = join(bundle, "Contents", "Resources", "resources");
+  if (existsSync(macResources)) {
+    for (const entry of readdirSync(macResources)) {
+      if (!ALLOWED_RESOURCE_DIRS.has(entry)) {
+        rmSync(join(macResources, entry), { recursive: true, force: true });
+      }
+    }
+  }
   const appDir = join(bundle, "Contents", "Resources", "app");
   for (const s of STUDIOS)
     if (existsSync(join(BUNDLE_DIR, "apps", `${s}.js`)))
@@ -543,7 +586,11 @@ async function buildFolder(d: Download, assets: Assets): Promise<string> {
     webviewLibSource(target.webviewLib!),
     join(dir, "lib", target.webviewLib!),
   );
-  cpSync(join(ROOT, "resources"), join(dir, "resources"), { recursive: true });
+  const resourcesRoot = join(ROOT, "resources");
+  cpSync(resourcesRoot, join(dir, "resources"), {
+    recursive: true,
+    filter: (src) => shouldCopyFileManagerResource(resourcesRoot, src),
+  });
   if (existsSync(join(ROOT, "LICENSE")))
     cpSync(join(ROOT, "LICENSE"), join(dir, "LICENSE"));
   writeFileSync(join(dir, "README.txt"), readmeFor(d));
@@ -877,6 +924,12 @@ async function main() {
   logBundleFailures(bundles);
   if (!bundles.built.some((s) => s.name === MAIN))
     throw new Error("The File Manager did not bundle");
+
+  const bundledCliDir = join(BUNDLE_DIR, "cli");
+  if (existsSync(bundledCliDir)) {
+    const manifestPath = writeBundledCliManifest(bundledCliDir);
+    log("📋", `Wrote ${manifestPath}`);
+  }
 
   const assets = await makeAssets();
   const rows: Array<{ d: Download; file: string; bytes: number }> = [];

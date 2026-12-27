@@ -8,7 +8,7 @@
  */
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { SimpleCLI, sys } from "../src/index.ts";
+import { SimpleCLI, sys } from "../src/simplecli/index.ts";
 import { DEFAULT_PHONON_VOICES } from "../src/features/filemanager/fmPhonon.ts";
 import { runTtsCli } from "./tts_cli.ts";
 

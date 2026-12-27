@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("tr-cli", "1.0.0").setDescription(
   "Character Translation & Transformation Utility",

@@ -1,5 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
-import { join } from "path";
+import { basename, join } from "path";
 import {
   Data,
   Format,
@@ -7,7 +7,7 @@ import {
   NtExecutableResource,
   Resource,
 } from "resedit";
-import { ROOT } from "./common";
+import { ROOT, VERSION, xmlEscape } from "./common";
 import manifest from "../../icons/desktop/manifest.json";
 
 export const DESKTOP_ICONS = join(ROOT, "icons", "desktop");
@@ -60,14 +60,74 @@ export function windowsResources(binary: Buffer): NtExecutableResource {
   return NtExecutableResource.from(NtExecutable.from(copy));
 }
 
-/** Append resources rather than moving .bun or any native code's virtual addresses. */
-export function embedWindowsIcon(exe: string, ico: string): void {
+/** Optional PE metadata written into `VERSIONINFO` and `RT_MANIFEST` on Windows binaries. */
+export interface WindowsMetadata {
+  fileVersion?: string;
+  productVersion?: string;
+  fileDescription?: string;
+  productName?: string;
+  companyName?: string;
+  internalName?: string;
+  originalFilename?: string;
+  legalCopyright?: string;
+}
+
+function normalizeWindowsVersion(version: string): string {
+  const parts = version
+    .split("-")[0]!
+    .split(".")
+    .map((p) => {
+      const n = Number.parseInt(p, 10);
+      return Number.isFinite(n) && n >= 0 ? Math.min(65535, n) : 0;
+    });
+  while (parts.length < 4) parts.push(0);
+  return parts.slice(0, 4).join(".");
+}
+
+/** Builds a UTF-8 Windows application manifest enabling long paths and PerMonitorV2 DPI awareness. */
+export function buildWindowsManifestXml(options?: {
+  name?: string;
+  version?: string;
+  description?: string;
+}): string {
+  const name = xmlEscape(options?.name ?? "Codecaine.FileManager");
+  const version = xmlEscape(
+    normalizeWindowsVersion(options?.version ?? VERSION),
+  );
+  const description = xmlEscape(
+    options?.description ?? "Codecaine File Manager",
+  );
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity type="win32" name="${name}" version="${version}" processorArchitecture="*"/>
+  <description>${description}</description>
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <longPathAware xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">true</longPathAware>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
+    </windowsSettings>
+  </application>
+</assembly>
+`;
+}
+
+/** Embeds icon, `RT_MANIFEST` (`longPathAware` + PerMonitorV2 DPI), and `VERSIONINFO` into a Windows executable. */
+export function embedWindowsMetadata(
+  exe: string,
+  ico: string,
+  meta?: WindowsMetadata,
+): void {
   const binary = readFileSync(exe);
   const image = NtExecutable.from(binary);
   const resources = windowsResources(binary);
   const icon = Data.IconFile.from(readFileSync(ico));
   resources.entries = resources.entries.filter(
-    (entry) => entry.type !== 3 && entry.type !== 14,
+    (entry) =>
+      entry.type !== 3 &&
+      entry.type !== 14 &&
+      entry.type !== 16 &&
+      !(entry.type === 24 && entry.id === 1),
   );
   Resource.IconGroupEntry.replaceIconsForResource(
     resources.entries,
@@ -75,12 +135,66 @@ export function embedWindowsIcon(exe: string, ico: string): void {
     1033,
     icon.icons.map((i) => i.data),
   );
+
+  const fileVersion = normalizeWindowsVersion(meta?.fileVersion ?? VERSION);
+  const productVersion = normalizeWindowsVersion(
+    meta?.productVersion ?? meta?.fileVersion ?? VERSION,
+  );
+  const productName = meta?.productName ?? "Codecaine File Manager";
+  const fileDescription = meta?.fileDescription ?? productName;
+
+  const vi = Resource.VersionInfo.createEmpty();
+  vi.lang = 1033;
+  vi.setFileVersion(fileVersion, 1033);
+  vi.setProductVersion(productVersion, 1033);
+  vi.setStringValues(
+    { lang: 1033, codepage: 1200 },
+    {
+      CompanyName: meta?.companyName ?? "Codecaine",
+      FileDescription: fileDescription,
+      FileVersion: fileVersion,
+      InternalName: meta?.internalName ?? "CodecaineFileManager",
+      LegalCopyright: meta?.legalCopyright ?? "MIT License - Codecaine",
+      OriginalFilename: meta?.originalFilename ?? basename(exe),
+      ProductName: productName,
+      ProductVersion: productVersion,
+    },
+  );
+  vi.outputToResourceEntries(resources.entries);
+
+  const manifestBytes = Buffer.from(
+    buildWindowsManifestXml({
+      version: fileVersion,
+      description: fileDescription,
+    }),
+    "utf8",
+  );
+  resources.entries.push({
+    type: 24,
+    id: 1,
+    lang: 1033,
+    codepage: 0,
+    bin: manifestBytes.buffer.slice(
+      manifestBytes.byteOffset,
+      manifestBytes.byteOffset + manifestBytes.byteLength,
+    ),
+  });
+
   image.newHeader.optionalHeaderDataDirectory.set(
     Format.ImageDirectoryEntry.Resource,
     { virtualAddress: 0, size: 0 },
   );
   resources.outputResource(image);
   writeFileSync(exe, Buffer.from(image.generate()));
+}
+
+/** Append resources rather than moving .bun or any native code's virtual addresses. */
+export function embedWindowsIcon(
+  exe: string,
+  ico: string,
+  meta?: WindowsMetadata,
+): void {
+  embedWindowsMetadata(exe, ico, meta);
 }
 
 export function stageDesktopIcons(dir: string, names: string[]): void {

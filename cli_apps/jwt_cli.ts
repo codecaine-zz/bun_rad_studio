@@ -4,7 +4,7 @@
  * Zero-dependency JWT claim analyzer, expiration tracker, and payload visualizer
  */
 
-import { SimpleCLI, Ansi, AlertKind } from "../src/index.ts";
+import { SimpleCLI, Ansi, AlertKind } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("jwt_cli", "1.0.0").setDescription(
   "Zero-dependency JSON Web Token (JWT) decoder, claim analyzer & inspector",

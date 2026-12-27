@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import * as nodePath from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import {
   unzipToDir,
   listZipDetails,

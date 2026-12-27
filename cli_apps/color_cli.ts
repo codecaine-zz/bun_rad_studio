@@ -3,7 +3,7 @@
  * Color & Design Token Studio CLI
  * HEX/RGB/HSL conversion, WCAG 2.1 contrast audit, 50-950 scale generator & design token export
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("color-cli", "1.0.0").setDescription(
   "Color Converter, WCAG 2.1 Accessibility Auditor & Design Token Generator",

@@ -4,7 +4,12 @@
  * Zero-dependency multi-tenant Redis browser, key inspector, and namespace manager
  */
 
-import { SimpleCLI, NamespacedRedis, Ansi, AlertKind } from "../src/index.ts";
+import {
+  SimpleCLI,
+  NamespacedRedis,
+  Ansi,
+  AlertKind,
+} from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("redis_cli", "1.0.0").setDescription(
   "Zero-dependency Namespaced Redis Explorer & Multi-Tenant Manager for Bun",

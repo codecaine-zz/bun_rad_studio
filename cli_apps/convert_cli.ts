@@ -3,7 +3,7 @@
  * Data Converter Studio CLI -- Multi-Format Bidirectional Data Transformer
  * Transforms CSV, TSV, JSON, YAML, Base64, and Markdown tables
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 

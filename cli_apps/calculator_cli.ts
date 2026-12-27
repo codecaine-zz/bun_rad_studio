@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import {
   createCalculatorStudio,
   startCalculatorStudioServer,

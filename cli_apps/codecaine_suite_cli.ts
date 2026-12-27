@@ -7,7 +7,7 @@
  * across source checkouts, Homebrew Formula/Tap installs, and global npm/Bun packages.
  */
 
-import { sys } from "../src/index.ts";
+import { sys } from "../src/simplecli/index.ts";
 import {
   scanAllApplications,
   type DetectedApp,

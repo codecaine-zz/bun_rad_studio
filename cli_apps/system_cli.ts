@@ -4,7 +4,7 @@
  * Complete Cross-Platform Hardware Intelligence & Subsystem Telemetry
  * Powered by systeminformation (all 84 APIs) + Native Bun & Node Subsystems
  */
-import { SimpleCLI, sys } from "../src/index.ts";
+import { SimpleCLI, sys } from "../src/simplecli/index.ts";
 import * as os from "node:os";
 import * as fs from "node:fs";
 import { join } from "node:path";

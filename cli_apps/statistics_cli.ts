@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI, stdlib } from "../src/index.ts";
+import { SimpleCLI, stdlib } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("statistics-cli", "1.0.0").setDescription(
   "Statistical Analysis & Metrics Engine",

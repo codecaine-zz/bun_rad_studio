@@ -4,7 +4,7 @@
  * Inspects listening TCP network ports and terminates stuck developer processes
  */
 
-import { SimpleCLI, Sys, Ansi, AlertKind } from "../src/index.ts";
+import { SimpleCLI, Sys, Ansi, AlertKind } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("port_kill_cli", "1.0.0").setDescription(
   "Inspect active listening network ports and terminate stuck dev processes",

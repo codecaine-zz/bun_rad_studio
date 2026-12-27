@@ -3,7 +3,7 @@
  * API Studio Pro CLI -- Native HTTP/REST Client & Benchmark Runner
  * Built on Bun's ultra-fast native fetch() engine
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("api-cli", "1.0.0").setDescription(
   "Native HTTP/REST Client, cURL Generator & Concurrency Benchmarker",

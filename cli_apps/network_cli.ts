@@ -4,7 +4,7 @@
  * TCP port scanner, DNS records resolver, and HTTP TTFB latency probe
  * Built with native node:net and node:dns/promises
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import * as net from "node:net";
 import * as dns from "node:dns/promises";
 

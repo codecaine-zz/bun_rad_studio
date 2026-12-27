@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI, sys } from "../src/index.ts";
+import { SimpleCLI, sys } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("nmap-cli", "1.0.0").setDescription(
   "High-Performance TCP Port Scanner & Service Discovery",

@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import * as fs from "node:fs";
 import * as nodePath from "node:path";
-import { SimpleCLI, sys } from "../src/index.ts";
+import { SimpleCLI, sys } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("exif-cli", "1.0.0").setDescription(
   "Image EXIF Metadata Inspector & Stripper",

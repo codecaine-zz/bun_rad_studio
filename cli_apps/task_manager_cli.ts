@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { SimpleCLI, TaskStatus } from "../src/index.ts";
+import { SimpleCLI, TaskStatus } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("taskmanager-cli", "1.0.0").setDescription(
   "Terminal Task Checklist & Productivity Manager",

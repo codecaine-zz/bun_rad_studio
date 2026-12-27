@@ -3,7 +3,7 @@
  * DevTools Studio Pro CLI -- 6-in-1 Native Developer Utility Suite
  * Zero Homebrew reliance -- Replaces rg, fd, sd, watchexec, rip, and jq with native Bun primitives
  */
-import { SimpleCLI } from "../src/index.ts";
+import { SimpleCLI } from "../src/simplecli/index.ts";
 import {
   bunNativeRipgrep,
   bunNativeFd,

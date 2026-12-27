@@ -3,7 +3,7 @@
  * Qalculate Algebraic Equation Solver & Math Engine
  */
 
-import { SimpleCLI, stdlib } from "../src/index.ts";
+import { SimpleCLI, stdlib } from "../src/simplecli/index.ts";
 
 const app = SimpleCLI.newApp("qalc-cli", "1.0.0").setDescription(
   "Advanced Algebraic Equation Solver & Scientific Engine",
