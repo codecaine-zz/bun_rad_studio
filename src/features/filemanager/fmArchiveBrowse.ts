@@ -231,18 +231,19 @@ function validateSafeArchiveEntryName(
   return { safe: true, parts: safe.path, skipReason: null };
 }
 
-function parseTarVerboseLine(
+export function parseTarVerboseLine(
   line: string,
   platform: FmContext["platform"],
 ): ArchiveEntryInfo | null {
   const trimmed = line.replace(/\r$/, "");
   if (!trimmed.trim()) return null;
   // POSIX/BSD/GNU `tar -tvf` lines:
-  // drwxr-xr-x  0 user group  0 Jan  1 00:00 dir/
-  // -rw-r--r--  0 user group 123 2025-01-01 12:30 path/to/file.txt
-  // lrwxr-xr-x  0 user group  0 Jan  1 00:00 link -> target
+  // BSD: drwxr-xr-x  0 user group  0 Jan  1 00:00 dir/
+  // BSD: -rw-r--r--  0 501  20   123 2025-01-01 12:30 path/to/file.txt
+  // GNU: -rw-r--r-- runner/runner 15 2026-12-27 22:36 alpha.txt
+  // Sym: lrwxr-xr-x  0 user group  0 Jan  1 00:00 link -> target
   const m =
-    /^([dlbcps-])([rwxsStT-]{9}[+@.]?)\s+\d*\s*\S+\s+\S+\s+(\d+)\s+((?:\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)|(?:[A-Z][a-z]{2}\s+\d{1,2}\s+(?:\d{2}:\d{2}|\d{4})))\s+(.+)$/.exec(
+    /^([dlhbcps-])([rwxsStT-]{9}[+@.]?)\s+(?:\d+\s+)?\S+(?:\s+(?!\d+(?:,\s*\d+)?\s+(?:\d{4}-\d{2}-\d{2}\s|[A-Z][a-z]{2}\s))\S+)?\s+(\d+(?:,\s*\d+)?)\s+((?:\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)|(?:[A-Z][a-z]{2}\s+\d{1,2}\s+(?:\d{2}:\d{2}|\d{4})))\s+(.+)$/.exec(
       trimmed,
     );
   if (!m) return null;

@@ -31,6 +31,7 @@ import {
   extractArchiveEntries,
   isBrowsableArchiveName,
   listArchiveEntries,
+  parseTarVerboseLine,
   previewArchiveEntry,
 } from "../src/features/filemanager/fmArchiveBrowse";
 import {
@@ -376,6 +377,37 @@ describe("Virtual Archive Browser & Selective Extraction", () => {
     expect(readFileSync(res.extracted[0]!.target, "utf8")).toBe(
       "tar content 123",
     );
+
+    // Verify both GNU tar (owner/group) and BSD tar (links owner group) -tvf formats parse identically
+    const gnuFile = parseTarVerboseLine(
+      "-rw-r--r-- runner/runner 15 2026-12-27 22:36 alpha.txt",
+      "linux",
+    );
+    expect(gnuFile?.name).toBe("alpha.txt");
+    expect(gnuFile?.size).toBe(15);
+    expect(gnuFile?.safe).toBe(true);
+
+    const gnuNum = parseTarVerboseLine(
+      "-rw-r--r-- 0/0 123 2026-12-27 22:36:10 sub/beta.txt",
+      "linux",
+    );
+    expect(gnuNum?.name).toBe("sub/beta.txt");
+    expect(gnuNum?.size).toBe(123);
+
+    const bsdFile = parseTarVerboseLine(
+      "-rw-r--r--  0 501  20  42 Dec 27 16:30 gamma.txt",
+      "darwin",
+    );
+    expect(bsdFile?.name).toBe("gamma.txt");
+    expect(bsdFile?.size).toBe(42);
+
+    const gnuHardlink = parseTarVerboseLine(
+      "hrw-r--r-- runner/runner 0 2026-12-27 22:36 hard.txt link to alpha.txt",
+      "linux",
+    );
+    expect(gnuHardlink?.name).toBe("hard.txt");
+    expect(gnuHardlink?.isSymlink).toBe(true);
+    expect(gnuHardlink?.safe).toBe(false);
   });
 });
 
