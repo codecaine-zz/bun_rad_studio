@@ -7,7 +7,7 @@ import {
 } from "./clockTools.js";
 import { $, buttonIconFor, debounce } from "./dom.js";
 import { showMenu } from "./menus.js";
-import { saveSettings } from "./nav.js";
+import { setViewMode, wireMillerColumns } from "./millerColumns.js";
 import { hintOf } from "./keymap.js";
 import { activePowerTab, powerIsOpen } from "./power.js";
 import { on, state } from "./state.js";
@@ -22,6 +22,12 @@ const VIEWS = [
   ],
   ["list", "▤", "List", "Show a compact list of names"],
   ["icons", "▦", "Icons", "Show big icons"],
+  [
+    "columns",
+    "▥",
+    "Columns",
+    "Show Finder-style multi-column browser with live preview",
+  ],
 ];
 
 /**
@@ -308,7 +314,7 @@ function buildStatusViews() {
     l.className = "sv-label";
     l.textContent = label;
     btn.append(i, l);
-    btn.addEventListener("click", () => saveSettings({ view: id }));
+    btn.addEventListener("click", () => setViewMode(id));
     box.append(btn);
   }
   updateStatusViews();
@@ -513,6 +519,7 @@ function wireClock() {
 
 export function wireChrome() {
   buildStatusViews();
+  wireMillerColumns();
   wireClock();
   for (const ev of ["settings", "workspace"]) on(ev, updateStatusViews);
   const more = $("#tool-more");

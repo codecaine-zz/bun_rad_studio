@@ -38,6 +38,8 @@ import {
   saveRemoteProfile,
   uploadRemoteFile,
 } from "./fmRemote";
+import { dedupeHardlink, scanDiskTreemap, scanDuplicates } from "./fmDiskIntel";
+import { mountArchiveDir, mountRemoteDir, mountTransfer } from "./fmPaneMounts";
 
 const MAX_HASH_BYTES = 128 * 1024 * 1024;
 const EXIF_EXTS = new Set([
@@ -250,5 +252,42 @@ export const dailyOperations: Record<string, FmHandler> = {
       remoteDir: b.remoteDir,
       remoteName: b.remoteName,
     });
+  },
+
+  async "disk/treemap"(ctx, b) {
+    return await scanDiskTreemap(ctx, {
+      path: b.path,
+      maxEntries: b.maxEntries,
+      maxDepth: b.maxDepth,
+    });
+  },
+  async "disk/duplicates"(ctx, b) {
+    return await scanDuplicates(ctx, {
+      path: b.path,
+      minBytes: b.minBytes,
+      maxFiles: b.maxFiles,
+    });
+  },
+  async "disk/dedupe-hardlink"(ctx, b) {
+    return await dedupeHardlink(ctx, {
+      keepPath: b.keepPath,
+      replacePaths: b.replacePaths,
+    });
+  },
+
+  async "mount/archive-dir"(ctx, b) {
+    return await mountArchiveDir(ctx, {
+      archivePath: b.archivePath,
+      dir: b.dir,
+    });
+  },
+  async "mount/remote-dir"(ctx, b) {
+    return await mountRemoteDir(ctx, {
+      profileId: b.profileId,
+      remotePath: b.remotePath,
+    });
+  },
+  async "mount/transfer"(ctx, b) {
+    return await mountTransfer(ctx, b);
   },
 };

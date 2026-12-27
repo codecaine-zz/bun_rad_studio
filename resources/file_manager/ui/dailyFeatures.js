@@ -478,6 +478,7 @@ export async function openArchiveBrowserDialog(entryOrPath) {
     return showError(err, "Couldn't read that archive.");
   }
 
+  let currentDir = "";
   const selectedSet = new Set();
   const filterInput = h("input", {
     type: "search",
@@ -485,6 +486,18 @@ export async function openArchiveBrowserDialog(entryOrPath) {
     placeholder: "Filter archive entries…",
     "aria-label": "Filter archive entries",
     style: { flex: "1" },
+  });
+  const crumbsBar = h("nav", {
+    class: "fm-archive-crumbs",
+    "aria-label": "Archive folder breadcrumbs",
+    style: {
+      display: "flex",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: "4px",
+      marginBottom: "6px",
+      fontSize: "12px",
+    },
   });
 
   const destOptions = [];
@@ -504,7 +517,11 @@ export async function openArchiveBrowserDialog(entryOrPath) {
   }
   const destSelect = h(
     "select",
-    { class: "select", "aria-label": "Destination folder" },
+    {
+      class: "select",
+      "aria-label": "Destination folder",
+      style: { flex: "1", minWidth: "0" },
+    },
     destOptions.map((o) => h("option", { value: o.value }, o.label)),
   );
 
@@ -584,12 +601,148 @@ export async function openArchiveBrowserDialog(entryOrPath) {
         : `Extract ${plural(selectedSet.size, "file")}`;
   }
 
+  function renderBreadcrumbs() {
+    clear(crumbsBar);
+    const rootBtn = h(
+      "button",
+      {
+        type: "button",
+        class: `fm-mount-crumb${!currentDir ? " is-current" : ""}`,
+        onclick: () => {
+          currentDir = "";
+          renderEntries();
+        },
+      },
+      baseName(archivePath, state.sep) || "root",
+    );
+    crumbsBar.append(rootBtn);
+    if (!currentDir) return;
+    let acc = "";
+    const parts = currentDir.split("/").filter(Boolean);
+    parts.forEach((part, idx) => {
+      acc = acc ? `${acc}/${part}` : part;
+      const target = acc;
+      crumbsBar.append(
+        h("span", { class: "fm-mount-sep", "aria-hidden": "true" }, "/"),
+        h(
+          "button",
+          {
+            type: "button",
+            class: `fm-mount-crumb${idx === parts.length - 1 ? " is-current" : ""}`,
+            onclick: () => {
+              currentDir = target;
+              renderEntries();
+            },
+          },
+          part,
+        ),
+      );
+    });
+  }
+
+  function immediateChildren(dir) {
+    const prefix = dir ? `${dir}/` : "";
+    const dirMap = new Map();
+    const files = [];
+    for (const ent of listing.entries) {
+      const clean = ent.name.replace(/\\/g, "/").replace(/^\/+/, "");
+      const trimmed = clean.replace(/\/+$/, "");
+      if (!trimmed) continue;
+      if (prefix && !trimmed.startsWith(prefix)) continue;
+      const rel = prefix ? trimmed.slice(prefix.length) : trimmed;
+      if (!rel) continue;
+      const slashIdx = rel.indexOf("/");
+      if (slashIdx >= 0) {
+        const folderName = rel.slice(0, slashIdx);
+        const folderPath = prefix ? `${prefix}${folderName}` : folderName;
+        if (!dirMap.has(folderName)) {
+          dirMap.set(folderName, {
+            name: folderPath,
+            displayName: folderName,
+            isDir: true,
+            isSymlink: false,
+            size: 0,
+            safe: true,
+            skipReason: null,
+          });
+        }
+        if (!ent.isDir) {
+          dirMap.get(folderName).size += ent.size || 0;
+        }
+      } else if (ent.isDir) {
+        const folderPath = prefix ? `${prefix}${rel}` : rel;
+        if (!dirMap.has(rel)) {
+          dirMap.set(rel, {
+            ...ent,
+            name: folderPath,
+            displayName: rel,
+            isDir: true,
+          });
+        }
+      } else {
+        files.push({ ...ent, displayName: rel });
+      }
+    }
+    return [
+      ...[...dirMap.values()].sort((a, b) =>
+        a.displayName.localeCompare(b.displayName),
+      ),
+      ...files.sort((a, b) => a.displayName.localeCompare(b.displayName)),
+    ];
+  }
+
   function renderEntries() {
+    renderBreadcrumbs();
     clear(listBox);
     const q = filterInput.value.trim().toLowerCase();
-    const visible = listing.entries.filter(
-      (e) => !q || e.name.toLowerCase().includes(q),
-    );
+    const visible = q
+      ? listing.entries
+          .filter((e) => e.name.toLowerCase().includes(q))
+          .map((e) => ({ ...e, displayName: e.name }))
+      : immediateChildren(currentDir);
+
+    if (!q && currentDir) {
+      const parentDir = currentDir.includes("/")
+        ? currentDir.slice(0, currentDir.lastIndexOf("/"))
+        : "";
+      listBox.append(
+        h(
+          "div",
+          {
+            style: {
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "2px 4px",
+            },
+          },
+          h(
+            "button",
+            {
+              type: "button",
+              class: "btn",
+              style: {
+                flex: "1",
+                textAlign: "left",
+                justifyContent: "flex-start",
+                background: "transparent",
+                border: "none",
+                padding: "2px 4px",
+                fontFamily: "monospace",
+                fontSize: "12px",
+              },
+              onclick: () => {
+                currentDir = parentDir;
+                renderEntries();
+              },
+            },
+            "↩ ..",
+          ),
+          h("span", { class: "hint", style: { fontSize: "11px" } }, "parent"),
+        ),
+      );
+    }
+
     if (!visible.length) {
       listBox.append(
         h(
@@ -627,10 +780,19 @@ export async function openArchiveBrowserDialog(entryOrPath) {
             fontFamily: "monospace",
             fontSize: "12px",
           },
-          disabled: ent.isDir || !ent.safe,
-          onclick: () => previewEntry(ent),
+          disabled: !ent.isDir && !ent.safe,
+          onclick: () => {
+            if (ent.isDir) {
+              currentDir = ent.name;
+              if (filterInput instanceof HTMLInputElement)
+                filterInput.value = "";
+              renderEntries();
+            } else {
+              void previewEntry(ent);
+            }
+          },
         },
-        `${ent.isDir ? "📁 " : ent.isSymlink ? "🔗 " : "📄 "}${ent.name}`,
+        `${ent.isDir ? "📁 " : ent.isSymlink ? "🔗 " : "📄 "}${ent.displayName || ent.name}`,
       );
       listBox.append(
         h(
@@ -648,11 +810,16 @@ export async function openArchiveBrowserDialog(entryOrPath) {
           labelBtn,
           h(
             "span",
-            { class: "hint", style: { fontSize: "11px" } },
+            {
+              class: "hint",
+              style: { fontSize: "11px", whiteSpace: "nowrap" },
+            },
             !ent.safe
               ? `blocked (${ent.skipReason})`
               : ent.isDir
-                ? "folder"
+                ? ent.size
+                  ? `folder · ${formatSize(ent.size)}`
+                  : "folder"
                 : formatSize(ent.size),
           ),
         ),
@@ -660,12 +827,14 @@ export async function openArchiveBrowserDialog(entryOrPath) {
     }
   }
 
+  let dlg;
   extractBtn = h(
     "button",
     {
       type: "button",
       class: "btn primary",
       disabled: true,
+      style: { whiteSpace: "nowrap", flexShrink: "0" },
       onclick: async () => {
         const destDir = destSelect.value;
         if (!destDir || selectedSet.size === 0) return;
@@ -712,7 +881,24 @@ export async function openArchiveBrowserDialog(entryOrPath) {
   filterInput.addEventListener("input", renderEntries);
   renderEntries();
 
-  openDialog({
+  const mountArchiveBtn = h(
+    "button",
+    {
+      type: "button",
+      class: "btn",
+      style: { whiteSpace: "nowrap", flexShrink: "0" },
+      onclick: async () => {
+        dlg?.close("mounted");
+        const { mountArchiveInPane } = await import("./millerColumns.js");
+        await mountArchiveInPane(archivePath, activePane(), {
+          dir: currentDir,
+        });
+      },
+    },
+    "Mount in Pane",
+  );
+
+  dlg = openDialog({
     title: `Archive Browser — ${baseName(archivePath, state.sep)}`,
     wide: true,
     body: [
@@ -723,12 +909,14 @@ export async function openArchiveBrowserDialog(entryOrPath) {
             display: "flex",
             gap: "8px",
             alignItems: "center",
-            marginBottom: "8px",
+            marginBottom: "6px",
           },
         },
         filterInput,
         statusLine,
+        mountArchiveBtn,
       ),
+      crumbsBar,
       listBox,
       previewBox,
       h(
@@ -738,10 +926,18 @@ export async function openArchiveBrowserDialog(entryOrPath) {
             display: "flex",
             gap: "8px",
             alignItems: "center",
+            flexWrap: "nowrap",
             marginTop: "8px",
           },
         },
-        h("span", { class: "hint" }, "Extract to:"),
+        h(
+          "span",
+          {
+            class: "hint",
+            style: { whiteSpace: "nowrap", flexShrink: "0" },
+          },
+          "Extract to:",
+        ),
         destSelect,
         extractBtn,
       ),
@@ -1484,8 +1680,9 @@ export async function openRemoteBrowserDialog() {
   renderRemoteEntries();
 
   const localSel = selectedEntries(activePane()).filter((e) => !e.isDir);
+  let remoteDlg;
 
-  openDialog({
+  remoteDlg = openDialog({
     title: "Remote Connections (SFTP / WebDAV)",
     wide: true,
     body: [
@@ -1509,6 +1706,27 @@ export async function openRemoteBrowserDialog() {
             onclick: () => browseRemote(""),
           },
           "Connect",
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            class: "btn",
+            onclick: async () => {
+              if (!activeProfileId) {
+                toast("Select a remote profile first.", { kind: "info" });
+                return;
+              }
+              remoteDlg?.close("mounted");
+              const { mountRemoteInPane } = await import("./millerColumns.js");
+              await mountRemoteInPane(
+                activeProfileId,
+                remotePath || "/",
+                activePane(),
+              );
+            },
+          },
+          "Mount in Pane",
         ),
         h(
           "button",

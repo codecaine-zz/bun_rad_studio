@@ -56,13 +56,6 @@ import { TAG_DEFS, editNoteDialog } from "./tags.js";
 import { showToolsDialog } from "./tools.js";
 import { baseName, isDocumentPackageEntry, parentOf } from "./util.js";
 import { lockSelection } from "./vault.js";
-import {
-  openArchiveBrowserDialog,
-  openLinkManagerDialog,
-  openQuickJumpDialog,
-  openRemoteBrowserDialog,
-  syncNativeTagsAction,
-} from "./dailyFeatures.js";
 
 export const PALETTE_CATEGORIES = [
   { id: "all", label: "All", icon: "⚡" },
@@ -555,7 +548,11 @@ export function buildPaletteCatalog() {
     subtitle:
       "Inspect, preview (up to 512 KB), and selectively extract entries inside a .zip or .tar archive",
     keywords: "archive zip tar browse preview selective extract",
-    run: () => inFiles(() => openArchiveBrowserDialog()),
+    run: () =>
+      inFiles(async () => {
+        const { openArchiveBrowserDialog } = await import("./dailyFeatures.js");
+        await openArchiveBrowserDialog();
+      }),
   });
   add({
     id: "act.linkManager",
@@ -565,7 +562,11 @@ export function buildPaletteCatalog() {
     subtitle:
       "Create relative/absolute symlinks, hardlinks, or Windows junctions, and atomically repair broken symlinks",
     keywords: "symlink hardlink junction link repair retarget broken",
-    run: () => inFiles(() => openLinkManagerDialog()),
+    run: () =>
+      inFiles(async () => {
+        const { openLinkManagerDialog } = await import("./dailyFeatures.js");
+        await openLinkManagerDialog();
+      }),
   });
   add({
     id: "act.quickJumpDeep",
@@ -575,7 +576,11 @@ export function buildPaletteCatalog() {
     subtitle:
       "Fast fuzzy deep-tree search under the current folder (skips .git, node_modules, dist, .cache)",
     keywords: "quick jump fuzzy search tree find file",
-    run: () => inFiles(() => openQuickJumpDialog()),
+    run: () =>
+      inFiles(async () => {
+        const { openQuickJumpDialog } = await import("./dailyFeatures.js");
+        await openQuickJumpDialog();
+      }),
   });
   add({
     id: "act.syncNativeTags",
@@ -585,7 +590,10 @@ export function buildPaletteCatalog() {
     subtitle:
       "Two-way sync between File Manager color tags and macOS Finder xattr tags",
     keywords: "tags finder xattr macos color sync",
-    run: () => void syncNativeTagsAction(),
+    run: async () => {
+      const { syncNativeTagsAction } = await import("./dailyFeatures.js");
+      await syncNativeTagsAction();
+    },
   });
   add({
     id: "act.remoteConnections",
@@ -595,7 +603,38 @@ export function buildPaletteCatalog() {
     subtitle:
       "Manage saved SFTP and WebDAV profiles, browse remote folders, and upload/download files",
     keywords: "remote sftp webdav ssh ftp upload download cloud server",
-    run: () => void openRemoteBrowserDialog(),
+    run: async () => {
+      const { openRemoteBrowserDialog } = await import("./dailyFeatures.js");
+      await openRemoteBrowserDialog();
+    },
+  });
+  add({
+    id: "act.diskTreemap",
+    category: "actions",
+    icon: "🗺️",
+    title: "Disk Usage Treemap…",
+    subtitle:
+      "Visualize folder disk usage with proportional blocks, drill-down breadcrumbs, and quick cleanup",
+    keywords: "disk usage treemap space analyzer size cleanup",
+    run: () =>
+      inFiles(async () => {
+        const { openDiskTreemapDialog } = await import("./diskIntel.js");
+        await openDiskTreemapDialog();
+      }),
+  });
+  add({
+    id: "act.diskDuplicates",
+    category: "actions",
+    icon: "🧬",
+    title: "Find Duplicate Files…",
+    subtitle:
+      "Detect byte-identical files using SHA-256, keep newest/oldest, trash, or hardlink dedupe",
+    keywords: "duplicates dedupe hardlink sha256 disk cleanup",
+    run: () =>
+      inFiles(async () => {
+        const { openDuplicateFinderDialog } = await import("./diskIntel.js");
+        await openDuplicateFinderDialog();
+      }),
   });
   add({
     id: "act.selectAll",
@@ -975,6 +1014,18 @@ export function buildPaletteCatalog() {
     shortcut: labelOf("view.icons"),
     keywords: "view icons grid thumbnails",
     run: () => saveSettings({ view: "icons" }),
+  });
+  add({
+    id: "view.layout.columns",
+    category: "view",
+    icon: "▥",
+    title: "Layout: Columns view (Miller Columns)",
+    subtitle: "Finder-style multi-column browser with rightmost preview card",
+    keywords: "view columns miller finder browser preview",
+    run: async () => {
+      const { setViewMode } = await import("./millerColumns.js");
+      setViewMode("columns");
+    },
   });
 
   add({

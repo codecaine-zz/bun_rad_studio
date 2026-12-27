@@ -42,18 +42,18 @@ import {
   right,
 } from "./pane.js";
 import { emit, state } from "./state.js";
-import { isPlayableOrPlaylist } from "./mediacore.js";
+import { setViewMode } from "./millerColumns.js";
 import { openPower } from "./power.js";
 import { looksLikeText } from "./codeLang.js";
-import { envFileMenuItems, sqliteMenuItems } from "./dbFiles.js";
+import { envFileMenuItems, isSqliteFile, sqliteMenuItems } from "./dbFiles.js";
 import { cloneSqliteMenuItems } from "./dbClone.js";
-import { macroSqliteMenuItems } from "./dbMacros.js";
 import { importFileMenuItems } from "./dbStaging.js";
 import { showOpenWith } from "./openwith.js";
 import { folderServeItems, serveMenuItems } from "./serveActions.js";
 import { showToolsDialog } from "./tools.js";
 import {
   archiveExtensionOf,
+  baseName,
   extensionOf,
   extractableEntries,
   isDocumentPackageEntry,
@@ -70,7 +70,6 @@ import {
 } from "./clipfile.js";
 import { canLock, canUnlock, lockEntries, unlockEntries } from "./vault.js";
 import { permissionItems } from "./permsQuick.js";
-import { quickMediaMenuItems } from "./mediaQuick.js";
 import { databaseStudioItems, moreToolsItem } from "./toolLauncher.js";
 import { openNewTab } from "./tabs.js";
 import {
@@ -80,14 +79,114 @@ import {
   setTagForPaths,
   tagForPath,
 } from "./tags.js";
-import {
-  isBrowsableArchiveName,
-  openArchiveBrowserDialog,
-  openLinkManagerDialog,
-  openQuickJumpDialog,
-  openRemoteBrowserDialog,
-  syncNativeTagsAction,
-} from "./dailyFeatures.js";
+
+const PLAYABLE_EXTS = new Set([
+  "mp3",
+  "wav",
+  "m4a",
+  "aac",
+  "flac",
+  "ogg",
+  "oga",
+  "opus",
+  "weba",
+  "mp4",
+  "m4v",
+  "mov",
+  "webm",
+  "ogv",
+  "m3u",
+  "m3u8",
+]);
+const isPlayableOrPlaylist = (name) => PLAYABLE_EXTS.has(extensionOf(name));
+
+const QUICK_MEDIA_EXTS = new Set([
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "bmp",
+  "tiff",
+  "tif",
+  "avif",
+  "heic",
+  "heif",
+  "mp4",
+  "m4v",
+  "mov",
+  "webm",
+  "mkv",
+  "avi",
+  "ogv",
+  "mp3",
+  "wav",
+  "m4a",
+  "aac",
+  "flac",
+  "ogg",
+  "oga",
+  "opus",
+  "srt",
+  "vtt",
+]);
+const hasQuickMediaCandidate = (entries) =>
+  entries.some((e) => !e.isDir && QUICK_MEDIA_EXTS.has(extensionOf(e.name)));
+
+const BROWSABLE_ARCHIVE_EXTS = new Set([
+  "zip",
+  "cbz",
+  "whl",
+  "jar",
+  "apk",
+  "ipa",
+  "xpi",
+  "tar",
+  "tar.gz",
+  "tgz",
+  "tar.bz2",
+  "tbz2",
+  "tbz",
+  "tar.xz",
+  "txz",
+  "tar.zst",
+  "tzst",
+]);
+const isBrowsableArchiveName = (name) =>
+  Boolean(name) && BROWSABLE_ARCHIVE_EXTS.has(archiveExtensionOf(name));
+
+function lazyMacroSqliteMenuItems(entries) {
+  if (entries.length !== 1 || entries[0].isDir || !isSqliteFile(entries[0]))
+    return [];
+  const e = entries[0];
+  return [
+    {
+      label: "Run Bun JS macro on database…",
+      icon: "⚡",
+      tip: `Open the Bun JS & Visual Macro Studio targeting ${baseName(e.path, state.sep)}.`,
+      action: async () => {
+        const { showMacrosDialog } = await import("./dbMacros.js");
+        await showMacrosDialog({ sqlitePath: e.path });
+      },
+    },
+  ];
+}
+
+function lazyQuickMediaMenuItems(entries) {
+  if (!hasQuickMediaCandidate(entries)) return [];
+  return [
+    {
+      label: "One-click media actions…",
+      icon: "⚡",
+      tip: "Open quick conversions, trims, audio extraction, or subtitle burn-in actions for the selected media.",
+      action: async () => {
+        const { quickMediaMenuItems } = await import("./mediaQuick.js");
+        const items = quickMediaMenuItems(entries);
+        if (items.length) showMenu(items, { label: "One-click media" });
+      },
+    },
+  ];
+}
 
 const mod = () => (state.platform === "darwin" ? "⌘" : "Ctrl+");
 const del = () => (state.platform === "darwin" ? "⌘⌫" : "Del");
@@ -139,7 +238,7 @@ export function viewMenuItems() {
     label,
     checked: s.view === v,
     shortcut: labelOf(`view.${v}`),
-    action: () => saveSettings({ view: v }),
+    action: () => setViewMode(v),
   });
   const sort = (by, label) => ({
     label,
@@ -163,6 +262,7 @@ export function viewMenuItems() {
     view("details", "Details"),
     view("list", "List"),
     view("icons", "Icons"),
+    view("columns", "Columns"),
     { separator: true },
     { header: "Sort by" },
     sort("name", "Name"),
@@ -641,7 +741,7 @@ function entryItems(entries) {
       : null,
     ...sqliteMenuItems(entries),
     ...cloneSqliteMenuItems(entries),
-    ...macroSqliteMenuItems(entries),
+    ...lazyMacroSqliteMenuItems(entries),
     ...envFileMenuItems(entries),
     ...importFileMenuItems(entries),
     one && !e.isDir && isBrowsableArchiveName(e.name)
@@ -649,7 +749,11 @@ function entryItems(entries) {
           label: "Browse archive contents…",
           icon: "🗂️",
           tip: "Inspect entries inside this archive, preview text/images (up to 512 KB), and selectively extract files.",
-          action: () => openArchiveBrowserDialog(e),
+          action: async () => {
+            const { openArchiveBrowserDialog } =
+              await import("./dailyFeatures.js");
+            await openArchiveBrowserDialog(e);
+          },
         }
       : null,
     extractable.length > 0
@@ -713,7 +817,7 @@ function entryItems(entries) {
           action: showToolsDialog,
         }
       : null,
-    ...quickMediaMenuItems(entries),
+    ...lazyQuickMediaMenuItems(entries),
     canLock(entries)
       ? {
           label: "Encrypt…",
@@ -932,12 +1036,39 @@ function entryItems(entries) {
       shortcut: labelOf("file.deleteForever"),
       action: ops.deleteForever,
     },
+    one && e.isDir && !isDocumentPackageEntry(e)
+      ? {
+          label: "Disk Usage Treemap…",
+          icon: "🗺️",
+          tip: "Visualize space usage in this folder with an interactive treemap and quick cleanup actions.",
+          action: async () => {
+            const { openDiskTreemapDialog } = await import("./diskIntel.js");
+            await openDiskTreemapDialog(e.path);
+          },
+        }
+      : null,
+    one && e.isDir && !isDocumentPackageEntry(e)
+      ? {
+          label: "Find Duplicate Files…",
+          icon: "🧬",
+          tip: "Scan this folder for byte-identical duplicate files using SHA-256 and trash or hardlink dedupe.",
+          action: async () => {
+            const { openDuplicateFinderDialog } =
+              await import("./diskIntel.js");
+            await openDuplicateFinderDialog(e.path);
+          },
+        }
+      : null,
     one
       ? {
           label: "Create / Repair Link or Junction…",
           icon: "🔗",
           tip: "Inspect a symlink/hardlink, atomically repair a broken symlink, or create a new symlink, hardlink, or Windows junction.",
-          action: () => openLinkManagerDialog(e),
+          action: async () => {
+            const { openLinkManagerDialog } =
+              await import("./dailyFeatures.js");
+            await openLinkManagerDialog(e);
+          },
         }
       : null,
     state.platform === "darwin"
@@ -945,7 +1076,10 @@ function entryItems(entries) {
           label: "Sync Finder color tags",
           icon: "🏷️",
           tip: "Two-way sync between File Manager color tags and native macOS Finder xattr tags.",
-          action: () => syncNativeTagsAction(entries.map((x) => x.path)),
+          action: async () => {
+            const { syncNativeTagsAction } = await import("./dailyFeatures.js");
+            await syncNativeTagsAction(entries.map((x) => x.path));
+          },
         }
       : null,
     { separator: true },
@@ -1131,23 +1265,50 @@ export function backgroundItems() {
     },
     { separator: true },
     {
+      label: "Disk Usage Treemap…",
+      icon: "🗺️",
+      tip: "Visualize space usage in this folder with an interactive treemap.",
+      action: async () => {
+        const { openDiskTreemapDialog } = await import("./diskIntel.js");
+        await openDiskTreemapDialog(here);
+      },
+    },
+    {
+      label: "Find Duplicate Files…",
+      icon: "🧬",
+      tip: "Scan this folder for byte-identical duplicate files using SHA-256.",
+      action: async () => {
+        const { openDuplicateFinderDialog } = await import("./diskIntel.js");
+        await openDuplicateFinderDialog(here);
+      },
+    },
+    {
       label: "Quick Jump to file in folder…",
       icon: "⚡",
       tip: "Fuzzy search recursively under this folder (skipping .git, node_modules, dist, .cache).",
-      action: () => openQuickJumpDialog(here),
+      action: async () => {
+        const { openQuickJumpDialog } = await import("./dailyFeatures.js");
+        await openQuickJumpDialog(here);
+      },
     },
     {
       label: "Remote Connections (SFTP / WebDAV)…",
       icon: "🌐",
       tip: "Browse and transfer files over SFTP or WebDAV with saved connection profiles.",
-      action: () => openRemoteBrowserDialog(),
+      action: async () => {
+        const { openRemoteBrowserDialog } = await import("./dailyFeatures.js");
+        await openRemoteBrowserDialog();
+      },
     },
     state.platform === "darwin"
       ? {
           label: "Sync Finder color tags",
           icon: "🏷️",
           tip: "Two-way sync between File Manager color tags and native macOS Finder xattr tags.",
-          action: () => syncNativeTagsAction(),
+          action: async () => {
+            const { syncNativeTagsAction } = await import("./dailyFeatures.js");
+            await syncNativeTagsAction();
+          },
         }
       : null,
     {

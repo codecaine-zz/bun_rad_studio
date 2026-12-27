@@ -21,7 +21,7 @@ export interface Settings {
   recents: Array<{ path: string; at: string }>;
   /** Whether opening files records them in `recents` and shows them in the sidebar and on the Home page. */
   recentsEnabled: boolean;
-  view: "details" | "list" | "icons";
+  view: "details" | "list" | "icons" | "columns";
   sortBy: "name" | "modified" | "size" | "type";
   sortDir: "asc" | "desc";
   foldersFirst: boolean;
@@ -1157,7 +1157,11 @@ export function sanitizeSettings(raw: unknown, ctx: FmContext): Settings {
       typeof r.recentsEnabled === "boolean"
         ? r.recentsEnabled
         : DEFAULT_SETTINGS.recentsEnabled,
-    view: oneOf(r.view, ["details", "list", "icons"], DEFAULT_SETTINGS.view),
+    view: oneOf(
+      r.view,
+      ["details", "list", "icons", "columns"],
+      DEFAULT_SETTINGS.view,
+    ),
     sortBy: oneOf(
       r.sortBy,
       ["name", "modified", "size", "type"],
