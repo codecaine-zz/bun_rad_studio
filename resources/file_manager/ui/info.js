@@ -15,7 +15,6 @@ import { activePane, inTrash, isFolderView } from "./pane.js";
 import { selectedEntries } from "./selection.js";
 import { emit, on, state } from "./state.js";
 import { quickMediaBlock } from "./mediaQuick.js";
-import { renderRichInfoSummary } from "./quicklookFormat.js";
 import { editNoteDialog, noteForPath, setNoteForPath } from "./tags.js";
 import { verdictBlock } from "./typecheck.js";
 import {
@@ -28,6 +27,18 @@ import {
 } from "./util.js";
 
 let sequence = 0;
+/** @type {Promise<any> | null} */
+let qlFormatPromise = null;
+
+function loadQuickLookFormat() {
+  if (!qlFormatPromise) {
+    qlFormatPromise = import("./quicklookFormat.js").catch((err) => {
+      qlFormatPromise = null;
+      throw err;
+    });
+  }
+  return qlFormatPromise;
+}
 
 function fact(label, value) {
   return value ? [h("dt", {}, label), h("dd", {}, value)] : [];
@@ -228,10 +239,11 @@ function noteBlock(entry) {
   );
 }
 
-async function previewFor(entry) {
+async function previewFor(entry, mine) {
   if ((entry.isDir && !isDocumentPackageEntry(entry)) || inTrash()) return null;
   try {
     const { preview } = await call("preview", { path: entry.path });
+    if (mine !== sequence) return null;
     if (preview.type === "image") {
       const img = h("img", {
         class: "preview-image",
@@ -252,6 +264,9 @@ async function previewFor(entry) {
         src: `${rawUrl(entry.path)}&thumb=1`,
         alt: `Preview of ${entry.name}`,
       });
+      if (!preview.rich) return img;
+      const { renderRichInfoSummary } = await loadQuickLookFormat();
+      if (mine !== sequence) return null;
       const richBox = renderRichInfoSummary(entry, preview);
       return richBox
         ? h("div", { class: "info-thumb-rich" }, img, richBox)
@@ -268,8 +283,12 @@ async function previewFor(entry) {
         preview.text + (preview.truncated ? "\n…" : ""),
       );
     if (preview.type === "binary") {
-      const richBox = renderRichInfoSummary(entry, preview);
-      if (richBox) return richBox;
+      if (preview.rich) {
+        const { renderRichInfoSummary } = await loadQuickLookFormat();
+        if (mine !== sequence) return null;
+        const richBox = renderRichInfoSummary(entry, preview);
+        if (richBox) return richBox;
+      }
       return h("p", { class: "hint" }, "No preview for this kind of file.");
     }
   } catch {
@@ -492,7 +511,7 @@ export async function renderInfo() {
     ].filter((part) => part !== null),
   );
   const [preview, strip] = await Promise.all([
-    previewFor(e),
+    previewFor(e, mine),
     !inTrash() && mayHavePhotoDetails(e) ? photoStrip(e) : null,
   ]);
   if (mine === sequence && preview)

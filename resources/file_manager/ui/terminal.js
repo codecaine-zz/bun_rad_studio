@@ -1,7 +1,5 @@
 // The terminal panel at the bottom of the window: a real shell, started in the folder you are looking at.
 // It shows and hides without ending the shell, so a running command keeps going while the panel is closed.
-import { FitAddon } from "/vendor/addon-fit.mjs";
-import { Terminal } from "/vendor/xterm.mjs";
 import { call, terminalUrl } from "./api.js";
 import {
   quoteArg,
@@ -38,6 +36,58 @@ let fitQueued = false;
 let activeShell = "";
 /** The WSL distro's name and drive root, as its prompt reported them (empty until then). */
 let wslInfo = {};
+/** @type {Promise<{ Terminal: any, FitAddon: any }> | null} */
+let xtermAssetsPromise = null;
+/** @type {Promise<void> | null} */
+let xtermInitPromise = null;
+let openSeq = 0;
+let pendingOpenFolder = "";
+let pendingOpenFocus = false;
+
+function ensureXtermCss() {
+  if (typeof document === "undefined" || !document.head?.querySelector)
+    return Promise.resolve();
+  const href = "/vendor/xterm.css";
+  if (document.head.querySelector(`link[rel="stylesheet"][href="${href}"]`))
+    return Promise.resolve();
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  const anchor = document.head.querySelector(
+    'link[rel="stylesheet"][href="/ui/themeEffects.css"]',
+  );
+  if (anchor && anchor.parentNode === document.head)
+    document.head.insertBefore(link, anchor);
+  else document.head.append(link);
+  if (/jsdom/i.test(globalThis.navigator?.userAgent ?? ""))
+    return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    link.addEventListener("load", finish, { once: true });
+    link.addEventListener("error", finish, { once: true });
+    setTimeout(finish, 300);
+  });
+}
+
+function loadXtermAssets() {
+  if (!xtermAssetsPromise) {
+    xtermAssetsPromise = Promise.all([
+      ensureXtermCss(),
+      import("./terminalXterm.js"),
+    ])
+      .then(([, mod]) => ({ Terminal: mod.Terminal, FitAddon: mod.FitAddon }))
+      .catch((err) => {
+        xtermAssetsPromise = null;
+        throw err;
+      });
+  }
+  return xtermAssetsPromise;
+}
 
 function clampHeight(val) {
   return typeof val === "number" && Number.isFinite(val)
@@ -295,102 +345,119 @@ function goToFolder(folder = targetFolder()) {
 let clipboard = null;
 
 function ensureTerminal() {
-  if (term) return;
-  term = new Terminal({
-    fontFamily:
-      'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace',
-    fontSize: fontSize(),
-    cursorBlink: true,
-    scrollback: 5000,
-    theme: terminalTheme(),
-    screenReaderMode: false,
-    linkHandler: {
-      activate(_e, uri) {
-        if (/^https?:\/\//i.test(uri)) void call("link/open", { url: uri });
-      },
-    },
-  });
-  fit = new FitAddon();
-  term.loadAddon(fit);
-  term.open($("#terminal-host"));
-  clipboard = wireTerminalClipboard(term, $("#terminal-host"));
-  if (typeof term.registerLinkProvider === "function") {
-    const FILE_LOC_RE =
-      /((?:\/|\.{1,2}[\\/]|[A-Za-z]:[\\/]|[@\w[\]+-])[\w./\\()[\]+@-]*\.[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*):(\d+)(?::(\d+))?/g;
-    term.registerLinkProvider({
-      provideLinks(bufferLineNumber, callback) {
-        const lineObj = term.buffer?.active?.getLine?.(bufferLineNumber - 1);
-        const text = lineObj?.translateToString?.(true) ?? "";
-        if (!text || !text.includes(":")) return callback(undefined);
-        const links = [];
-        FILE_LOC_RE.lastIndex = 0;
-        let m;
-        while ((m = FILE_LOC_RE.exec(text)) !== null) {
-          const full = m[0];
-          const filePart = m[1];
-          const ext = filePart.slice(filePart.lastIndexOf(".") + 1);
-          if (!ext || ext.length > 10) continue;
-          if (
-            filePart.startsWith("//") ||
-            /^(?:https?|wss?|ftp|file)$/i.test(filePart)
-          )
-            continue;
-          const before = text.slice(Math.max(0, m.index - 12), m.index);
-          if (
-            /(?:https?|wss?|ftp|file):\/?\/?$/i.test(before) ||
-            (m.index > 0 && /[\w/]/.test(text[m.index - 1]))
-          )
-            continue;
-          const lineNum = Number(m[2]) || 1;
-          const colNum = Number(m[3]) || 1;
-          const startCol = m.index + 1;
-          const endCol = m.index + full.length;
-          links.push({
-            text: full,
-            range: {
-              start: { x: startCol, y: bufferLineNumber },
-              end: { x: endCol, y: bufferLineNumber },
-            },
-            activate(_ev) {
-              call("typedpath", {
-                text: filePart,
-                cwd: startedIn || currentFolder() || undefined,
-              })
-                .then((res) => {
-                  if (res?.exists && !res.isDir) {
-                    emit("code-open-at", {
-                      path: res.path,
-                      line: lineNum,
-                      col: colNum,
-                    });
-                  } else {
-                    toast(`File not found: ${filePart}`, { kind: "info" });
-                  }
-                })
-                .catch(() => {});
-            },
-          });
-        }
-        callback(links.length ? links : undefined);
-      },
+  if (term) return Promise.resolve();
+  if (xtermInitPromise) return xtermInitPromise;
+  xtermInitPromise = loadXtermAssets()
+    .then(({ Terminal, FitAddon }) => {
+      if (term) return;
+      term = new Terminal({
+        fontFamily:
+          'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace',
+        fontSize: fontSize(),
+        cursorBlink: true,
+        scrollback: 5000,
+        theme: terminalTheme(),
+        screenReaderMode: false,
+        linkHandler: {
+          activate(_e, uri) {
+            if (/^https?:\/\//i.test(uri)) void call("link/open", { url: uri });
+          },
+        },
+      });
+      fit = new FitAddon();
+      term.loadAddon(fit);
+      term.open($("#terminal-host"));
+      clipboard = wireTerminalClipboard(term, $("#terminal-host"));
+      if (typeof term.registerLinkProvider === "function") {
+        const FILE_LOC_RE =
+          /((?:\/|\.{1,2}[\\/]|[A-Za-z]:[\\/]|[@\w[\]+-])[\w./\\()[\]+@-]*\.[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*):(\d+)(?::(\d+))?/g;
+        term.registerLinkProvider({
+          provideLinks(bufferLineNumber, callback) {
+            const lineObj = term.buffer?.active?.getLine?.(
+              bufferLineNumber - 1,
+            );
+            const text = lineObj?.translateToString?.(true) ?? "";
+            if (!text || !text.includes(":")) return callback(undefined);
+            const links = [];
+            FILE_LOC_RE.lastIndex = 0;
+            let m;
+            while ((m = FILE_LOC_RE.exec(text)) !== null) {
+              const full = m[0];
+              const filePart = m[1];
+              const ext = filePart.slice(filePart.lastIndexOf(".") + 1);
+              if (!ext || ext.length > 10) continue;
+              if (
+                filePart.startsWith("//") ||
+                /^(?:https?|wss?|ftp|file)$/i.test(filePart)
+              )
+                continue;
+              const before = text.slice(Math.max(0, m.index - 12), m.index);
+              if (
+                /(?:https?|wss?|ftp|file):\/?\/?$/i.test(before) ||
+                (m.index > 0 && /[\w/]/.test(text[m.index - 1]))
+              )
+                continue;
+              const lineNum = Number(m[2]) || 1;
+              const colNum = Number(m[3]) || 1;
+              const startCol = m.index + 1;
+              const endCol = m.index + full.length;
+              links.push({
+                text: full,
+                range: {
+                  start: { x: startCol, y: bufferLineNumber },
+                  end: { x: endCol, y: bufferLineNumber },
+                },
+                activate(_ev) {
+                  call("typedpath", {
+                    text: filePart,
+                    cwd: startedIn || currentFolder() || undefined,
+                  })
+                    .then((res) => {
+                      if (res?.exists && !res.isDir) {
+                        emit("code-open-at", {
+                          path: res.path,
+                          line: lineNum,
+                          col: colNum,
+                        });
+                      } else {
+                        toast(`File not found: ${filePart}`, { kind: "info" });
+                      }
+                    })
+                    .catch(() => {});
+                },
+              });
+            }
+            callback(links.length ? links : undefined);
+          },
+        });
+      }
+      term.onData((data) => {
+        if (ended && data === "\r") return restart();
+        send({ type: "input", data });
+      });
+      term.onResize(({ cols, rows }) => send({ type: "resize", cols, rows }));
+      new ResizeObserver(queueFit).observe($("#terminal-host"));
+    })
+    .catch((err) => {
+      xtermInitPromise = null;
+      throw err;
     });
-  }
-  term.onData((data) => {
-    if (ended && data === "\r") return restart();
-    send({ type: "input", data });
-  });
-  term.onResize(({ cols, rows }) => send({ type: "resize", cols, rows }));
-  new ResizeObserver(queueFit).observe($("#terminal-host"));
+  return xtermInitPromise;
 }
 
 /** Shows the terminal and types `text` into it without pressing Enter, so a person can read it first. */
 export function typeInTerminal(text) {
   if (!terminalAvailable()) return false;
-  showTerminal();
-  const send = () => sendInput(text);
-  if (socket && socket.readyState === WebSocket.CONNECTING)
-    socket.addEventListener("open", send, { once: true });
-  else send();
+  const run = () => {
+    if (!state.terminalOpen || !term) return;
+    const sendNow = () => sendInput(text);
+    if (socket && socket.readyState === WebSocket.CONNECTING)
+      socket.addEventListener("open", sendNow, { once: true });
+    else sendNow();
+  };
+  const ready = showTerminal();
+  if (term) run();
+  else if (ready && typeof ready.then === "function") void ready.then(run);
   return true;
 }
 
@@ -483,12 +550,13 @@ export function showTerminal(folder, { focus = true, save = true } = {}) {
   ) {
     height = clampHeight(state.settings.terminalHeight);
   }
+  const target = folder ?? currentFolder();
+  const seq = ++openSeq;
+  pendingOpenFolder = target;
+  pendingOpenFocus = focus;
   state.terminalOpen = true;
   $("#terminal-panel").hidden = false;
-  ensureTerminal();
   applyHeight();
-  fit.fit();
-  if (!socket) connect(folder ?? currentFolder());
   if (save) {
     persistTerminalState({
       terminalOpen: true,
@@ -499,16 +567,40 @@ export function showTerminal(folder, { focus = true, save = true } = {}) {
   if (state.settings?.terminalExpanded && !isTerminalExpanded()) {
     setTerminalExpanded(true, { save: false, focus });
   }
-  if (focus) {
-    term.focus();
-    // Some web views ignore focus that is set while the key press that opened the panel is still being handled.
-    requestAnimationFrame(() => state.terminalOpen && term.focus());
-  }
   emit("terminal");
+
+  const finalize = () => {
+    if (!term || !state.terminalOpen || seq !== openSeq) return;
+    applyHeight();
+    try {
+      fit?.fit?.();
+    } catch {
+      // the panel has no size yet
+    }
+    if (!socket) connect(pendingOpenFolder);
+    if (pendingOpenFocus) {
+      term.focus();
+      // Some web views ignore focus that is set while the key press that opened the panel is still being handled.
+      requestAnimationFrame(() => state.terminalOpen && term?.focus());
+    }
+  };
+
+  if (term) {
+    finalize();
+    return Promise.resolve();
+  }
+  return ensureTerminal()
+    .then(finalize)
+    .catch((err) => {
+      if (seq === openSeq && state.terminalOpen) {
+        toast(err?.message || "The terminal couldn't load.", { kind: "error" });
+      }
+    });
 }
 
 export function hideTerminal({ save = true } = {}) {
   if (!state.terminalOpen) return;
+  ++openSeq;
   if (isTerminalExpanded())
     setTerminalExpanded(false, { save: false, focus: false });
   const hadFocus = $("#terminal-panel").contains(document.activeElement);
@@ -594,7 +686,18 @@ function openHere(path) {
   if (!state.terminalOpen) {
     showTerminal(folder);
     // A shell that is already running keeps its place unless it is somewhere else.
-    if (startedIn !== folder) goToFolder(folder);
+    if (term && socket && startedIn !== folder) goToFolder(folder);
+    return;
+  }
+  if (!term) {
+    pendingOpenFolder = folder;
+    void ensureTerminal()
+      .then(() => {
+        if (!state.terminalOpen || !term) return;
+        if (!socket) connect(pendingOpenFolder);
+        else if (startedIn !== folder) goToFolder(folder);
+      })
+      .catch(() => {});
     return;
   }
   goToFolder(folder);
@@ -605,16 +708,33 @@ export function runInTerminalFolder(folder, command, submit = false) {
   if (!terminalAvailable()) return false;
   const target = folder || currentFolder();
   const hadSocket = !!socket && !ended;
-  if (!state.terminalOpen) showTerminal(target);
-  else if (ended) restart(target);
   const text = `${command}${submit ? "\r" : ""}`;
-  const writeCommand = () => {
-    if (hadSocket && startedIn !== target) goToFolder(target);
-    sendInput(text);
+  const run = () => {
+    if (!state.terminalOpen || !term) return;
+    const writeCommand = () => {
+      if (hadSocket && startedIn !== target) goToFolder(target);
+      sendInput(text);
+    };
+    if (socket && socket.readyState === WebSocket.CONNECTING)
+      socket.addEventListener("open", writeCommand, { once: true });
+    else writeCommand();
   };
-  if (socket && socket.readyState === WebSocket.CONNECTING)
-    socket.addEventListener("open", writeCommand, { once: true });
-  else writeCommand();
+  if (!state.terminalOpen) {
+    const ready = showTerminal(target);
+    if (term) run();
+    else if (ready && typeof ready.then === "function") void ready.then(run);
+  } else if (!term) {
+    void ensureTerminal()
+      .then(() => {
+        if (!state.terminalOpen || !term) return;
+        if (!socket) connect(target);
+        run();
+      })
+      .catch(() => {});
+  } else {
+    if (ended) restart(target);
+    run();
+  }
   return true;
 }
 
@@ -625,7 +745,10 @@ export async function insertPaths(paths) {
     });
   const checked = quotePathsForTerminal(paths, terminalShell(), wslInfo);
   if (checked.error) return toast(checked.error, { kind: "error" });
-  showTerminal();
+  const ready = showTerminal();
+  if (!term && ready && typeof ready.then === "function") await ready;
+  if (!state.terminalOpen) return;
+  if (!term) await ensureTerminal();
   if (ended) restart(currentFolder());
   const ws = socket;
   try {
@@ -881,13 +1004,21 @@ export function wireTerminal() {
           });
         if (!state.terminalOpen) showTerminal();
         const run = () => {
+          if (!state.terminalOpen) return;
           if (clipboard && typeof clipboard.paste === "function")
             void clipboard.paste();
           else $("#terminal-paste")?.click();
         };
-        if (socket && socket.readyState === WebSocket.CONNECTING)
-          socket.addEventListener("open", run, { once: true });
-        else run();
+        const afterReady = () => {
+          if (socket && socket.readyState === WebSocket.CONNECTING)
+            socket.addEventListener("open", run, { once: true });
+          else run();
+        };
+        if (term) afterReady();
+        else
+          void ensureTerminal()
+            .then(afterReady)
+            .catch(() => {});
       }
     },
     true,

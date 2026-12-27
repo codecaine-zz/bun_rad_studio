@@ -14,7 +14,7 @@ import {
   savedAtmospherePresets,
   setAtmosphereZeroWattPaused,
   triggerReactiveImpulse,
-} from "./atmosphereFx.js";
+} from "./atmosphereBoot.js";
 import { copyToClipboard, flashCopied, readFromClipboard } from "./copyclip.js";
 import { openDialog } from "./dialogs.js";
 import {

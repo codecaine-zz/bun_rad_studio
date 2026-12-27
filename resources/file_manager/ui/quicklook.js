@@ -23,15 +23,6 @@ import { activePane, inTrash, isFolderView } from "./pane.js";
 import { focusIndex, selectedEntries } from "./selection.js";
 import { emit, on, state } from "./state.js";
 import { parseTable } from "./quicklookTable.js";
-import {
-  buildQuickLookCopyButtons,
-  clearQuickLookHighlights,
-  extractQuickLookPreviewText,
-  getSelectedTextInQuickLook,
-  renderRichQuickLook,
-  setCachedQuickLookSelection,
-  toggleQuickLookFindBar,
-} from "./quicklookFormat.js";
 import { openPower } from "./power.js";
 import { quickMediaMenuItems } from "./mediaQuick.js";
 import {
@@ -52,6 +43,26 @@ const MD_FOOT =
 
 /** The open Quick Look, or null. */
 let ql = null;
+/** @type {any} */
+let qlFormatMod = null;
+/** @type {Promise<any> | null} */
+let qlFormatPromise = null;
+
+function loadQuickLookFormat() {
+  if (qlFormatMod) return Promise.resolve(qlFormatMod);
+  if (!qlFormatPromise) {
+    qlFormatPromise = import("./quicklookFormat.js")
+      .then((mod) => {
+        qlFormatMod = mod;
+        return mod;
+      })
+      .catch((err) => {
+        qlFormatPromise = null;
+        throw err;
+      });
+  }
+  return qlFormatPromise;
+}
 
 export const quickLookIsOpen = () => ql !== null;
 
@@ -127,13 +138,19 @@ function setRichCopyIfAvailable(entry, preview, richNode) {
   const kind = preview?.rich?.kind;
   if (!kind || kind === "binary" || kind === "font" || kind === "model3d")
     return;
-  const text = extractQuickLookPreviewText(entry, preview, richNode);
+  if (!qlFormatMod) return;
+  const text = qlFormatMod.extractQuickLookPreviewText(
+    entry,
+    preview,
+    richNode,
+  );
   if (!text || !text.trim()) return;
   setCopy({
     label: "Copy text",
     tip: "Put all text in this preview on the clipboard",
     run: async () => {
-      const currentText = extractQuickLookPreviewText(
+      const mod = qlFormatMod ?? (await loadQuickLookFormat());
+      const currentText = mod.extractQuickLookPreviewText(
         entry,
         preview,
         ql?.body ?? richNode,
@@ -150,9 +167,9 @@ function setRichCopyIfAvailable(entry, preview, richNode) {
 }
 
 function onSelectionChange() {
-  if (!ql) return;
-  const selText = getSelectedTextInQuickLook(ql.body);
-  setCachedQuickLookSelection(selText);
+  if (!ql || !qlFormatMod) return;
+  const selText = qlFormatMod.getSelectedTextInQuickLook(ql.body);
+  qlFormatMod.setCachedQuickLookSelection(selText);
   if (ql.copySelBtn) {
     ql.copySelBtn.hidden = !selText;
     ql.copySelBtn.textContent = selText
@@ -736,7 +753,9 @@ async function renderBody(entry, mine) {
       );
     }
     case "thumb": {
-      const richNode = renderRichQuickLook(entry, preview, {
+      const qlFmt = await loadQuickLookFormat();
+      if (!ql || mine !== ql.seq) return;
+      const richNode = qlFmt.renderRichQuickLook(entry, preview, {
         onClose: closeQuickLook,
         pane: ql?.pane,
         canExtract: Boolean(ql?.pane && isFolderView(ql.pane)),
@@ -766,6 +785,8 @@ async function renderBody(entry, mine) {
       );
     }
     case "text": {
+      const qlFmt = await loadQuickLookFormat();
+      if (!ql || mine !== ql.seq) return;
       setCopy({
         label: "Copy text",
         tip: "Put the whole text of this file on the clipboard",
@@ -786,7 +807,7 @@ async function renderBody(entry, mine) {
           const ok = await copyTextFile(entry);
           if (!ok) {
             await copyToClipboard(
-              extractQuickLookPreviewText(entry, preview, ql?.body),
+              qlFmt.extractQuickLookPreviewText(entry, preview, ql?.body),
               {
                 what: `all text from ${entry.name}`,
               },
@@ -896,7 +917,7 @@ async function renderBody(entry, mine) {
             ),
             filterInput,
             h("span", { class: "code-grow" }),
-            buildQuickLookCopyButtons(entry, preview, () => ql?.body, {
+            qlFmt.buildQuickLookCopyButtons(entry, preview, () => ql?.body, {
               onClose: closeQuickLook,
               hasPre: false,
             }),
@@ -956,7 +977,7 @@ async function renderBody(entry, mine) {
           { class: "ql-fmt-head ql-plain-copybar ql-md-copybar" },
           h("span", { class: "ql-fmt-badge" }, "Markdown"),
           h("span", { class: "code-grow" }),
-          buildQuickLookCopyButtons(entry, preview, () => ql?.body, {
+          qlFmt.buildQuickLookCopyButtons(entry, preview, () => ql?.body, {
             onClose: closeQuickLook,
           }),
         );
@@ -965,7 +986,7 @@ async function renderBody(entry, mine) {
         ql.foot.textContent = MD_FOOT;
         return open(mdWrap);
       }
-      const richNode = renderRichQuickLook(entry, preview, {
+      const richNode = qlFmt.renderRichQuickLook(entry, preview, {
         onClose: closeQuickLook,
         pane: ql?.pane,
         canExtract: Boolean(ql?.pane && isFolderView(ql.pane)),
@@ -979,7 +1000,7 @@ async function renderBody(entry, mine) {
         { class: "ql-fmt-head ql-plain-copybar" },
         h("span", { class: "ql-fmt-badge" }, "Plain Text"),
         h("span", { class: "code-grow" }),
-        buildQuickLookCopyButtons(entry, preview, () => ql?.body, {
+        qlFmt.buildQuickLookCopyButtons(entry, preview, () => ql?.body, {
           onClose: closeQuickLook,
         }),
       );
@@ -1002,7 +1023,9 @@ async function renderBody(entry, mine) {
       );
     }
     default: {
-      const richNode = renderRichQuickLook(entry, preview, {
+      const qlFmt = await loadQuickLookFormat();
+      if (!ql || mine !== ql.seq) return;
+      const richNode = qlFmt.renderRichQuickLook(entry, preview, {
         onClose: closeQuickLook,
         pane: ql?.pane,
         canExtract: Boolean(ql?.pane && isFolderView(ql.pane)),
@@ -1097,8 +1120,8 @@ async function show(index) {
     ql.foot.textContent = DEFAULT_FOOT;
   }
   setCopy(null);
-  setCachedQuickLookSelection("");
-  clearQuickLookHighlights();
+  qlFormatMod?.setCachedQuickLookSelection("");
+  qlFormatMod?.clearQuickLookHighlights();
   if (ql.copySelBtn) ql.copySelBtn.hidden = true;
   setActions(entry);
   ql.icon.textContent = entry.icon || iconFor(entry.name, entry.isDir);
@@ -1115,8 +1138,8 @@ export function closeQuickLook() {
   if (!ql) return;
   destroyPlayer();
   destroyGif();
-  setCachedQuickLookSelection("");
-  clearQuickLookHighlights();
+  qlFormatMod?.setCachedQuickLookSelection("");
+  qlFormatMod?.clearQuickLookHighlights();
   document.removeEventListener("keydown", onKey, true);
   document.removeEventListener("selectionchange", onSelectionChange);
   ql.backdrop.remove();
@@ -1153,11 +1176,21 @@ function onKey(e) {
   ) {
     e.stopPropagation();
     e.preventDefault();
-    const selText = getSelectedTextInQuickLook(ql.body);
-    toggleQuickLookFindBar(
-      ql.body,
-      selText && selText.length <= 80 ? selText.trim() : "",
-    );
+    const activeQl = ql;
+    const activeSeq = activeQl.seq;
+    const runFind = (mod) => {
+      if (!ql || ql !== activeQl || ql.seq !== activeSeq) return;
+      const selText = mod.getSelectedTextInQuickLook(ql.body);
+      mod.toggleQuickLookFindBar(
+        ql.body,
+        selText && selText.length <= 80 ? selText.trim() : "",
+      );
+    };
+    if (qlFormatMod) runFind(qlFormatMod);
+    else
+      void loadQuickLookFormat()
+        .then(runFind)
+        .catch(() => {});
     return;
   }
   // While Quick Look is open it owns the keyboard: nothing reaches the file list underneath.
@@ -1170,7 +1203,7 @@ function onKey(e) {
     e.preventDefault();
     const openFind = ql.body?.querySelector(".ql-find-bar:not([hidden])");
     if (openFind) {
-      toggleQuickLookFindBar(ql.body);
+      qlFormatMod?.toggleQuickLookFindBar(ql.body);
       return;
     }
     // A player filling the window steps back first; the next Esc closes Quick Look.
@@ -1341,7 +1374,8 @@ export function openQuickLook(entry = null, pane = activePane()) {
       title: "Copy the selected text in this preview to the clipboard",
       onmousedown: (e) => e.preventDefault(),
       onclick: async () => {
-        const selText = getSelectedTextInQuickLook(ql?.body);
+        const mod = qlFormatMod ?? (await loadQuickLookFormat());
+        const selText = mod.getSelectedTextInQuickLook(ql?.body);
         if (!selText) return;
         if (
           await copyToClipboard(selText, {

@@ -35,7 +35,7 @@ import { registerHomeTiles } from "./homeTiles.js";
 import { restoreWorkspace, wireWorkspace } from "./workspace.js";
 import "./vault.js";
 import "./toolCatalog.js";
-import { applyAtmosphere } from "./atmosphereFx.js";
+import { applyAtmosphere } from "./atmosphereBoot.js";
 import { wireCommandPalette } from "./commandPalette.js";
 import { startQuietDetect } from "./dbDetect.js";
 import { wireQuickbar } from "./quickbar.js";
