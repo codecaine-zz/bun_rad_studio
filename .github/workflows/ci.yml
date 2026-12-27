@@ -40,6 +40,10 @@ jobs:
       - name: Type-check ratchet
         run: bun run typecheck
 
+      # Incremental checkJs ratchet for File Manager UI JavaScript modules.
+      - name: UI JS type-check ratchet
+        run: bun run typecheck:ui
+
       - name: Fast native TypeScript check (bun check)
         run: bun check --no-script
 
@@ -72,6 +76,49 @@ jobs:
         run: bun test --timeout 30000
         env:
           TEST_REDIS_URL: redis://127.0.0.1:6390
+
+  # Required cross-OS gate for pure backend/JSDOM File Manager unit, security, and UI structure suites
+  # (no WebKitGTK/apt installation or headless browser dependency required).
+  file-manager-crossos:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Keep line endings as committed (Windows)
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Cache Bun packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock', 'tsconfig.json') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: File Manager cross-OS unit, security, and structure tests
+        run: >-
+          bun test --timeout 30000
+          tests/file_manager_paths.test.ts
+          tests/file_manager_shortcuts.test.ts
+          tests/file_manager_ui_structure.test.ts
+          tests/file_manager_ui_util.test.ts
+          tests/file_manager_ui_theme.test.ts
+          tests/file_manager_ui_a11y.test.ts
+          tests/file_manager_hardening.test.ts
+          tests/file_manager_sec_ci_hardening.test.ts
 
   # Experiment (13 October 2026): shows what happens on other platforms. It cannot fail the workflow;
   # read its log to see which tests break there. The project is only verified on macOS.

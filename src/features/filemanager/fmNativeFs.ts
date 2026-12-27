@@ -298,10 +298,14 @@ export async function streamDownloadWithSha256(
   return { bytesWritten: received, sha256: hash.digest("hex").toLowerCase() };
 }
 
+const INSTALLER_OR_EXEC_EXT_RE = /\.(exe|msi|pkg|dmg|deb|rpm|appimage|sh)$/i;
+
 /**
  * Attempts to fetch and verify an official sibling `sha256sum.txt` / `SHA256SUMS.txt` digest for `assetName`.
  * When `expectedSha256` is explicitly supplied, requires an exact match; when a remote checksum manifest
  * is reachable alongside `downloadUrl`, verifies `actualSha256` against it and rejects mismatches.
+ * Fails closed with `INTEGRITY_FAILED` when `requireSha256` is true (defaulting to true for installer/executable
+ * extensions `.exe`, `.msi`, `.pkg`, `.dmg`, `.deb`, `.rpm`, `.appimage`, `.sh`) and no SHA-256 digest is available.
  */
 export async function verifyDownloadedArchiveIntegrity(params: {
   downloadUrl: string;
@@ -313,6 +317,7 @@ export async function verifyDownloadedArchiveIntegrity(params: {
   magicCheckPath?: string;
   expectedMagic?: "gzip" | "zstd" | "zip" | "pe";
   checkRemoteManifest?: boolean;
+  requireSha256?: boolean;
   signal?: AbortSignal;
 }): Promise<void> {
   const {
@@ -325,8 +330,11 @@ export async function verifyDownloadedArchiveIntegrity(params: {
     magicCheckPath,
     expectedMagic,
     checkRemoteManifest,
+    requireSha256,
     signal,
   } = params;
+  const mustVerifySha256 =
+    requireSha256 ?? INSTALLER_OR_EXEC_EXT_RE.test(assetName);
   if (bytesWritten < minBytes) {
     throw new FmError(
       "INTEGRITY_FAILED",
@@ -407,6 +415,13 @@ export async function verifyDownloadedArchiveIntegrity(params: {
       }
       if (requiredHash) break;
     }
+  }
+
+  if (mustVerifySha256 && !requiredHash) {
+    throw new FmError(
+      "INTEGRITY_FAILED",
+      `SHA-256 checksum required for ${assetName}, but none was provided or found in a remote checksum manifest.`,
+    );
   }
 
   if (requiredHash && actualSha256.toLowerCase() !== requiredHash) {

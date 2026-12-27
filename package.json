@@ -32,6 +32,7 @@
     "test": "bun test --timeout 30000",
     "test:fast": "bun run scripts/test_fast.ts",
     "typecheck": "bun run scripts/typecheck_ratchet.ts",
+    "typecheck:ui": "bun run scripts/typecheck_ratchet.ts --project tsconfig.ui.json --baseline scripts/typecheck_ui_baseline.json",
     "check": "bun check --no-script",
     "fmt": "bun fmt --no-script",
     "fmt:check": "bun fmt --no-script --check",
@@ -280,7 +281,7 @@
     "tutorial:godmode": "bun run scripts/tutorial_god_mode.ts"
   },
   "devDependencies": {
-    "@types/bun": "latest",
+    "@types/bun": "^1.5.0",
     "jsdom": "^29.1.1",
     "resedit": "^3.1.1"
   },
@@ -288,8 +289,8 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "prettier": "^3.10.1",
-    "sql-formatter": "^15.10.0",
+    "prettier": "^3.10.3",
+    "sql-formatter": "^15.10.1",
     "systeminformation": "^6.5.1",
     "webview-bun": "^2.4.0"
   },
