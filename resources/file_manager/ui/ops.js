@@ -25,7 +25,7 @@ import {
   saveSettings,
   showTrash,
 } from "./nav.js";
-import { bulkRenameDialog } from "./extras.js";
+import { bulkRenameMetaDialog } from "./dailyFeatures.js";
 import { buryItems } from "./graveBury.js";
 import { activePane, currentPath, inTrash, isFolderView } from "./pane.js";
 import { openPower } from "./power.js";
@@ -878,7 +878,7 @@ export async function renameSelection() {
     );
   const folder = [...folders][0];
   // The plan dialog runs the renames in the task queue and reports (with Undo) when they are done.
-  await bulkRenameDialog(
+  await bulkRenameMetaDialog(
     folder,
     items.map((e) => e.name),
   );

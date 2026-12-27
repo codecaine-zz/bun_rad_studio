@@ -364,6 +364,16 @@ export type BulkSpec =
     }
   | { mode: "affix"; prefix?: string; suffix?: string };
 
+/** Optional per-entry metadata substituted into `{mtime}`, `{exif:*}`, `{parent}`, `{sha256:N}`, and `{crc32}` rename tokens. */
+export interface RenameEntryMeta {
+  mtimeMs?: number;
+  parent?: string;
+  exifDate?: string;
+  exifCamera?: string;
+  sha256?: string;
+  crc32?: string;
+}
+
 /** Preview or execution row for a single file in a bulk rename operation. */
 export interface BulkRow {
   from: string;
@@ -401,19 +411,76 @@ function toAlphaIndex(index0: number): string {
   return out || "A";
 }
 
-function expandRenameTokens(
+function sanitizeTokenValue(raw: string): string {
+  return raw
+    .replace(/[<>:"/\\|?*\x00-\x1f]+/g, "_")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatDateWithPattern(ms: number, pattern: string): string {
+  const d = new Date(ms);
+  if (!Number.isFinite(d.getTime())) return "";
+  const yyyy = String(d.getFullYear());
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  const HH = String(d.getHours()).padStart(2, "0");
+  const min = String(d.getMinutes()).padStart(2, "0");
+  const ss = String(d.getSeconds()).padStart(2, "0");
+  const formatted = pattern
+    .replace(/YYYY/g, yyyy)
+    .replace(/MM/g, mm)
+    .replace(/DD/g, dd)
+    .replace(/HH/g, HH)
+    .replace(/mm/g, min)
+    .replace(/ss/g, ss);
+  return sanitizeTokenValue(formatted);
+}
+
+function formatExifDate(raw?: string): string {
+  if (!raw) return "";
+  // Normalize "2024:05:12 14:30:05" or ISO timestamps to a filename-safe stamp.
+  const m =
+    /^(\d{4})[:-](\d{2})[:-](\d{2})(?:[ T](\d{2})[:-](\d{2})[:-](\d{2}))?/.exec(
+      raw.trim(),
+    );
+  if (m) {
+    const datePart = `${m[1]}-${m[2]}-${m[3]}`;
+    return m[4] && m[5] && m[6]
+      ? `${datePart}_${m[4]}${m[5]}${m[6]}`
+      : datePart;
+  }
+  return sanitizeTokenValue(raw);
+}
+
+/** Returns true when a bulk rename spec uses any token that requires reading file metadata, EXIF, or hashes. */
+export function bulkSpecUsesMeta(spec: BulkSpec): boolean {
+  const hay =
+    spec.mode === "number"
+      ? (spec.pattern ?? "")
+      : spec.mode === "affix"
+        ? `${spec.prefix ?? ""}${spec.suffix ?? ""}`
+        : "";
+  return /\{(?:mtime(?::[^}]*)?|exif:(?:date|camera)|parent|sha256(?::\d+)?|crc32)\}/i.test(
+    hay,
+  );
+}
+
+/** Expands bulk-rename template tokens (including optional metadata, EXIF, and hash tokens). */
+export function expandRenameTokens(
   template: string,
   base: string,
   ext: string,
   paddedNum: string,
   index0: number,
+  meta?: RenameEntryMeta,
 ): string {
   const now = new Date();
   const yyyy = String(now.getFullYear());
   const mm = String(now.getMonth() + 1).padStart(2, "0");
   const dd = String(now.getDate()).padStart(2, "0");
   const cleanExt = ext.replace(/^\./, "");
-  return template
+  let out = template
     .split("{n}")
     .join(paddedNum)
     .split("{name}")
@@ -430,6 +497,34 @@ function expandRenameTokens(
     .join(dd)
     .split("{alpha}")
     .join(toAlphaIndex(index0));
+
+  out = out.replace(/\{mtime(?::([^}]+))?\}/g, (_, fmt?: string) => {
+    if (
+      typeof meta?.mtimeMs !== "number" ||
+      !Number.isFinite(meta.mtimeMs) ||
+      meta.mtimeMs <= 0
+    )
+      return "";
+    return formatDateWithPattern(meta.mtimeMs, fmt || "YYYY-MM-DD");
+  });
+  out = out.replace(/\{exif:date\}/g, () => formatExifDate(meta?.exifDate));
+  out = out.replace(/\{exif:camera\}/g, () =>
+    meta?.exifCamera ? sanitizeTokenValue(meta.exifCamera) : "",
+  );
+  out = out.replace(/\{parent\}/g, () =>
+    meta?.parent ? sanitizeTokenValue(meta.parent) : "",
+  );
+  out = out.replace(/\{sha256(?::(\d+))?\}/g, (_, lenRaw?: string) => {
+    if (!meta?.sha256) return "";
+    const n = lenRaw
+      ? Math.max(1, Math.min(64, Number.parseInt(lenRaw, 10) || 8))
+      : 8;
+    return meta.sha256.toLowerCase().slice(0, n);
+  });
+  out = out.replace(/\{crc32\}/g, () =>
+    meta?.crc32 ? meta.crc32.toLowerCase().slice(0, 8) : "",
+  );
+  return out;
 }
 
 /**
@@ -441,9 +536,11 @@ export function planBulkRename(
   spec: BulkSpec,
   existing: Set<string>,
   platform: Parameters<typeof validateName>[1],
+  metaByName?: Record<string, RenameEntryMeta>,
 ): BulkRow[] {
   const rows: BulkRow[] = names.map((from, index) => {
     const [base, ext] = splitName(from);
+    const meta = metaByName?.[from];
     let nextBase = base;
     let customError: string | null = null;
     switch (spec.mode) {
@@ -472,10 +569,14 @@ export function planBulkRename(
           "0",
         );
         const pattern = spec.pattern || "{n}";
+        const hasAnyToken =
+          /\{(?:n|alpha|name|ext|date|year|month|day|mtime(?::[^}]*)?|exif:(?:date|camera)|parent|sha256(?::\d+)?|crc32)\}/.test(
+            pattern,
+          );
         const hasCounterToken =
           pattern.includes("{n}") || pattern.includes("{alpha}");
-        const raw = hasCounterToken ? pattern : `${pattern} {n}`;
-        nextBase = expandRenameTokens(raw, base, ext, padded, index);
+        const raw = hasCounterToken || hasAnyToken ? pattern : `${pattern} {n}`;
+        nextBase = expandRenameTokens(raw, base, ext, padded, index, meta);
         break;
       }
       case "case": {
@@ -510,6 +611,7 @@ export function planBulkRename(
           ext,
           padded,
           index,
+          meta,
         );
         const suf = expandRenameTokens(
           spec.suffix ?? "",
@@ -517,6 +619,7 @@ export function planBulkRename(
           ext,
           padded,
           index,
+          meta,
         );
         nextBase = `${pre}${base}${suf}`;
         break;
@@ -569,6 +672,7 @@ export async function bulkRename(
   namesInput: unknown,
   spec: BulkSpec,
   apply: boolean,
+  metaByName?: Record<string, RenameEntryMeta>,
 ): Promise<{ rows: BulkRow[]; applied: boolean }> {
   const folder = absolutePath(ctx, folderInput);
   await assertFolder(folder, "That folder");
@@ -588,7 +692,7 @@ export async function bulkRename(
   const inFolder = await namesIn(folder);
   const renamed = new Set(names);
   const existing = new Set([...inFolder].filter((n) => !renamed.has(n)));
-  const rows = planBulkRename(names, spec, existing, ctx.platform);
+  const rows = planBulkRename(names, spec, existing, ctx.platform, metaByName);
   if (!apply) return { rows, applied: false };
   if (rows.some((r) => r.error))
     throw new FmError(

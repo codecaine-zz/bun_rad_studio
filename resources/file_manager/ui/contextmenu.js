@@ -80,6 +80,14 @@ import {
   setTagForPaths,
   tagForPath,
 } from "./tags.js";
+import {
+  isBrowsableArchiveName,
+  openArchiveBrowserDialog,
+  openLinkManagerDialog,
+  openQuickJumpDialog,
+  openRemoteBrowserDialog,
+  syncNativeTagsAction,
+} from "./dailyFeatures.js";
 
 const mod = () => (state.platform === "darwin" ? "⌘" : "Ctrl+");
 const del = () => (state.platform === "darwin" ? "⌘⌫" : "Del");
@@ -636,6 +644,14 @@ function entryItems(entries) {
     ...macroSqliteMenuItems(entries),
     ...envFileMenuItems(entries),
     ...importFileMenuItems(entries),
+    one && !e.isDir && isBrowsableArchiveName(e.name)
+      ? {
+          label: "Browse archive contents…",
+          icon: "🗂️",
+          tip: "Inspect entries inside this archive, preview text/images (up to 512 KB), and selectively extract files.",
+          action: () => openArchiveBrowserDialog(e),
+        }
+      : null,
     extractable.length > 0
       ? {
           label:
@@ -916,6 +932,22 @@ function entryItems(entries) {
       shortcut: labelOf("file.deleteForever"),
       action: ops.deleteForever,
     },
+    one
+      ? {
+          label: "Create / Repair Link or Junction…",
+          icon: "🔗",
+          tip: "Inspect a symlink/hardlink, atomically repair a broken symlink, or create a new symlink, hardlink, or Windows junction.",
+          action: () => openLinkManagerDialog(e),
+        }
+      : null,
+    state.platform === "darwin"
+      ? {
+          label: "Sync Finder color tags",
+          icon: "🏷️",
+          tip: "Two-way sync between File Manager color tags and native macOS Finder xattr tags.",
+          action: () => syncNativeTagsAction(entries.map((x) => x.path)),
+        }
+      : null,
     { separator: true },
     ...tagMenuItems(entries),
     { separator: true },
@@ -1098,6 +1130,26 @@ export function backgroundItems() {
       action: () => refresh(),
     },
     { separator: true },
+    {
+      label: "Quick Jump to file in folder…",
+      icon: "⚡",
+      tip: "Fuzzy search recursively under this folder (skipping .git, node_modules, dist, .cache).",
+      action: () => openQuickJumpDialog(here),
+    },
+    {
+      label: "Remote Connections (SFTP / WebDAV)…",
+      icon: "🌐",
+      tip: "Browse and transfer files over SFTP or WebDAV with saved connection profiles.",
+      action: () => openRemoteBrowserDialog(),
+    },
+    state.platform === "darwin"
+      ? {
+          label: "Sync Finder color tags",
+          icon: "🏷️",
+          tip: "Two-way sync between File Manager color tags and native macOS Finder xattr tags.",
+          action: () => syncNativeTagsAction(),
+        }
+      : null,
     {
       label: "Open terminal here",
       icon: "⌨️",

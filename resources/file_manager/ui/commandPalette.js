@@ -56,6 +56,13 @@ import { TAG_DEFS, editNoteDialog } from "./tags.js";
 import { showToolsDialog } from "./tools.js";
 import { baseName, isDocumentPackageEntry, parentOf } from "./util.js";
 import { lockSelection } from "./vault.js";
+import {
+  openArchiveBrowserDialog,
+  openLinkManagerDialog,
+  openQuickJumpDialog,
+  openRemoteBrowserDialog,
+  syncNativeTagsAction,
+} from "./dailyFeatures.js";
 
 export const PALETTE_CATEGORIES = [
   { id: "all", label: "All", icon: "⚡" },
@@ -539,6 +546,56 @@ export function buildPaletteCatalog() {
     shortcut: labelOf("file.extract"),
     keywords: "unzip extract unpack archive",
     run: () => void ops.extractSelection(),
+  });
+  add({
+    id: "act.archiveBrowse",
+    category: "actions",
+    icon: "🗂️",
+    title: "Browse Archive Contents…",
+    subtitle:
+      "Inspect, preview (up to 512 KB), and selectively extract entries inside a .zip or .tar archive",
+    keywords: "archive zip tar browse preview selective extract",
+    run: () => inFiles(() => openArchiveBrowserDialog()),
+  });
+  add({
+    id: "act.linkManager",
+    category: "actions",
+    icon: "🔗",
+    title: "Create / Repair Link or Junction…",
+    subtitle:
+      "Create relative/absolute symlinks, hardlinks, or Windows junctions, and atomically repair broken symlinks",
+    keywords: "symlink hardlink junction link repair retarget broken",
+    run: () => inFiles(() => openLinkManagerDialog()),
+  });
+  add({
+    id: "act.quickJumpDeep",
+    category: "actions",
+    icon: "⚡",
+    title: "Quick Jump to File in Folder…",
+    subtitle:
+      "Fast fuzzy deep-tree search under the current folder (skips .git, node_modules, dist, .cache)",
+    keywords: "quick jump fuzzy search tree find file",
+    run: () => inFiles(() => openQuickJumpDialog()),
+  });
+  add({
+    id: "act.syncNativeTags",
+    category: "actions",
+    icon: "🏷️",
+    title: "Sync Native macOS Finder Color Tags",
+    subtitle:
+      "Two-way sync between File Manager color tags and macOS Finder xattr tags",
+    keywords: "tags finder xattr macos color sync",
+    run: () => void syncNativeTagsAction(),
+  });
+  add({
+    id: "act.remoteConnections",
+    category: "actions",
+    icon: "🌐",
+    title: "Remote Connections (SFTP / WebDAV)…",
+    subtitle:
+      "Manage saved SFTP and WebDAV profiles, browse remote folders, and upload/download files",
+    keywords: "remote sftp webdav ssh ftp upload download cloud server",
+    run: () => void openRemoteBrowserDialog(),
   });
   add({
     id: "act.selectAll",

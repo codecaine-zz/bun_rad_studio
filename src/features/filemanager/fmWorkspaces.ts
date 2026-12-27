@@ -31,6 +31,7 @@ import { dbStore } from "./fmDbState";
 import { FmError, isSameOrInside } from "./fmPaths";
 import { loadHistory, type HistoryEntry } from "./fmOpHistory";
 import { makeFile } from "./fmOps";
+import { dailyOperations } from "./fmDailyOps";
 
 /** Current schema version for persisted and exported File Manager workspace files. */
 export const WORKSPACE_VERSION = 1;
@@ -685,4 +686,5 @@ export const workspaceOperations: Record<string, FmHandler> = {
     await save(ctx, loaded, [...loaded.workspaces, w]);
     return { workspace: w, untrustedCommands: w.commands.length };
   },
+  ...dailyOperations,
 };
