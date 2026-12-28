@@ -656,7 +656,9 @@ function readNoBrowse(): Set<string> {
     cachedNoBrowse = { at: now, set };
     return set;
   } catch {
-    return new Set();
+    const set = new Set<string>();
+    cachedNoBrowse = { at: now, set };
+    return set;
   }
 }
 
@@ -678,7 +680,9 @@ export async function readNoBrowseAsync(): Promise<Set<string>> {
     cachedNoBrowse = { at: now, set };
     return set;
   } catch {
-    return new Set();
+    const set = new Set<string>();
+    cachedNoBrowse = { at: now, set };
+    return set;
   }
 }
 

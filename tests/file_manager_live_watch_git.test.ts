@@ -356,7 +356,7 @@ describe("fmPaneGit", () => {
       // Create mixed statuses.
       fs.writeFileSync(
         path.join(repo, "src", "index.ts"),
-        "export const a = 2;\n",
+        "export const a = 222; // modified\n",
       );
       fs.writeFileSync(path.join(repo, "added.ts"), "export const b = 1;\n");
       runGit(repo, ["add", "added.ts"]);

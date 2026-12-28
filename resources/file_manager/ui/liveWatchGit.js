@@ -28,7 +28,7 @@ export function watchUrl(host = location.host, token = getToken()) {
 /** Returns true when auto-refreshing a pane will not interrupt user editing or overlays. */
 export function isSafeToRefresh() {
   if (state.busy) return false;
-  if (typeof document === "undefined") return true;
+  if (typeof document === "undefined") return false;
   if (document.querySelector(".rename-input")) return false;
   if (menuIsOpen()) return false;
   if (
@@ -139,6 +139,7 @@ export function initLiveWatchGit() {
   if (initialized || typeof document === "undefined") return;
   initialized = true;
 
+  const pageDoc = document;
   const gitState = { left: null, right: null };
   const gitReqSeq = { left: 0, right: 0 };
   const pendingRefresh = new Set();
@@ -157,6 +158,38 @@ export function initLiveWatchGit() {
   let decorateTimer = null;
   let decorating = false;
 
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    if (decorateTimer) {
+      clearTimeout(decorateTimer);
+      decorateTimer = null;
+    }
+    if (deferredTimer) {
+      clearInterval(deferredTimer);
+      deferredTimer = null;
+    }
+    try {
+      ws?.close(1000, "Page unloaded.");
+    } catch {
+      // Ignore close errors.
+    }
+    ws = null;
+  };
+
+  const isAlive = () => {
+    if (stopped) return false;
+    if (typeof document === "undefined" || document !== pageDoc) {
+      stop();
+      return false;
+    }
+    return true;
+  };
+
   const leftFolderPath = () =>
     state.location?.kind === "folder" && !state.search && state.location.path
       ? state.location.path
@@ -170,6 +203,7 @@ export function initLiveWatchGit() {
       : "";
 
   const ensureBranchPill = () => {
+    if (!isAlive()) return null;
     if (branchPillEl && branchPillEl.isConnected) return branchPillEl;
     const addressBar = document.getElementById("addressbar");
     if (!addressBar) return null;
@@ -189,6 +223,7 @@ export function initLiveWatchGit() {
   };
 
   const renderBranchPill = () => {
+    if (!isAlive()) return;
     const pill = ensureBranchPill();
     if (!pill) return;
     const addrInput = document.getElementById("address-input");
@@ -213,6 +248,7 @@ export function initLiveWatchGit() {
   };
 
   const decoratePane = (side) => {
+    if (!isAlive()) return;
     const id = side === "right" ? "dual-list" : "list";
     const container = document.getElementById(id);
     if (!container) return;
@@ -226,10 +262,11 @@ export function initLiveWatchGit() {
   };
 
   const scheduleDecorate = () => {
-    if (decorateRaf || decorateTimer) return;
+    if (!isAlive() || decorateRaf || decorateTimer) return;
     const run = () => {
       decorateRaf = 0;
       decorateTimer = null;
+      if (!isAlive()) return;
       decoratePane("left");
       decoratePane("right");
     };
@@ -282,6 +319,7 @@ export function initLiveWatchGit() {
   };
 
   const fetchGitStatus = async (side, folderPath, force = false) => {
+    if (!isAlive()) return;
     const seq = ++gitReqSeq[side];
     if (!folderPath) {
       gitState[side] = null;
@@ -294,7 +332,7 @@ export function initLiveWatchGit() {
         path: folderPath,
         ...(force ? { force: true } : {}),
       });
-      if (seq !== gitReqSeq[side]) return;
+      if (!isAlive() || seq !== gitReqSeq[side]) return;
       gitState[side] = {
         path: folderPath,
         inRepo: Boolean(res.inRepo),
@@ -308,14 +346,16 @@ export function initLiveWatchGit() {
         ),
       };
     } catch {
-      if (seq !== gitReqSeq[side]) return;
+      if (!isAlive() || seq !== gitReqSeq[side]) return;
       gitState[side] = null;
     }
+    if (!isAlive()) return;
     if (side === "left") renderBranchPill();
     decoratePane(side);
   };
 
   const flushPendingRefreshes = () => {
+    if (!isAlive()) return;
     if (!pendingRefresh.size) {
       if (deferredTimer) {
         clearInterval(deferredTimer);
@@ -383,7 +423,7 @@ export function initLiveWatchGit() {
   };
 
   const connectWs = () => {
-    if (stopped) return;
+    if (!isAlive()) return;
     if (
       typeof WebSocket !== "function" ||
       typeof location === "undefined" ||
@@ -407,11 +447,12 @@ export function initLiveWatchGit() {
     }
     ws = socket;
     const onOpen = () => {
+      if (!isAlive()) return;
       reconnectDelay = RECONNECT_BASE_MS;
       sendSubscribe(true);
     };
     const onMessage = (event) => {
-      if (typeof event?.data !== "string") return;
+      if (!isAlive() || typeof event?.data !== "string") return;
       let msg;
       try {
         msg = JSON.parse(event.data);
@@ -424,10 +465,11 @@ export function initLiveWatchGit() {
     };
     const onClose = () => {
       if (ws === socket) ws = null;
-      if (stopped) return;
+      if (!isAlive()) return;
       if (reconnectTimer) clearTimeout(reconnectTimer);
       reconnectTimer = setTimeout(() => {
         reconnectTimer = null;
+        if (!isAlive()) return;
         reconnectDelay = Math.min(RECONNECT_MAX_MS, reconnectDelay * 2);
         connectWs();
       }, reconnectDelay);
@@ -466,17 +508,7 @@ export function initLiveWatchGit() {
     if (!isBusy) flushPendingRefreshes();
   });
 
-  window.addEventListener("beforeunload", () => {
-    stopped = true;
-    if (reconnectTimer) clearTimeout(reconnectTimer);
-    if (decorateTimer) clearTimeout(decorateTimer);
-    if (deferredTimer) clearInterval(deferredTimer);
-    try {
-      ws?.close(1000, "Page unloaded.");
-    } catch {
-      // Ignore close errors.
-    }
-  });
+  window.addEventListener("beforeunload", stop);
 
   observeAddressInput();
   const listEl = document.getElementById("list");

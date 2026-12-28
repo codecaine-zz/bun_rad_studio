@@ -146,17 +146,29 @@ function badgeFromXY(xy: string): string {
   return "M";
 }
 
+function stripWinExtendedPrefix(value: string): string {
+  return value.replace(/^\\\\\?\\/, "");
+}
+
 function resolveDisplayRoot(
   ctx: FmContext,
   requestedDir: string,
   gitRoot: string,
 ): string {
   const p = pathApi(ctx);
-  if (ctx.platform !== process.platform) return p.resolve(gitRoot);
+  const resolvedGitRoot = p.resolve(gitRoot);
+  if (ctx.platform !== process.platform) return resolvedGitRoot;
+  const normCmp = (v: string) => {
+    const stripped = stripWinExtendedPrefix(p.resolve(v));
+    return ctx.platform === "win32" ? stripped.toLowerCase() : stripped;
+  };
   try {
-    const realDir = fs.realpathSync(requestedDir);
-    const realRoot = fs.realpathSync(gitRoot);
-    const rel = p.relative(realRoot, realDir);
+    const realDir = stripWinExtendedPrefix(fs.realpathSync(requestedDir));
+    const realRoot = stripWinExtendedPrefix(fs.realpathSync(resolvedGitRoot));
+    const rel = p.relative(
+      ctx.platform === "win32" ? realRoot.toLowerCase() : realRoot,
+      ctx.platform === "win32" ? realDir.toLowerCase() : realDir,
+    );
     if (!rel) return p.resolve(requestedDir);
     if (!rel.startsWith("..") && !p.isAbsolute(rel)) {
       const parts = rel.split(/[\\/]+/).filter(Boolean);
@@ -164,14 +176,17 @@ function resolveDisplayRoot(
       for (let i = 0; i < parts.length; i++) {
         candidate = p.dirname(candidate);
       }
-      if (candidate && fs.realpathSync(candidate) === realRoot) {
+      if (
+        candidate &&
+        normCmp(fs.realpathSync(candidate)) === normCmp(realRoot)
+      ) {
         return candidate;
       }
     }
   } catch {
     // Fall back to git's reported root.
   }
-  return p.resolve(gitRoot);
+  return resolvedGitRoot;
 }
 
 /** Parses `git status --porcelain=v1 -b -uall` stdout into a structured status summary. */

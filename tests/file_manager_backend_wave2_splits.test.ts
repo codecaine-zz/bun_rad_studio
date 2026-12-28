@@ -119,12 +119,20 @@ describe("Track 4: Async subprocess replacements", () => {
       const iccPath = path.join(share, "iccprofiles", "default_rgb.icc");
       writeFileSync(iccPath, "icc");
 
-      const fakeGs = path.join(dir, "fake-gs");
-      writeFileSync(
-        fakeGs,
-        `#!/bin/sh\necho "Search path:"\necho "   ${share}/lib :"\n`,
-      );
-      chmodSync(fakeGs, 0o755);
+      const isWin = process.platform === "win32";
+      const fakeGs = path.join(dir, isWin ? "fake-gs.cmd" : "fake-gs");
+      if (isWin) {
+        writeFileSync(
+          fakeGs,
+          `@echo off\r\necho Search path:\r\necho    ${path.join(share, "lib")} :\r\n`,
+        );
+      } else {
+        writeFileSync(
+          fakeGs,
+          `#!/bin/sh\necho "Search path:"\necho "   ${share}/lib :"\n`,
+        );
+        chmodSync(fakeGs, 0o755);
+      }
 
       const expected = path.join(
         share,
@@ -148,9 +156,17 @@ describe("Track 4: Async subprocess replacements", () => {
   test("probeSecondsAsync populates the cache consumed by sync probeSeconds", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "fm-wave2-ffprobe-"));
     try {
-      const fakeProbe = path.join(dir, "fake-ffprobe");
-      writeFileSync(fakeProbe, "#!/bin/sh\necho 12.75\n");
-      chmodSync(fakeProbe, 0o755);
+      const isWin = process.platform === "win32";
+      const fakeProbe = path.join(
+        dir,
+        isWin ? "fake-ffprobe.cmd" : "fake-ffprobe",
+      );
+      if (isWin) {
+        writeFileSync(fakeProbe, "@echo off\r\necho 12.75\r\n");
+      } else {
+        writeFileSync(fakeProbe, "#!/bin/sh\necho 12.75\n");
+        chmodSync(fakeProbe, 0o755);
+      }
 
       const fakeMedia = path.join(dir, "clip.mp4");
       writeFileSync(fakeMedia, "data");
@@ -169,7 +185,7 @@ describe("Track 4: Async subprocess replacements", () => {
           output: path.join(dir, "out.mp4"),
           opts: {},
           title: "clip",
-          platform: "darwin",
+          platform: isWin ? "win32" : "darwin",
           caps: [],
           program: () => fakeProbe,
           tmpFile: (n) => path.join(dir, n),

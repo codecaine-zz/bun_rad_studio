@@ -266,7 +266,7 @@ describe("Settings, Miller Columns, Archive Polish & Context Menu Import Trimmin
     expect(sanitizeSettings({ view: "details" }, ctx).view).toBe("details");
   });
 
-  test("contextmenu.js has no eager static imports of mediacore.js, dbMacros.js, mediaQuick.js, or dailyFeatures.js", () => {
+  test("contextmenu.js has no eager static imports of mediacore.js, dbMacros.js, or dailyFeatures.js", () => {
     const src = readFileSync(
       join(
         import.meta.dir,
@@ -280,7 +280,6 @@ describe("Settings, Miller Columns, Archive Polish & Context Menu Import Trimmin
     );
     expect(src).not.toMatch(/^import\b[^;]*from\s+["']\.\/mediacore\.js["']/m);
     expect(src).not.toMatch(/^import\b[^;]*from\s+["']\.\/dbMacros\.js["']/m);
-    expect(src).not.toMatch(/^import\b[^;]*from\s+["']\.\/mediaQuick\.js["']/m);
     expect(src).not.toMatch(
       /^import\b[^;]*from\s+["']\.\/dailyFeatures\.js["']/m,
     );

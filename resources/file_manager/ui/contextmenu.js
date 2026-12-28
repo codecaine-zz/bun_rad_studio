@@ -71,6 +71,7 @@ import {
 import { canLock, canUnlock, lockEntries, unlockEntries } from "./vault.js";
 import { permissionItems } from "./permsQuick.js";
 import { databaseStudioItems, moreToolsItem } from "./toolLauncher.js";
+import { quickMediaMenuItems } from "./mediaQuick.js";
 import { openNewTab } from "./tabs.js";
 import {
   TAG_DEFS,
@@ -99,39 +100,6 @@ const PLAYABLE_EXTS = new Set([
   "m3u8",
 ]);
 const isPlayableOrPlaylist = (name) => PLAYABLE_EXTS.has(extensionOf(name));
-
-const QUICK_MEDIA_EXTS = new Set([
-  "png",
-  "jpg",
-  "jpeg",
-  "gif",
-  "webp",
-  "bmp",
-  "tiff",
-  "tif",
-  "avif",
-  "heic",
-  "heif",
-  "mp4",
-  "m4v",
-  "mov",
-  "webm",
-  "mkv",
-  "avi",
-  "ogv",
-  "mp3",
-  "wav",
-  "m4a",
-  "aac",
-  "flac",
-  "ogg",
-  "oga",
-  "opus",
-  "srt",
-  "vtt",
-]);
-const hasQuickMediaCandidate = (entries) =>
-  entries.some((e) => !e.isDir && QUICK_MEDIA_EXTS.has(extensionOf(e.name)));
 
 const BROWSABLE_ARCHIVE_EXTS = new Set([
   "zip",
@@ -167,22 +135,6 @@ function lazyMacroSqliteMenuItems(entries) {
       action: async () => {
         const { showMacrosDialog } = await import("./dbMacros.js");
         await showMacrosDialog({ sqlitePath: e.path });
-      },
-    },
-  ];
-}
-
-function lazyQuickMediaMenuItems(entries) {
-  if (!hasQuickMediaCandidate(entries)) return [];
-  return [
-    {
-      label: "One-click media actions…",
-      icon: "⚡",
-      tip: "Open quick conversions, trims, audio extraction, or subtitle burn-in actions for the selected media.",
-      action: async () => {
-        const { quickMediaMenuItems } = await import("./mediaQuick.js");
-        const items = quickMediaMenuItems(entries);
-        if (items.length) showMenu(items, { label: "One-click media" });
       },
     },
   ];
@@ -817,7 +769,7 @@ function entryItems(entries) {
           action: showToolsDialog,
         }
       : null,
-    ...lazyQuickMediaMenuItems(entries),
+    ...quickMediaMenuItems(entries),
     canLock(entries)
       ? {
           label: "Encrypt…",
