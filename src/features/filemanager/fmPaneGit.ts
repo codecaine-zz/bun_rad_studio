@@ -150,12 +150,22 @@ function stripWinExtendedPrefix(value: string): string {
   return value.replace(/^\\\\\?\\/, "");
 }
 
+function nativeRealpath(target: string): string {
+  const fn =
+    typeof fs.realpathSync.native === "function"
+      ? fs.realpathSync.native
+      : fs.realpathSync;
+  return stripWinExtendedPrefix(fn(target));
+}
+
 function resolveDisplayRoot(
   ctx: FmContext,
   requestedDir: string,
   gitRoot: string,
+  gitPrefix = "",
 ): string {
   const p = pathApi(ctx);
+  const resolvedDir = p.resolve(requestedDir);
   const resolvedGitRoot = p.resolve(gitRoot);
   if (ctx.platform !== process.platform) return resolvedGitRoot;
   const normCmp = (v: string) => {
@@ -163,22 +173,33 @@ function resolveDisplayRoot(
     return ctx.platform === "win32" ? stripped.toLowerCase() : stripped;
   };
   try {
-    const realDir = stripWinExtendedPrefix(fs.realpathSync(requestedDir));
-    const realRoot = stripWinExtendedPrefix(fs.realpathSync(resolvedGitRoot));
+    const realRoot = nativeRealpath(resolvedGitRoot);
+    const prefixParts = unquoteGitPath(gitPrefix)
+      .split(/[\\/]+/)
+      .filter(Boolean);
+    let byPrefix = resolvedDir;
+    for (let i = 0; i < prefixParts.length; i++) {
+      byPrefix = p.dirname(byPrefix);
+    }
+    if (byPrefix && normCmp(nativeRealpath(byPrefix)) === normCmp(realRoot)) {
+      return byPrefix;
+    }
+
+    const realDir = nativeRealpath(resolvedDir);
     const rel = p.relative(
       ctx.platform === "win32" ? realRoot.toLowerCase() : realRoot,
       ctx.platform === "win32" ? realDir.toLowerCase() : realDir,
     );
-    if (!rel) return p.resolve(requestedDir);
+    if (!rel) return resolvedDir;
     if (!rel.startsWith("..") && !p.isAbsolute(rel)) {
       const parts = rel.split(/[\\/]+/).filter(Boolean);
-      let candidate = p.resolve(requestedDir);
+      let candidate = resolvedDir;
       for (let i = 0; i < parts.length; i++) {
         candidate = p.dirname(candidate);
       }
       if (
         candidate &&
-        normCmp(fs.realpathSync(candidate)) === normCmp(realRoot)
+        normCmp(nativeRealpath(candidate)) === normCmp(realRoot)
       ) {
         return candidate;
       }
@@ -263,7 +284,7 @@ export async function paneGitStatus(
 
   try {
     const top = await runAsyncSubprocess(
-      ["git", "-C", dir, "rev-parse", "--show-toplevel"],
+      ["git", "-C", dir, "rev-parse", "--show-toplevel", "--show-prefix"],
       {
         timeoutMs: GIT_TIMEOUT_MS,
         maxOutputBytes: 64 * 1024,
@@ -273,7 +294,9 @@ export async function paneGitStatus(
       cacheSet(dir, NOT_IN_REPO);
       return cloneResult(NOT_IN_REPO);
     }
-    const gitRoot = top.stdout.trim().split(/\r?\n/)[0]?.trim();
+    const topLines = top.stdout.split(/\r?\n/);
+    const gitRoot = topLines[0]?.trim();
+    const gitPrefix = topLines[1]?.trim() ?? "";
     if (!gitRoot) {
       cacheSet(dir, NOT_IN_REPO);
       return cloneResult(NOT_IN_REPO);
@@ -291,7 +314,7 @@ export async function paneGitStatus(
       return cloneResult(NOT_IN_REPO);
     }
 
-    const displayRoot = resolveDisplayRoot(ctx, dir, gitRoot);
+    const displayRoot = resolveDisplayRoot(ctx, dir, gitRoot, gitPrefix);
     const parsed = parseGitPorcelain(ctx, displayRoot, status.stdout);
     const result: PaneGitStatusResult = {
       inRepo: true,
