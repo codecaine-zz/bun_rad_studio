@@ -1,9 +1,9 @@
 cask "codecaine-file-manager" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.6.18"
-  sha256 arm:   "eff0319a4822d3fa9ba93b3b952a542afb3fc3b1128d5141157c2cb71908426a",
-         intel: "0959a8c0e50d7fe44e9788737f518a264a5d720b8129d8ff2e69153aeb486ef5"
+  version "1.6.19"
+  sha256 arm:   "cc4a87864d804de7b66d084f696bc94cab6cbea73e038715a1fb9e61d3130074",
+         intel: "308936ac1a107a9fa311ca92601ee2708d979f49e2cd29e2a627a9abb5f99515"
 
   url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v#{version}/Codecaine-File-Manager-v#{version}-macos-#{arch}.zip"
   name "Codecaine File Manager"

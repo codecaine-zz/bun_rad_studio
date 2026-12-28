@@ -1,6 +1,27 @@
 # Changelog
 
-All notable changes. Version 1.6.18 is the forty-fifth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15, 1.6.16 and 1.6.17 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.19 is the forty-sixth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15, 1.6.16, 1.6.17 and 1.6.18 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.19 (27 December 2026)
+
+### Added
+
+- **Live Directory Auto-Refresh (`/ws/watch`) & Inline Git Status Badges (`src/features/filemanager/fmFolderWatch.ts`, `fmPaneGit.ts`, `resources/file_manager/ui/liveWatchGit.js`).**
+  - Added reference-counted, debounced `fs.watch` live auto-refresh over `/ws/watch` (idle-guarded against active edits, menus, and dialogs) plus non-blocking `pane/git-status` with address-bar branch + ahead/behind pill and inline `M`/`A`/`?`/`D`/`R` badges and dirty-folder dots.
+- **First-Class Archive & Remote Pane Mounts, Miller Columns View & Disk Intelligence (`src/features/filemanager/fmDiskIntel.ts`, `fmPaneMounts.ts`, `resources/file_manager/ui/millerColumns.js`, `diskIntel.js`, `dailyFeatures.js`).**
+  - Added Finder-style `Columns` view (roving-tabindex spatial arrow navigation and leaf preview card, persisted in `fmSettings.ts`), inline `archive://` and `remote://` pane mounts, interactive Disk Usage Treemap, 3-stage SHA-256 Duplicate Finder with atomic hardlink deduplication, and Archive Browser breadcrumbs + single-line footer polish.
+
+### Changed
+
+- **Wave-2 Frontend Cold-Boot Trim — `-47.3%` Eager JS (`resources/file_manager/ui/themesBoot.js`, `commandPaletteBoot.js`, `mediaExts.js`, `quicklook.js`, `ops.js`, `contextmenu.js`).**
+  - Deferred `themes.js`, `atmosphereCatalog.js`, `commandPalette.js`, `mediacore.js`, `mediaplayer.js`, `codePreview.js`, `dailyFeatures.js`, `dbMacros.js`, and `gifviewer.js` off initial page boot (cutting the static boot graph from 127 modules / 2,872.9 KB to 98 modules / ~1,526 KB) while preserving direct one-click media actions in the right-click menu.
+- **Async Subprocess Probes & 4-Monolith Backend Decomposition (`src/features/filemanager/fmPhononExport.ts`, `fmOllamaHardware.ts`, `fmBionicSkills.ts`, `fmPreviewArchivesDocs.ts`).**
+  - Replaced request-path `Bun.spawnSync` calls with `runAsyncSubprocess` across Ollama hardware probing, `/sbin/mount`, Ghostscript/ffprobe probes, and PHP process teardown, and split `fmPhonon.ts`, `fmPreview.ts`, `fmOllama.ts`, and `fmBionic.ts` with `export *` compatibility.
+
+### Fixed
+
+- **UI `checkJs` Type-Safety Burn-Down — `-75.8%` Error Reduction (`3,255 → 789`) & Latent ReferenceError Fixes (`resources/file_manager/ui/types.js`, `themes.js`, `playerDeck.js`, `phonon.js`, `mediaplayer.js`, `themeEditor.js`, `dom.js`).**
+  - Added shared JSDoc typedefs, typed `h()` generically, drove all 6 top hotspot files to `0` errors (`1,035 → 0`), and fixed 3 latent `ReferenceError` bugs (`openPower` import in `playerDeck.js`, stale `refreshFileManagerIconsForPack` and `dialogRef` calls in `themes.js`).
 
 ## 1.6.18 (27 December 2026)
 
