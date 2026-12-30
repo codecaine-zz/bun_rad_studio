@@ -47,6 +47,10 @@ export function createSwitch({ label, title, onToggle }) {
   );
   return {
     el: btn,
+    /**
+     * @param {boolean} on
+     * @param {{ disabled?: boolean, tip?: string }} [options]
+     */
     set(on, { disabled = false, tip } = {}) {
       btn.setAttribute("aria-checked", String(on));
       btn.disabled = disabled;

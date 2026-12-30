@@ -1,13 +1,13 @@
-// Live visual thumbnails for image and PDF entries in Icons view.
+// Live visual thumbnails for image, PDF, video poster-frame, and font glyph entries in Icons view.
 // Uses an IntersectionObserver rooted at the pane's scroll wrapper, a max-4 concurrency queue,
-// and a bounded 250-entry LRU cache keyed by `${path}|${mtimeMs}|${size}`.
+// a bounded 250-entry LRU cache keyed by `${path}|${mtimeMs}|${size}`, and a 48-entry FontFace LRU.
 import { rawUrl } from "./api.js";
 import { h } from "./dom.js";
 import { inTrash } from "./pane.js";
 import { state } from "./state.js";
 import { extensionOf } from "./util.js";
 
-const THUMB_EXTS = new Set([
+export const IMAGE_THUMB_EXTS = new Set([
   "png",
   "jpg",
   "jpeg",
@@ -24,11 +24,34 @@ const THUMB_EXTS = new Set([
   "pdf",
 ]);
 
+export const VIDEO_THUMB_EXTS = new Set([
+  "mp4",
+  "m4v",
+  "mov",
+  "webm",
+  "ogv",
+  "mkv",
+  "avi",
+  "wmv",
+  "flv",
+  "mpg",
+  "mpeg",
+  "3gp",
+  "ts",
+  "mts",
+]);
+
+export const FONT_THUMB_EXTS = new Set(["ttf", "otf", "woff", "woff2"]);
+
 export const MAX_THUMB_CONCURRENCY = 4;
 export const MAX_THUMB_CACHE = 250;
+export const MAX_THUMB_FONTS = 48;
 
 /** @type {Map<string, "ok" | "err">} */
 const thumbCache = new Map();
+/** @type {Map<string, { face: FontFace, family: string }>} */
+const loadedThumbFonts = new Map();
+let thumbFontSeq = 0;
 
 /**
  * @typedef {{
@@ -37,6 +60,8 @@ const thumbCache = new Map();
  *   url: string,
  *   key: string,
  *   gen: number,
+ *   kind: "image" | "video" | "font",
+ *   ext: string,
  * }} ThumbJob
  */
 
@@ -84,6 +109,33 @@ function lruSet(key, val) {
   thumbCache.set(key, val);
 }
 
+/** @param {string} key @returns {{ face: FontFace, family: string } | undefined} */
+function fontLruGet(key) {
+  if (!loadedThumbFonts.has(key)) return undefined;
+  const val = loadedThumbFonts.get(key);
+  loadedThumbFonts.delete(key);
+  if (val) loadedThumbFonts.set(key, val);
+  return val;
+}
+
+/** @param {string} key @param {{ face: FontFace, family: string }} val */
+function fontLruSet(key, val) {
+  if (loadedThumbFonts.has(key)) loadedThumbFonts.delete(key);
+  else if (loadedThumbFonts.size >= MAX_THUMB_FONTS) {
+    const oldestKey = loadedThumbFonts.keys().next().value;
+    if (oldestKey !== undefined) {
+      const evicted = loadedThumbFonts.get(oldestKey);
+      loadedThumbFonts.delete(oldestKey);
+      if (evicted && typeof document !== "undefined") {
+        try {
+          document.fonts?.delete?.(evicted.face);
+        } catch {}
+      }
+    }
+  }
+  loadedThumbFonts.set(key, val);
+}
+
 /** @param {any} entry @returns {"ok" | "err" | undefined} */
 export function getThumbCacheState(entry) {
   return lruGet(thumbCacheKey(entry));
@@ -91,10 +143,26 @@ export function getThumbCacheState(entry) {
 
 export function resetThumbCache() {
   thumbCache.clear();
+  if (typeof document !== "undefined") {
+    for (const item of loadedThumbFonts.values()) {
+      try {
+        document.fonts?.delete?.(item.face);
+      } catch {}
+    }
+  }
+  loadedThumbFonts.clear();
+}
+
+/** Returns `"image" | "video" | "font" | null` for an entry extension. @param {string} ext */
+function thumbKindForExt(ext) {
+  if (IMAGE_THUMB_EXTS.has(ext)) return "image";
+  if (VIDEO_THUMB_EXTS.has(ext)) return "video";
+  if (FONT_THUMB_EXTS.has(ext)) return "font";
+  return null;
 }
 
 /**
- * Returns true when an entry is eligible for a live thumbnail in Icons view.
+ * Returns true when an entry is eligible for a live thumbnail or font glyph preview in Icons view.
  * @param {any} entry
  * @param {any} [pane]
  */
@@ -107,7 +175,27 @@ export function isThumbEligible(entry, pane) {
   if (path.startsWith("archive://") || path.startsWith("remote://"))
     return false;
   const ext = extensionOf(entry.name || path).toLowerCase();
-  return THUMB_EXTS.has(ext);
+  return thumbKindForExt(ext) !== null;
+}
+
+/** @param {HTMLElement} iconEl @param {string} familyId @param {string} ext */
+function mountFontTile(iconEl, familyId, ext) {
+  if (iconEl.querySelector(".fm-font-thumb")) return;
+  const tile = h(
+    "span",
+    { class: "fm-icon-thumb fm-font-thumb", "aria-hidden": "true" },
+    h(
+      "span",
+      {
+        class: "fm-font-thumb-glyph",
+        style: { fontFamily: `"${familyId}", serif` },
+      },
+      "Aa",
+    ),
+    h("span", { class: "fm-font-thumb-tag" }, ext.toUpperCase()),
+  );
+  iconEl.append(tile);
+  iconEl.classList.add("has-thumb");
 }
 
 function pumpQueue() {
@@ -122,8 +210,9 @@ function pumpQueue() {
     const pst = paneStates.get(job.pane);
     if (!pst || pst.gen !== job.gen || !job.iconEl.isConnected) continue;
     if (lruGet(job.key) === "err") continue;
-    if (job.iconEl.querySelector("img.fm-icon-thumb")) continue;
-    startJob(job, pst);
+    if (job.iconEl.querySelector(".fm-icon-thumb")) continue;
+    if (job.kind === "font") startFontJob(job, pst);
+    else startImageJob(job, pst);
   }
 }
 
@@ -131,7 +220,7 @@ function pumpQueue() {
  * @param {ThumbJob} job
  * @param {{ observer: IntersectionObserver | null, gen: number, wrap: HTMLElement | null }} pst
  */
-function startJob(job, pst) {
+function startImageJob(job, pst) {
   active.add(job);
   const img = h("img", {
     class: "fm-icon-thumb",
@@ -146,15 +235,33 @@ function startJob(job, pst) {
     active.delete(job);
     pumpQueue();
   };
+  const markLoaded = () => {
+    lruSet(job.key, "ok");
+    if (pst.gen === job.gen && img.isConnected && job.iconEl.isConnected) {
+      job.iconEl.classList.add("has-thumb");
+      if (
+        job.kind === "video" &&
+        !job.iconEl.querySelector(".fm-video-thumb-badge")
+      ) {
+        job.iconEl.append(
+          h(
+            "span",
+            {
+              class: "fm-icon-thumb-badge fm-video-thumb-badge",
+              "aria-hidden": "true",
+            },
+            "▶",
+          ),
+        );
+      }
+    }
+  };
   img.addEventListener("load", () => {
     if (typeof document === "undefined") {
       active.delete(job);
       return;
     }
-    lruSet(job.key, "ok");
-    if (pst.gen === job.gen && img.isConnected && job.iconEl.isConnected) {
-      job.iconEl.classList.add("has-thumb");
-    }
+    markLoaded();
     finish();
   });
   img.addEventListener("error", () => {
@@ -163,15 +270,77 @@ function startJob(job, pst) {
       return;
     }
     lruSet(job.key, "err");
-    if (job.iconEl.isConnected) job.iconEl.classList.remove("has-thumb");
+    if (job.iconEl.isConnected) {
+      job.iconEl.classList.remove("has-thumb");
+      job.iconEl.querySelector(".fm-video-thumb-badge")?.remove();
+    }
     img.remove();
     finish();
   });
   job.iconEl.append(img);
   img.src = job.url;
   if (img.complete && img.naturalWidth > 0) {
+    markLoaded();
+    finish();
+  }
+}
+
+/**
+ * @param {ThumbJob} job
+ * @param {{ observer: IntersectionObserver | null, gen: number, wrap: HTMLElement | null }} pst
+ */
+function startFontJob(job, pst) {
+  active.add(job);
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    active.delete(job);
+    pumpQueue();
+  };
+  const cachedFont = fontLruGet(job.key);
+  if (cachedFont) {
+    if (pst.gen === job.gen && job.iconEl.isConnected) {
+      mountFontTile(job.iconEl, cachedFont.family, job.ext);
+    }
     lruSet(job.key, "ok");
-    job.iconEl.classList.add("has-thumb");
+    finish();
+    return;
+  }
+  if (typeof FontFace !== "function" || !document.fonts?.add) {
+    lruSet(job.key, "err");
+    finish();
+    return;
+  }
+  const familyId = `fm-thumb-font-${++thumbFontSeq}`;
+  try {
+    const face = new FontFace(familyId, `url("${job.url}")`);
+    Promise.resolve(face.load())
+      .then((loaded) => {
+        if (typeof document === "undefined") {
+          active.delete(job);
+          return;
+        }
+        try {
+          document.fonts.add(loaded);
+        } catch {}
+        fontLruSet(job.key, { face: loaded, family: familyId });
+        lruSet(job.key, "ok");
+        if (pst.gen === job.gen && job.iconEl.isConnected) {
+          mountFontTile(job.iconEl, familyId, job.ext);
+        }
+        finish();
+      })
+      .catch(() => {
+        if (typeof document === "undefined") {
+          active.delete(job);
+          return;
+        }
+        lruSet(job.key, "err");
+        finish();
+      });
+  } catch {
+    lruSet(job.key, "err");
     finish();
   }
 }
@@ -181,7 +350,7 @@ function enqueue(job) {
   if (typeof document === "undefined") return;
   if (job.iconEl.dataset.thumbQueued === job.key) return;
   if (lruGet(job.key) === "err") return;
-  if (job.iconEl.querySelector("img.fm-icon-thumb")) return;
+  if (job.iconEl.querySelector(".fm-icon-thumb")) return;
   job.iconEl.dataset.thumbQueued = job.key;
   queue.push(job);
   pumpQueue();
@@ -208,7 +377,7 @@ export function clearIconThumbs(pane) {
 }
 
 /**
- * Attaches live thumbnail loading for eligible Icons view rows inside `container`.
+ * Attaches live thumbnail and font glyph preview loading for eligible Icons view rows inside `container`.
  * @param {any} pane
  * @param {HTMLElement | null} container
  * @param {HTMLElement | null} wrap
@@ -272,13 +441,21 @@ export function observeIconThumbs(
     if (iconEl.dataset.thumbKey === cacheKey) return;
     iconEl.dataset.thumbKey = cacheKey;
     if (lruGet(cacheKey) === "err") return;
+    const ext = extensionOf(entry.name || entry.path).toLowerCase();
+    const kind = thumbKindForExt(ext);
+    if (!kind) return;
     /** @type {ThumbJob} */
     const job = {
       pane,
       iconEl,
-      url: `${rawUrl(entry.path)}&thumb=1`,
+      url:
+        kind === "font"
+          ? `${rawUrl(entry.path)}&font=1`
+          : `${rawUrl(entry.path)}&thumb=1`,
       key: cacheKey,
       gen: st.gen,
+      kind,
+      ext,
     };
     if (hasIO && st.observer) {
       rowJobs.set(row, job);

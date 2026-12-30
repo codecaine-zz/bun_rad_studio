@@ -493,7 +493,11 @@ export function askChangedOnDisk(name, deleted) {
   }).result;
 }
 
-/** Smart Token Inspector & Color Picker at cursor: shows decoded JWT, Timestamp, Color formats, Cron, Chmod, Numbers, URL, and Unicode. */
+/**
+ * Smart Token Inspector & Color Picker at cursor: shows decoded JWT, Timestamp, Color formats, Cron, Chmod, Numbers, URL, and Unicode.
+ * @param {any} info
+ * @param {{ onReplace?: (from: number, to: number, value: string) => void, onOpenUrl?: (url: string) => void }} [opts]
+ */
 export function openTokenInspector(info, { onReplace, onOpenUrl } = {}) {
   let dlg;
   const sections = info.cards.map((card) => {

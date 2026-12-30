@@ -334,8 +334,10 @@ export function bulkRenameMetaDialog(folder, names) {
     initialFocus: modeSelect,
   });
 
-  const ok = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-    b.classList.contains("primary"),
+  const ok = /** @type {HTMLButtonElement | undefined} */ (
+    [...dlg.el.querySelectorAll(".btn")].find((b) =>
+      b.classList.contains("primary"),
+    )
   );
   let rows = [];
   let seq = 0;

@@ -1711,6 +1711,7 @@ async function runLiveStreamChat() {
     let buffer = "";
     let pendingThinking = false;
     let pendingAnswer = false;
+    /** @type {ReturnType<typeof setTimeout> | number} */
     let streamFrameId = 0;
     const scheduleFrame =
       typeof requestAnimationFrame === "function"

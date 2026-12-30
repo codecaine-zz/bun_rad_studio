@@ -49,6 +49,7 @@ export function buildList() {
   let items = [];
   let total = 0;
   let ticket = 0;
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let searchTimer = 0;
   let facets = { tags: [] };
 

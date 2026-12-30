@@ -77,6 +77,7 @@ function pickPrograms(options, missing, preselectMain) {
     "aria-label": "How to install",
   });
   const list = h("div", { class: "setup-list" });
+  /** @type {{ install?: HTMLButtonElement }} */
   const buttonsEl = {};
 
   const available = (t) =>

@@ -12,6 +12,7 @@ export function hashSection(path, { onChange } = {}) {
   let rows = [];
   let skipped = [];
   let taskId = "";
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let timer = 0;
   let stopped = false;
   let kinds = null;
@@ -370,12 +371,13 @@ export function hashSection(path, { onChange } = {}) {
 
   function applyMatchedHighlight() {
     for (const tr of results.querySelectorAll("tr[data-hash-id]")) {
+      if (!(tr instanceof HTMLElement)) continue;
       const isMatch = Boolean(matchedId && tr.dataset.hashId === matchedId);
       tr.classList.toggle("fi-hash-row-match", isMatch);
       if (isMatch) tr.setAttribute("aria-current", "true");
       else tr.removeAttribute("aria-current");
       const badge = tr.querySelector(".fi-hash-match-badge");
-      if (badge) badge.hidden = !isMatch;
+      if (badge instanceof HTMLElement) badge.hidden = !isMatch;
     }
   }
 
@@ -404,7 +406,7 @@ export function hashSection(path, { onChange } = {}) {
     if (hit) {
       ticked.add(hit.id);
       const box = kindsBox.querySelector(`input[data-kind-id="${hit.id}"]`);
-      if (box) box.checked = true;
+      if (box instanceof HTMLInputElement) box.checked = true;
       return hit.id;
     }
     return null;

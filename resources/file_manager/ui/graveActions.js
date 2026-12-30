@@ -25,7 +25,7 @@ export const setEmptyDelay = (ms) => {
 };
 
 /** Asks for a folder by typing its location. Resolves the full path, or null when cancelled. */
-export function askFolder({ title, label, hint }) {
+export function askFolder({ title, label, hint = undefined }) {
   return promptBox({
     title,
     label,
@@ -112,7 +112,7 @@ async function changed({ bin = false } = {}) {
  * The whole "Restore" experience for `ids`: checks first, asks what to do about a missing folder or a name that is
  * already taken, then restores and offers Undo. Resolves true when something was done, false when it was cancelled.
  */
-export async function restoreIds(ids, { to } = {}) {
+export async function restoreIds(ids, { to = undefined } = {}) {
   let check;
   try {
     check = await call("grave/check", { ids, to });

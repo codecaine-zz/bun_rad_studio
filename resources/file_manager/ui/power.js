@@ -444,7 +444,7 @@ export function registerLazyPowerTab({
   label,
   icon,
   tip,
-  group,
+  group = undefined,
   css = [],
   load,
 }) {

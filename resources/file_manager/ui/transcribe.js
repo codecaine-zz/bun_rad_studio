@@ -427,6 +427,7 @@ function mountTranscribeStudio(root) {
   let recAnalyser = null;
   let recSource = null;
   let recRafId = 0;
+  /** @type {ReturnType<typeof setInterval> | number} */
   let recTimerId = 0;
   let recStartMs = 0;
   let recMimeType = "";
@@ -1279,7 +1280,9 @@ function mountTranscribeStudio(root) {
     ++formatSeq;
     renderResults();
     if (focusTab) {
-      resultsTabsEl.querySelector(`#transcribe-result-tab-${idx}`)?.focus?.();
+      /** @type {HTMLElement | null} */ (
+        resultsTabsEl.querySelector(`#transcribe-result-tab-${idx}`)
+      )?.focus?.();
     }
   }
 
@@ -2000,7 +2003,8 @@ function mountTranscribeStudio(root) {
 
       // Optional WebAudio live level meter
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const Ctx =
+          window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
         if (Ctx) {
           recAudioCtx = new Ctx();
           recSource = recAudioCtx.createMediaStreamSource(recStream);

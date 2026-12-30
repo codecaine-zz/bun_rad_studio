@@ -3139,11 +3139,47 @@ button.crumb-sep:hover {
 .view-icons .c-icon.has-thumb {
   color: transparent;
 }
-.view-icons .c-icon.has-thumb > :not(.fm-icon-thumb) {
+.view-icons .c-icon.has-thumb > :not(.fm-icon-thumb):not(.fm-icon-thumb-badge) {
   opacity: 0;
 }
-.view-icons .c-icon.has-thumb .fm-icon-thumb {
+.view-icons .c-icon.has-thumb .fm-icon-thumb,
+.view-icons .c-icon.has-thumb .fm-icon-thumb-badge {
   opacity: 1;
+}
+.fm-video-thumb-badge {
+  position: absolute;
+  right: 0.16rem;
+  bottom: 0.16rem;
+  padding: 0.12rem 0.28rem;
+  border-radius: 0.28rem;
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  font: 0.56rem/1 sans-serif;
+  opacity: 0;
+  pointer-events: none;
+}
+.fm-font-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08rem;
+  background: var(--surface-elevated, var(--card));
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.fm-font-thumb-glyph {
+  font-size: 1.45rem;
+  line-height: 1.05;
+}
+.fm-font-thumb-tag {
+  font:
+    700 0.5rem/1 ui-monospace,
+    monospace;
+  padding: 0.12rem 0.26rem;
+  border-radius: 0.22rem;
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  color: var(--accent);
 }
 @media (prefers-reduced-motion: reduce) {
   .view-icons .c-icon .fm-icon-thumb {

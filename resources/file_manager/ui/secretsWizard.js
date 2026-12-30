@@ -39,6 +39,7 @@ export function renderWizard(host) {
     el?.setAttribute("autocomplete", "off");
   const verdict = h("p", { class: "sx-hint", role: "status" }, "");
   let keyFile = "";
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let checkTimer = 0;
   let passOk = false;
   let lastTyped = "";

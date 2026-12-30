@@ -104,13 +104,23 @@ export function createPopup(box, ta, id) {
     get items() {
       return items;
     },
-    /** Draws the list (keeping the highlighted row where it was when `keep` is true). */
+    /**
+     * Draws the list (keeping the highlighted row where it was when `keep` is true).
+     * @param {any[]} next
+     * @param {any} rect
+     * @param {{ keep?: boolean, onPick?: (index: number) => void }} [opts]
+     */
     show(next, rect, { keep = false, onPick } = {}) {
       items = next;
       selected = keep ? Math.min(selected, items.length - 1) : 0;
       list.onmousedown = (e) => e.preventDefault();
       list.onclick = (e) => {
-        const row = e.target.closest?.("[role=option]");
+        const row =
+          e.target instanceof Element
+            ? /** @type {HTMLElement | null} */ (
+                e.target.closest("[role=option]")
+              )
+            : null;
         if (row) onPick?.(Number(row.dataset.index));
       };
       list.hidden = false;

@@ -153,7 +153,7 @@ export async function healthDialog() {
         { role: "status" },
         `Checked ${plural(report.checked, "password")} on this computer. ${problems.length ? "These need attention:" : "Nothing needs attention. 🎉"}`,
       ),
-      problems,
+      ...problems,
       h(
         "section",
         { class: "sx-section", "aria-label": "Breach check" },

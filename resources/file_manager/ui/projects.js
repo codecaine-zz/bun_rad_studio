@@ -378,8 +378,10 @@ async function editProject(project, seed) {
     ],
     initialFocus: name,
   });
-  const saveButton = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-    b.classList.contains("primary"),
+  const saveButton = /** @type {HTMLButtonElement | undefined} */ (
+    [...dlg.el.querySelectorAll(".btn")].find((b) =>
+      b.classList.contains("primary"),
+    )
   );
   return await new Promise((resolve) => {
     saveButton.addEventListener(
@@ -573,8 +575,10 @@ async function importProject() {
     ],
     initialFocus: box,
   });
-  const go = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-    b.classList.contains("primary"),
+  const go = /** @type {HTMLButtonElement | undefined} */ (
+    [...dlg.el.querySelectorAll(".btn")].find((b) =>
+      b.classList.contains("primary"),
+    )
   );
   return await new Promise((resolve) => {
     go.addEventListener(

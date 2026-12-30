@@ -12,6 +12,7 @@ import { on, state } from "./state.js";
 const POLL_EVERY = 10;
 const PING_EVERY_MS = 20_000;
 let pill = null;
+/** @type {ReturnType<typeof setInterval> | number} */
 let tick = 0;
 let left = null;
 let ticks = 0;

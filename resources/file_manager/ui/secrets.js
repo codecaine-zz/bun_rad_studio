@@ -366,7 +366,10 @@ registerPowerTab({
       if (!s.exists) renderWizard(screen);
       else if (s.locked) cleanup = renderUnlock(screen, s);
       else cleanup = renderMain();
-      if (canFocus()) screen.querySelector(".sx-title")?.focus?.();
+      if (canFocus()) {
+        const title = screen.querySelector(".sx-title");
+        if (title instanceof HTMLElement) title.focus();
+      }
     }
 
     on("secrets-status", () => {

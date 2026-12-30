@@ -154,7 +154,9 @@ export function createDupes(env) {
   );
 
   function paint() {
-    for (const box of out.querySelectorAll("input[data-path]"))
+    for (const box of /** @type {NodeListOf<HTMLInputElement>} */ (
+      out.querySelectorAll("input[data-path]")
+    ))
       box.checked = picked.has(box.dataset.path);
     cleanBtn.disabled = picked.size === 0;
     pickedNote.textContent = picked.size

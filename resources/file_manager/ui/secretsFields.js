@@ -158,6 +158,7 @@ export function secretField({
     "Reveal",
   );
   let shown = false;
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let timer = 0;
   let ticket = 0;
 
@@ -237,7 +238,9 @@ export function totpField({
     "Show code",
   );
   let shown = false;
+  /** @type {ReturnType<typeof setInterval> | number} */
   let tick = 0;
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let hideTimer = 0;
   let left = 0;
   let period = 30;

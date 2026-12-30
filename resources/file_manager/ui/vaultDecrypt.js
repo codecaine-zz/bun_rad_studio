@@ -272,7 +272,9 @@ export function openDecryptDialog(entries) {
       h("div", { class: "dialog-buttons" }, buttons),
     );
     announce(summaryText(task, "decrypt"));
-    root.querySelector(".btn.primary")?.focus();
+    /** @type {HTMLElement | null} */ (
+      root.querySelector(".btn.primary")
+    )?.focus();
   }
 
   dlg.result.then(() => {

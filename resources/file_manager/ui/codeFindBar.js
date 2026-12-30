@@ -191,7 +191,7 @@ export function createFindBar({ getEditor, toast, onClose }) {
       bar.contains(prevFocus) &&
       document.activeElement !== prevFocus
     ) {
-      prevFocus.focus({ preventScroll: true });
+      /** @type {HTMLElement} */ (prevFocus).focus({ preventScroll: true });
     }
     mark();
   }

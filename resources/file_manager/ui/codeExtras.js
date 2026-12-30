@@ -2423,6 +2423,11 @@ export function editAllOccurrences(text, start, end, replacement) {
 
 /**
  * Adds `prefix` and/or `suffix` to every line in the selection (or the current line when nothing is selected).
+ * @param {string} text
+ * @param {number} start
+ * @param {number} end
+ * @param {string | { prefix?: string, suffix?: string, skipEmpty?: boolean } | null} [prefixOrOpts]
+ * @param {string} [maybeSuffix]
  */
 export function addLinePrefixSuffix(
   text,
@@ -2431,12 +2436,13 @@ export function addLinePrefixSuffix(
   prefixOrOpts = "",
   maybeSuffix = "",
 ) {
-  const isObj = typeof prefixOrOpts === "object" && prefixOrOpts !== null;
-  const pre = String(
-    isObj ? (prefixOrOpts.prefix ?? "") : (prefixOrOpts ?? ""),
-  );
-  const suf = String(isObj ? (prefixOrOpts.suffix ?? "") : (maybeSuffix ?? ""));
-  const skipEmpty = isObj ? Boolean(prefixOrOpts.skipEmpty) : false;
+  const opts =
+    typeof prefixOrOpts === "object" && prefixOrOpts !== null
+      ? prefixOrOpts
+      : null;
+  const pre = String(opts ? (opts.prefix ?? "") : (prefixOrOpts ?? ""));
+  const suf = String(opts ? (opts.suffix ?? "") : (maybeSuffix ?? ""));
+  const skipEmpty = opts ? Boolean(opts.skipEmpty) : false;
   if (!pre && !suf) return { message: "No prefix or suffix given." };
   const ls = lineStart(text, start);
   const le = lineEnd(

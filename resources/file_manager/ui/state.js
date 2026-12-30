@@ -64,7 +64,7 @@ export const state = {
   workspace: "files",
   powerOpen: false,
 
-  /** Where we are: { kind: "folder", path } or { kind: "trash" }. */
+  /** @type {{ kind: string, path?: string }} */
   location: { kind: "folder", path: "" },
   entries: [],
   total: 0,

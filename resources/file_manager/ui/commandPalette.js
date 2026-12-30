@@ -1652,7 +1652,7 @@ export function openCommandPalette(initialQuery = "") {
 }
 
 export function wireCommandPalette() {
-  const btn = $("#viewbar-palette");
+  const btn = /** @type {HTMLElement | null} */ ($("#viewbar-palette"));
   const syncTitle = () => {
     if (btn)
       btn.title = `Open the Command Palette & Quick Jump${hintOf("app.commandPalette")}`;

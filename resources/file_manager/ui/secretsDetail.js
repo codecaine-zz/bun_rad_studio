@@ -37,6 +37,7 @@ function notesSection(id, length, scope) {
     `Show notes (${length.toLocaleString("en-US")} characters)`,
   );
   let shown = false;
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let timer = 0;
   let ticket = 0;
   function hide() {

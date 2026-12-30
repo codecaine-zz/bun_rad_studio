@@ -184,7 +184,7 @@ export const menuIsOpen = () =>
 /**
  * A short message at the bottom. `action` adds a button (like Undo). Errors stay a little longer.
  * @param {string} message
- * @param {{ kind?: "info" | "success" | "error", action?: { label: string, run: () => void } | null, timeout?: number }} [options]
+ * @param {{ kind?: "info" | "success" | "ok" | "error", action?: { label: string, run: () => void } | null, timeout?: number }} [options]
  */
 export function toast(message, { kind = "info", action = null, timeout } = {}) {
   if (typeof document === "undefined") return; // a request that finished after the page was torn down

@@ -8,7 +8,7 @@ let active = 0;
 
 /**
  * Opens a modal dialog.
- * @param {{ title: string, body?: Node | Node[], buttons?: Array<{ label: string, value?: any, primary?: boolean, danger?: boolean, disabled?: boolean }>, wide?: boolean, initialFocus?: HTMLElement | null, describe?: string }} options
+ * @param {{ title: string, body?: Node | Node[], buttons?: Array<{ label: string, value?: any, primary?: boolean, danger?: boolean, disabled?: boolean, tip?: string }>, wide?: boolean, initialFocus?: HTMLElement | null, describe?: string }} options
  * @returns {{ el: HTMLElement, result: Promise<any>, close: (value?: any) => void, setDisabled: (value: any, disabled: boolean) => void, setError: (message: string) => void }}
  */
 export function openDialog({

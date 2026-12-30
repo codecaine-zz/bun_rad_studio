@@ -1856,6 +1856,7 @@ async function runBionicStreamChat() {
 
     let pendingReasoning = false;
     let pendingAnswer = false;
+    /** @type {ReturnType<typeof setTimeout> | number} */
     let streamFrameId = 0;
     const scheduleFrame =
       typeof requestAnimationFrame === "function"

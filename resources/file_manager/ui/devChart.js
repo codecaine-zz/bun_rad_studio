@@ -50,6 +50,8 @@ export function barCell(part, whole, label) {
 /**
  * A stacked bar of language shares. items: [{ name, value }] (largest first). Small ones are merged into "Other".
  * Returns { svg, legend } where legend is a list of what each color is, with the percentage.
+ * @param {any[]} items
+ * @param {{ max?: number, unit?: string, describe?: (item: any, share: number) => string }} [opts]
  */
 export function shareBar(items, { max = 9, unit = "lines", describe } = {}) {
   const total = items.reduce((n, i) => n + i.value, 0);

@@ -170,6 +170,7 @@ export function parentOf(path, sep) {
 export function splitPath(path, sep) {
   if (sep === "/") {
     const parts = path.split("/").filter(Boolean);
+    /** @type {Array<{ name: string, path: string, root?: boolean, ellipsis?: boolean }>} */
     const out = [{ name: "Computer", path: "/", root: true }];
     let acc = "";
     for (const p of parts) {
@@ -190,6 +191,7 @@ export function splitPath(path, sep) {
     root = { name: drive[1], path: `${drive[1]}\\`, root: true };
     rest = path.slice(drive[0].length);
   }
+  /** @type {Array<{ name: string, path: string, root?: boolean, ellipsis?: boolean }>} */
   const out = [root];
   let acc = root.path.replace(/\\$/, "");
   for (const p of rest.split("\\").filter(Boolean)) {

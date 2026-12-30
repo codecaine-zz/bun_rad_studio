@@ -122,8 +122,10 @@ export async function showEngineSettings(engine) {
       { label: "Save", value: "save", primary: true },
     ],
   });
-  const save = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-    b.classList.contains("primary"),
+  const save = /** @type {HTMLButtonElement | undefined} */ (
+    [...dlg.el.querySelectorAll(".btn")].find((b) =>
+      b.classList.contains("primary"),
+    )
   );
   return await new Promise((resolve) => {
     save.addEventListener(

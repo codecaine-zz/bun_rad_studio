@@ -124,7 +124,9 @@ export function renderChooser({
     onkeydown: (e) => {
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        list.querySelector(".cv-main:not(:disabled)")?.focus();
+        /** @type {HTMLElement | null} */ (
+          list.querySelector(".cv-main:not(:disabled)")
+        )?.focus();
       }
     },
   });
@@ -157,7 +159,10 @@ export function renderChooser({
 
   function draw() {
     for (const c of chips.children)
-      c.setAttribute("aria-pressed", String(c.dataset.group === group));
+      c.setAttribute(
+        "aria-pressed",
+        String(/** @type {HTMLElement} */ (c).dataset.group === group),
+      );
     const found = searchActions(data.actions, query, group);
     count.textContent = found.length
       ? `${plural(found.length, "thing")} you can make`
@@ -198,8 +203,12 @@ export function renderChooser({
   }
   list.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    const items = [...list.querySelectorAll(".cv-main:not(:disabled)")];
-    const i = items.indexOf(document.activeElement);
+    const items = /** @type {HTMLElement[]} */ ([
+      ...list.querySelectorAll(".cv-main:not(:disabled)"),
+    ]);
+    const i = items.indexOf(
+      /** @type {HTMLElement} */ (document.activeElement),
+    );
     if (i < 0) return;
     e.preventDefault();
     if (e.key === "ArrowUp" && i === 0) search.focus();

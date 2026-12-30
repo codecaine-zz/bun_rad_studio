@@ -74,6 +74,7 @@ export function createFiles(env) {
     language = select.value;
     load(false);
   });
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let timer = 0;
   filter.addEventListener("input", () => {
     clearTimeout(timer);

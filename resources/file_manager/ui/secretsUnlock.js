@@ -10,6 +10,7 @@ import { errorText, fullPath, setStatus } from "./secretsState.js";
 import { state } from "./state.js";
 
 export function renderUnlock(host, status) {
+  /** @type {ReturnType<typeof setInterval> | number} */
   let waitTimer = 0;
   let waitUntil = clock.now() + (status.waitMs ?? 0);
   const message = h("p", {

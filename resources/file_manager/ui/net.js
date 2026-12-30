@@ -24,6 +24,7 @@ function mount(root) {
     hidden: false,
     folderTouched: false,
     wake: null,
+    /** @type {ReturnType<typeof setTimeout> | number} */
     timer: 0,
     paintKey: "",
   };
@@ -253,7 +254,8 @@ function mount(root) {
         if (done.kind === "scan") {
           S.lastScan = done;
           S.scanId = done.id;
-          ui.format.querySelector('option[value="csv"]').disabled = false;
+          const csvOpt = ui.format.querySelector('option[value="csv"]');
+          if (csvOpt instanceof HTMLOptionElement) csvOpt.disabled = false;
         }
         announce(done.summary || "Finished");
         toast(done.summary || "Finished.", {
@@ -420,7 +422,8 @@ function mount(root) {
     S.lastScan = null;
     S.scanId = null;
     ui.format.value = "text";
-    ui.format.querySelector('option[value="csv"]').disabled = true;
+    const csvOpt = ui.format.querySelector('option[value="csv"]');
+    if (csvOpt instanceof HTMLOptionElement) csvOpt.disabled = true;
     show(view.renderWelcome([], null), "welcome");
     log("info", "Cleared.");
   }

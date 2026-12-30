@@ -47,8 +47,10 @@ export async function showPasteUrl() {
     describe: "Paste a connection address to fill in the connection form.",
     initialFocus: input,
   });
-  const go = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-    b.classList.contains("primary"),
+  const go = /** @type {HTMLButtonElement | undefined} */ (
+    [...dlg.el.querySelectorAll(".btn")].find((b) =>
+      b.classList.contains("primary"),
+    )
   );
   const parsed = await new Promise((resolve) => {
     go.addEventListener(
@@ -120,7 +122,10 @@ function cardList(box, actions) {
   return draw;
 }
 
-/** "Import from environment": every connection found, with a preview; each is saved only when its button is pressed. */
+/**
+ * "Import from environment": every connection found, with a preview; each is saved only when its button is pressed.
+ * @param {{ chooseFile?: any }} [opts]
+ */
 export async function showEnvImport({ chooseFile } = {}) {
   const box = h("div", { class: "db-cards", "aria-live": "polite" });
   const files = h("p", { class: "pw-hint" });

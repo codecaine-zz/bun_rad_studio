@@ -48,7 +48,9 @@ export async function copyToClipboard(
     document.body &&
     typeof document.execCommand === "function"
   ) {
-    const prevFocus = document.activeElement;
+    const prevFocus = /** @type {HTMLElement | null} */ (
+      document.activeElement
+    );
     const ta = document.createElement("textarea");
     ta.value = text;
     ta.setAttribute("readonly", "");
@@ -136,7 +138,7 @@ function domPasteFallback() {
   ) {
     return null;
   }
-  const prevFocus = document.activeElement;
+  const prevFocus = /** @type {HTMLElement | null} */ (document.activeElement);
   const ta = document.createElement("textarea");
   Object.assign(ta.style, {
     position: "fixed",

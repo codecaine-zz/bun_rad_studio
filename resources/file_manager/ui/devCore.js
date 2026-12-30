@@ -141,7 +141,12 @@ export function linkButton(text, title, onclick) {
  * columns: [{ key, label, num?, sort?: boolean, title? }]. Call render(rows, sort) with rows = [{ cells: [Node|string], onclick?, ondblclick?, key?, selected? }].
  * onSort(key, dir) is called when a sortable header is pressed; the owner re-renders with the new sort.
  */
-export function createTable({ caption, columns, onSort, className = "" }) {
+export function createTable({
+  caption,
+  columns,
+  onSort = undefined,
+  className = "",
+}) {
   const head = h("tr", {});
   const body = h("tbody", {});
   const table = h(
@@ -228,7 +233,8 @@ export function createTable({ caption, columns, onSort, className = "" }) {
           tr.addEventListener("click", (e) => {
             if (
               e.target !== tr &&
-              e.target?.closest?.("button, a, input, select, label")
+              e.target instanceof Element &&
+              e.target.closest("button, a, input, select, label")
             )
               return;
             r.onclick(tr);

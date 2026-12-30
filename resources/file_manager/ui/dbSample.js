@@ -202,8 +202,10 @@ export async function showSampleDialog() {
       "Choose a sample database, how much data, and where to create the SQLite file.",
     initialFocus: list.querySelector("input:checked") ?? search,
   });
-  const go = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-    b.classList.contains("primary"),
+  const go = /** @type {HTMLButtonElement | undefined} */ (
+    [...dlg.el.querySelectorAll(".btn")].find((b) =>
+      b.classList.contains("primary"),
+    )
   );
   return await new Promise((resolve) => {
     go.addEventListener(

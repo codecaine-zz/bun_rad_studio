@@ -325,7 +325,10 @@ function mount(root) {
     renderStrip();
     renderBanner(found);
     renderDetectSettings(detectBox);
-    if (hadFocus) listBox.querySelector(".db-row.selected")?.focus();
+    if (hadFocus)
+      /** @type {HTMLElement | null} */ (
+        listBox.querySelector(".db-row.selected")
+      )?.focus();
   }
 
   on("db-overview", () => visible && renderAll());
@@ -334,7 +337,10 @@ function mount(root) {
     const hadFocus = listBox.contains(document.activeElement);
     drawList();
     renderDetail(detail);
-    if (hadFocus) listBox.querySelector(".db-row.selected")?.focus();
+    if (hadFocus)
+      /** @type {HTMLElement | null} */ (
+        listBox.querySelector(".db-row.selected")
+      )?.focus();
   });
   on("db-detect", () => visible && renderBanner(found));
   on("db-studios", () => {
@@ -387,9 +393,9 @@ function mount(root) {
           ".modal-backdrop, #terminal-panel, #power-filter, #power-tabs",
         )
       )
-        listBox
-          .querySelector(".db-row[tabindex='0']")
-          ?.focus({ preventScroll: true });
+        /** @type {HTMLElement | null} */ (
+          listBox.querySelector(".db-row[tabindex='0']")
+        )?.focus({ preventScroll: true });
     },
     hide() {
       visible = false;

@@ -4,7 +4,9 @@ import { showMenu, toast } from "./menus.js";
 import { state } from "./state.js";
 
 export function wireTerminalClipboard(term, host) {
-  const copyButton = $("#terminal-copy");
+  const copyButton = /** @type {HTMLButtonElement | null} */ (
+    $("#terminal-copy")
+  );
   const paintSelection = () => {
     if (copyButton) copyButton.disabled = !term.hasSelection();
   };
@@ -211,7 +213,7 @@ export function wireTerminalClipboard(term, host) {
         if (e.defaultPrevented || handledEvents.has(e)) return;
         if (!panel || panel.hidden) return;
         if (document.querySelector?.(".modal-backdrop, .menu")) return;
-        const target = e.target;
+        const target = /** @type {Element | null} */ (e.target);
         const active = document.activeElement;
         if (isExternalEditable(target) || isExternalEditable(active)) return;
         const expanded =

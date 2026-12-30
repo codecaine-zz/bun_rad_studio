@@ -182,8 +182,10 @@ export function buildToolkit({ view, getTarget, getToken, openLink }) {
       ],
       initialFocus: name,
     });
-    const ok = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-      b.classList.contains("primary"),
+    const ok = /** @type {HTMLButtonElement | undefined} */ (
+      [...dlg.el.querySelectorAll(".btn")].find((b) =>
+        b.classList.contains("primary"),
+      )
     );
     ok.addEventListener(
       "click",

@@ -11,6 +11,7 @@ export const POLL_MS = 3000;
 /** @type {{ info: null | { php: any, max: number, lanAddress: string | null, firstPorts: { static: number, php: number } }, servers: any[], error: string }} */
 export const store = { info: null, servers: [], error: "" };
 
+/** @type {ReturnType<typeof setInterval> | number} */
 let timer = 0;
 let tabVisible = false;
 let inflight = null;

@@ -37,6 +37,7 @@ const STATE_ICON = {
 };
 
 let area = null;
+/** @type {ReturnType<typeof setInterval> | number} */
 let timer = 0;
 let activeId = null;
 let expanded = false;
@@ -110,7 +111,10 @@ function ensureEscapeListener() {
     window.addEventListener("message", (e) => {
       if (e.data && typeof e.data === "object" && e.data.fmRequestTheme) {
         try {
-          e.source?.postMessage?.({ fmTheme: currentThemePayload() }, "*");
+          /** @type {any} */ (e.source)?.postMessage?.(
+            { fmTheme: currentThemePayload() },
+            "*",
+          );
         } catch {
           /* ignore */
         }

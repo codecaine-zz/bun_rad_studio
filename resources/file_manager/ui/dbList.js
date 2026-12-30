@@ -155,8 +155,12 @@ export function renderList(box, { filter = "", open, shortcut }) {
     list.append(group);
   });
   list.addEventListener("keydown", (e) => {
-    const rows = [...list.querySelectorAll(".db-row")];
-    const at = rows.indexOf(document.activeElement);
+    const rows = /** @type {HTMLElement[]} */ ([
+      ...list.querySelectorAll(".db-row"),
+    ]);
+    const at = rows.indexOf(
+      /** @type {HTMLElement} */ (document.activeElement),
+    );
     let next = -1;
     if (e.key === "ArrowDown") next = Math.min(rows.length - 1, at + 1);
     else if (e.key === "ArrowUp") next = Math.max(0, at - 1);

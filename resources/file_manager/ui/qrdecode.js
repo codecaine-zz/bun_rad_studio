@@ -200,12 +200,15 @@ export function parseSegments(data, version) {
       continue;
     }
     const bytes = [...p.bytes];
+    let next;
     while (
       i + 1 < pieces.length &&
-      typeof pieces[i + 1] !== "string" &&
-      pieces[i + 1].label === p.label
-    )
-      bytes.push(...pieces[++i].bytes);
+      typeof (next = pieces[i + 1]) !== "string" &&
+      next.label === p.label
+    ) {
+      i++;
+      bytes.push(...next.bytes);
+    }
     const d = decodeBytes(bytes, p.label);
     text += d.text;
     binary ||= d.binary;
@@ -730,6 +733,7 @@ function findAlignment(
   const y0 = Math.max(0, Math.floor(ey - reach));
   const y1 = Math.min(height - 1, Math.ceil(ey + reach));
   const near = (a, b) => Math.abs(a - b) < mod * 0.6;
+  /** @type {{ x: number, y: number, d: number } | null} */
   let best = null;
   const consider = (cx, cy) => {
     const d = Math.hypot(cx - ex, cy - ey);

@@ -1,0 +1,49 @@
+/* Lazy-loaded Quick Look font glyph map inspector styles (loaded on demand when previewing a font). */
+.ql-font-glyph-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+.ql-font-glyph-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.ql-font-glyph-status {
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+.ql-font-glyph-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
+  gap: 0.3rem;
+}
+.ql-font-glyph-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-elevated, var(--card));
+  color: var(--text);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 110ms ease,
+    border-color 110ms ease,
+    color 110ms ease;
+}
+.ql-font-glyph-btn:hover,
+.ql-font-glyph-btn:focus-visible {
+  background: var(--accent-soft, var(--hover));
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}

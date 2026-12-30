@@ -199,6 +199,7 @@ export function favoriteMenuItems(path) {
 export function showFavoritesMenu(anchor) {
   const favs = state.settings.favorites;
   const path = here();
+  /** @type {Array<{ label?: string, icon?: string, action?: () => any, disabled?: boolean, separator?: boolean }>} */
   const items = favs.map((p) => ({
     label: favoriteName(p),
     icon: "⭐",

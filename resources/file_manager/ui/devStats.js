@@ -184,7 +184,9 @@ export function createStats(env) {
     } catch {
       return;
     }
-    const tokei = engine.querySelector('option[value="tokei"]');
+    const tokei = /** @type {HTMLOptionElement | null} */ (
+      engine.querySelector('option[value="tokei"]')
+    );
     if (!meta.tokei.installed) {
       tokei.disabled = true;
       tokei.textContent = "tokei (not installed)";
@@ -297,7 +299,7 @@ export function createStats(env) {
       );
     note.textContent = bits.join(" ");
     files.setResult(result);
-    snaps.setResult(result);
+    /** @type {{ setResult: (r?: any) => void }} */ (snaps).setResult(result);
     status.set(
       partial
         ? "Stopped. The numbers below are what was counted so far."

@@ -80,7 +80,9 @@ import {
   MEDIA_MIME,
   fileResponse,
   imagePreviewFor,
+  isVideoThumbName,
   thumbnailFor,
+  videoThumbnailFor,
 } from "./fmQuickLook";
 import { clearHistory, loadHistory } from "./fmOpHistory";
 import {
@@ -1678,9 +1680,12 @@ export function startFileManagerServer(options: FileManagerServerOptions = {}) {
               }),
             });
           }
-          // A picture of a document that only the system's Quick Look can draw (macOS).
+          // A picture of a document that only the system's Quick Look can draw (macOS), or a disk-cached video poster frame.
           if (thumb) {
             const png =
+              (isVideoThumbName(name)
+                ? await videoThumbnailFor(ctx, file)
+                : null) ??
               (await thumbnailFor(ctx, file)) ??
               (isImage ? await imagePreviewFor(ctx, file) : null);
             if (!png)

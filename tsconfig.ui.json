@@ -9,5 +9,8 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "skipLibCheck": true
   },
-  "include": ["resources/file_manager/ui/**/*.js"]
+  "include": [
+    "resources/file_manager/ui/**/*.js",
+    "resources/file_manager/ui/**/*.d.ts"
+  ]
 }

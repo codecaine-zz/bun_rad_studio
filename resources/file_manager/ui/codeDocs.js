@@ -123,6 +123,7 @@ export function createDocs() {
     recents: [],
     bookmarks: {},
   };
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let persistTimer = 0;
   const reading = new Map();
 

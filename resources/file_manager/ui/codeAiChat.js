@@ -1807,6 +1807,7 @@ export function createCodeAiChat(ctx) {
       typeof cancelAnimationFrame === "function"
         ? cancelAnimationFrame
         : clearTimeout;
+    /** @type {ReturnType<typeof setTimeout> | number} */
     let streamFrameId = 0;
     const flushStreamRender = () => {
       if (streamFrameId) {
@@ -2593,6 +2594,8 @@ export function createCodeAiChat(ctx) {
       return state.messages;
     },
   };
-  root._aiChatController = controller;
+  /** @type {HTMLElement & { _aiChatController?: typeof controller }} */ (
+    root
+  )._aiChatController = controller;
   return controller;
 }

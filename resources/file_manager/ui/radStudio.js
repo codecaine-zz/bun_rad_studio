@@ -490,6 +490,7 @@ function mount(root) {
 
   function switchTab(id) {
     activeTab = id;
+    /** @type {Array<[string, HTMLElement, HTMLElement]>} */
     const map = [
       ["scaffold", tabScaffold, panelScaffold],
       ["modules", tabModules, panelModules],

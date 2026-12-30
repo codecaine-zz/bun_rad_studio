@@ -371,9 +371,9 @@ async function previewFor(entry, mine) {
 }
 
 export async function renderInfo() {
-  const panel = $("#info");
+  const panel = /** @type {HTMLElement} */ ($("#info"));
   panel.hidden = !state.settings.showInfoPanel;
-  const appEl = $("#app");
+  const appEl = /** @type {HTMLElement | null} */ ($("#app"));
   const ws = appEl?.dataset?.workspace;
   if (
     panel.hidden ||

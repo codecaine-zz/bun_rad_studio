@@ -225,7 +225,7 @@ async function whenFinished(id) {
  */
 export async function saveCopy({
   action,
-  path,
+  path = undefined,
   paths = [path],
   options,
   status,

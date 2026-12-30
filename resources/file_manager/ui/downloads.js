@@ -60,6 +60,7 @@ function mount(root) {
   };
   const rows = new Map();
   const lastState = new Map();
+  /** @type {ReturnType<typeof setInterval> | number} */
   let timer = 0;
   let visible = false;
   let polling = false;

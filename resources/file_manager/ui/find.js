@@ -32,6 +32,7 @@ registerPowerTab({
     let autoRoot = "";
     /** Live mode: the server watches the folder and counts changes; we ask for the count every few seconds. */
     let watch = null;
+    /** @type {ReturnType<typeof setInterval> | number} */
     let pollTimer = 0;
     let polling = false;
 

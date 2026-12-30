@@ -55,6 +55,7 @@ export function createGifViewer(entry) {
     h("p", { class: "ql-loading", role: "status" }, "Reading the GIF…"),
   );
   let alive = true;
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let timer = 0;
   const stopTimer = () => {
     clearTimeout(timer);
@@ -63,6 +64,16 @@ export function createGifViewer(entry) {
   const reduced =
     typeof matchMedia === "function" &&
     matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const api = {
+    root,
+    ready: /** @type {Promise<any>} */ (null),
+    handleKey: /** @type {(e: any) => boolean} */ (() => false),
+    destroy() {
+      alive = false;
+      stopTimer();
+    },
+  };
 
   const ready = (async () => {
     if (entry.size > MAX_GIF_BYTES)
@@ -389,14 +400,6 @@ export function createGifViewer(entry) {
     };
   })();
 
-  const api = {
-    root,
-    ready,
-    handleKey: () => false,
-    destroy() {
-      alive = false;
-      stopTimer();
-    },
-  };
+  api.ready = ready;
   return api;
 }

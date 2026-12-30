@@ -108,6 +108,7 @@ function appendTokens(row, tokens, decos, showWs) {
  * onBookmark(line) when a line number in the gutter is clicked, onScroll({ scrollTop, scrollHeight, clientHeight, topLine }),
  * and onKey(event) which sees every key first and returns true when dealt with.
  * The element to put on the page is `editor.el`.
+ * @param {{ onChange?: () => void, onSelect?: (sel: any) => void, onClip?: (text: string, type?: string) => void, onKey?: (e: KeyboardEvent) => any, onBookmark?: ((line: number) => void) | null, onScroll?: ((info: any) => void) | null }} [opts]
  */
 export function createEditor({
   onChange = () => {},
@@ -341,7 +342,12 @@ export function createEditor({
 
   gutter.addEventListener("mousedown", (e) => {
     if (e.button !== 0 || o.wrap || !o.lineNumbers) return;
-    const foldEl = e.target?.closest?.("[data-fold-line]");
+    const foldEl =
+      e.target instanceof Element
+        ? /** @type {HTMLElement | null} */ (
+            e.target.closest("[data-fold-line]")
+          )
+        : null;
     if (foldEl) {
       e.preventDefault();
       e.stopPropagation();

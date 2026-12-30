@@ -227,9 +227,13 @@ function writeBootPaletteCache(payload) {
     localStorage.setItem(
       BOOT_PALETTE_CACHE_KEY,
       JSON.stringify({
+        complete: true,
         key: payload.palette,
+        name: typeof payload.name === "string" ? payload.name : "",
         scheme: payload.scheme === "light" ? "light" : "dark",
         vars: payload.vars || {},
+        effects: payload.effects || null,
+        needsJsRuntime: Boolean(payload.needsJsRuntime),
       }),
     );
   } catch {
@@ -261,6 +265,7 @@ function paintCachedPalette(cached) {
   if (typeof document === "undefined" || !document.documentElement) return;
   enableThemeEffectsCss();
   const root = document.documentElement;
+  clearBootEffects();
   for (const name of bootAppliedVars) root.style.removeProperty(`--${name}`);
   bootAppliedVars = Object.keys(cached.vars);
   bootCurrentVars = { ...cached.vars };
@@ -272,6 +277,43 @@ function paintCachedPalette(cached) {
     root.dataset.theme = cached.scheme;
   }
   root.dataset.palette = cached.key;
+  if (
+    !state.settings?.themeFxOff &&
+    cached.effects &&
+    typeof cached.effects === "object"
+  ) {
+    const fxCss =
+      typeof cached.effects.css === "string" ? cached.effects.css : "";
+    const fxCustom =
+      typeof cached.effects.customCss === "string"
+        ? cached.effects.customCss
+        : "";
+    if ((fxCss || fxCustom) && document.head) {
+      const style = document.createElement("style");
+      style.id = "fm-theme-effects";
+      const nonce = /** @type {HTMLMetaElement | null} */ (
+        document.querySelector?.('meta[name="fm-nonce"]')
+      )?.content;
+      if (nonce) style.setAttribute("nonce", nonce);
+      style.textContent = `${fxCss ? `:root { ${fxCss} }` : ""}${fxCustom ? `${fxCss ? "\n" : ""}${fxCustom}` : ""}`;
+      document.head.append(style);
+    }
+    if (cached.effects.attrs && typeof cached.effects.attrs === "object") {
+      for (const [attrName, attrVal] of Object.entries(cached.effects.attrs)) {
+        if (typeof attrVal === "string") root.setAttribute(attrName, attrVal);
+      }
+    }
+    if (typeof cached.effects.tier === "string" && cached.effects.tier) {
+      root.setAttribute("data-fx-tier", cached.effects.tier);
+    }
+    if (
+      typeof cached.effects.fxMode === "string" &&
+      cached.effects.fxMode &&
+      cached.effects.fxMode !== "on"
+    ) {
+      root.setAttribute("data-fx", cached.effects.fxMode);
+    }
+  }
 }
 
 function lightSubStudioTokens(vars, isDark) {
@@ -493,6 +535,19 @@ export async function applyPalette(key) {
   const cached = readBootPaletteCache();
   if (cached && cached.key === resolvedKey) {
     paintCachedPalette(cached);
+    if (
+      cached.complete === true &&
+      !cached.needsJsRuntime &&
+      !needsFullImmersion(state.settings)
+    ) {
+      try {
+        applyAtmosphere();
+      } catch {
+        /* ignore optional atmosphere skip */
+      }
+      emit("theme-changed", currentThemePayload());
+      return typeof cached.name === "string" ? cached.name : "";
+    }
   }
   const mod = await loadThemesModule();
   const name = await mod.applyPalette(key);

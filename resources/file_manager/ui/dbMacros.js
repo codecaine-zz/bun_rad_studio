@@ -1078,12 +1078,14 @@ export async function showMacrosDialog(opts = {}) {
       ) {
         const collected = { ...extraParams };
         for (const promptName of res.promptsRequired) {
-          const val = await promptBox({
-            title: `Macro Parameter: ${promptName}`,
-            message: `Enter a value for [${promptName}]:`,
-            initial: safeStr(collected[promptName] ?? ""),
-            confirmLabel: "Continue Macro",
-          });
+          const val = await promptBox(
+            /** @type {any} */ ({
+              title: `Macro Parameter: ${promptName}`,
+              message: `Enter a value for [${promptName}]:`,
+              initial: safeStr(collected[promptName] ?? ""),
+              confirmLabel: "Continue Macro",
+            }),
+          );
           if (val === null) return;
           collected[promptName] = val;
         }

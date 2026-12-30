@@ -88,8 +88,8 @@ export function lineBox({
   value = "",
   placeholder = "",
   type = "text",
-  min,
-  max,
+  min = undefined,
+  max = undefined,
   width = "",
 }) {
   const id = nextId("line");
@@ -163,7 +163,7 @@ export function secretBox({ label, tip, placeholder = "", secrets }) {
 }
 
 /** A drop-down list with a visible label. `options` are [value, text] pairs. Returns { el, input }. */
-export function selectBox({ label, tip, options, value }) {
+export function selectBox({ label, tip, options, value = undefined }) {
   const id = nextId("select");
   const input = h(
     "select",
@@ -387,7 +387,10 @@ export function createLog() {
           ),
         ),
       );
-      while (body.rows.length > MAX_LOG) body.lastElementChild?.remove();
+      while (
+        /** @type {HTMLTableSectionElement} */ (body).rows.length > MAX_LOG
+      )
+        body.lastElementChild?.remove();
       table.hidden = false;
       empty.hidden = true;
     },

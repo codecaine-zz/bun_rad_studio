@@ -23,6 +23,7 @@ function createTool(root, info) {
   let watchers = [];
   let selectedId = null;
   let lastState = null;
+  /** @type {ReturnType<typeof setInterval> | number} */
   let timer = 0;
   let visible = false;
   let polling = false;
@@ -112,7 +113,7 @@ function createTool(root, info) {
     if (key === chipKey) return;
     chipKey = key;
     const focused = chips.contains(document.activeElement)
-      ? document.activeElement.dataset.id
+      ? /** @type {HTMLElement} */ (document.activeElement).dataset.id
       : null;
     chips.replaceChildren(
       ...watchers.map((w) => {
@@ -134,7 +135,10 @@ function createTool(root, info) {
         );
       }),
     );
-    if (focused) chips.querySelector(`[data-id="${focused}"]`)?.focus();
+    if (focused)
+      /** @type {HTMLElement | null} */ (
+        chips.querySelector(`[data-id="${focused}"]`)
+      )?.focus();
     noChips.hidden = watchers.length > 0;
     const active = watchers.filter((w) => w.state === "ACTIVE").length;
     form.setCanStart(

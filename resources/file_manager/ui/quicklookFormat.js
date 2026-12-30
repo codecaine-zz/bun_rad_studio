@@ -6,6 +6,7 @@ import { detectLanguage, languageInfo } from "./codeLang.js";
 import { extractSymbols, tokenizeText } from "./codeLogic.js";
 import { renderMarkdown } from "./codePreview.js";
 import { copyToClipboard, flashCopied } from "./copyclip.js";
+import { ensureStylesheet } from "./cssLoader.js";
 import { openInSqliteStudio } from "./dbFiles.js";
 import { h, iconFor } from "./dom.js";
 import { toast } from "./menus.js";
@@ -1902,6 +1903,41 @@ function renderFontQuickLook(entry, rich) {
     } catch {}
   }
 
+  void ensureStylesheet("/ui/quicklookFont.css");
+  const glyphChars = [
+    ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    ..."abcdefghijklmnopqrstuvwxyz",
+    ..."0123456789",
+    ..."!@#$%^&*()_+-=[]{};':\",./<>?",
+    ..."€£¥©®™±×÷≠≤≥éñüçßΩπ",
+  ];
+  const glyphStatus = h(
+    "span",
+    { class: "ql-font-glyph-status hint", "aria-live": "polite" },
+    "Click any glyph to copy",
+  );
+  const glyphButtons = glyphChars.map((ch) => {
+    const cp = ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+    return h(
+      "button",
+      {
+        type: "button",
+        class: "ql-font-glyph-btn",
+        title: `${ch} (U+${cp}) — click to copy`,
+        "aria-label": `Copy glyph ${ch} Unicode U+${cp}`,
+        style: { fontFamily: `"${fontFamilyId}", sans-serif` },
+        onclick: async () => {
+          const ok = await copyToClipboard(ch);
+          glyphStatus.textContent = ok
+            ? `Copied ${ch} (U+${cp})`
+            : `${ch} (U+${cp})`;
+          if (ok) toast(`Copied glyph ${ch} (U+${cp})`, { kind: "success" });
+        },
+      },
+      ch,
+    );
+  });
+
   return h(
     "div",
     { class: "ql-card ql-card-wide ql-fmt-wrap" },
@@ -1931,6 +1967,17 @@ function renderFontQuickLook(entry, rich) {
         h("div", {}, "0123456789 !@#$%^&*()_+-=[]{};':\",./<>?"),
       ),
       ...specimenLines,
+      h(
+        "section",
+        { class: "ql-font-glyph-section", "aria-label": "Glyph map inspector" },
+        h(
+          "div",
+          { class: "ql-font-glyph-head" },
+          h("strong", {}, "Glyph map"),
+          glyphStatus,
+        ),
+        h("div", { class: "ql-font-glyph-grid" }, ...glyphButtons),
+      ),
     ),
   );
 }

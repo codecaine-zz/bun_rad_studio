@@ -47,6 +47,27 @@ export const MEDIA_MIME: Record<string, string> = {
 };
 
 /** Files the system's Quick Look can draw a picture of but a web page cannot. */
+export const VIDEO_THUMB_EXTS = new Set([
+  "mp4",
+  "m4v",
+  "mov",
+  "webm",
+  "ogv",
+  "mkv",
+  "avi",
+  "wmv",
+  "flv",
+  "mpg",
+  "mpeg",
+  "3gp",
+  "ts",
+  "mts",
+]);
+
+/** Checks whether `name` has a supported video extension for poster-frame thumbnail generation. */
+export const isVideoThumbName = (name: string) =>
+  VIDEO_THUMB_EXTS.has(extensionOf(name));
+
 const THUMB_EXTS = new Set([
   "pdf",
   "doc",
@@ -109,10 +130,34 @@ export function thumbnailsAvailable(
 }
 
 const THUMB_SIZE = 1400;
+const VIDEO_THUMB_SIZE = 256;
 const THUMB_TIMEOUT_MS = 12_000;
+const VIDEO_THUMB_TIMEOUT_MS = 8_000;
 const MAX_CACHED = 60;
+const MAX_VIDEO_THUMBS = 200;
 const dirs = new WeakMap<object, string>();
 const running = new Map<string, Promise<string | null>>();
+
+async function videoThumbCacheDir(ctx: FmContext): Promise<string> {
+  const dir = nodePath.join(ctx.dataDir, "thumb-cache");
+  await fsp.mkdir(dir, { mode: 0o700, recursive: true });
+  return dir;
+}
+
+async function pruneDir(dir: string, limit: number): Promise<void> {
+  const names = (await fsp.readdir(dir)).filter((n) => n.endsWith(".png"));
+  if (names.length <= limit) return;
+  const withTime = await Promise.all(
+    names.map(async (n) => ({
+      n,
+      t:
+        (await fsp.stat(nodePath.join(dir, n)).catch(() => null))?.mtimeMs ?? 0,
+    })),
+  );
+  withTime.sort((a, b) => a.t - b.t);
+  for (const old of withTime.slice(0, names.length - limit))
+    await fsp.rm(nodePath.join(dir, old.n), { force: true });
+}
 
 async function cacheDir(ctx: FmContext): Promise<string> {
   let dir = dirs.get(ctx);
@@ -136,18 +181,7 @@ async function cacheDir(ctx: FmContext): Promise<string> {
 }
 
 async function prune(dir: string): Promise<void> {
-  const names = (await fsp.readdir(dir)).filter((n) => n.endsWith(".png"));
-  if (names.length <= MAX_CACHED) return;
-  const withTime = await Promise.all(
-    names.map(async (n) => ({
-      n,
-      t:
-        (await fsp.stat(nodePath.join(dir, n)).catch(() => null))?.mtimeMs ?? 0,
-    })),
-  );
-  withTime.sort((a, b) => a.t - b.t);
-  for (const old of withTime.slice(0, names.length - MAX_CACHED))
-    await fsp.rm(nodePath.join(dir, old.n), { force: true });
+  await pruneDir(dir, MAX_CACHED);
 }
 
 async function runTool(
@@ -357,6 +391,111 @@ export async function imagePreviewFor(
           if (made) {
             await fsp.rename(nodePath.join(work, made), target);
             await prune(dir).catch(() => {});
+            return target;
+          }
+        } finally {
+          await fsp.rm(work, { recursive: true, force: true }).catch(() => {});
+        }
+      }
+
+      return null;
+    } catch {
+      return null;
+    } finally {
+      await fsp.rm(tmpTarget, { force: true }).catch(() => {});
+      running.delete(target);
+    }
+  })();
+
+  running.set(target, job);
+  return job;
+}
+
+/**
+ * Extracts a persistent disk-cached poster-frame PNG thumbnail for a video file into `ctx.dataDir/thumb-cache/`.
+ * Uses `ffmpeg` (argv-only, no shell) across all OSes, retrying at `0s` for short clips, with macOS `qlmanage` fallback.
+ */
+export async function videoThumbnailFor(
+  ctx: FmContext,
+  pathInput: unknown,
+): Promise<string | null> {
+  const file = absolutePath(ctx, pathInput);
+  const base = pathApi(ctx).basename(file);
+  if (!isVideoThumbName(base)) return null;
+  const st = await fsp.stat(file).catch(() => null);
+  if (!st || !st.isFile() || st.size <= 0) return null;
+  const dir = await videoThumbCacheDir(ctx);
+  const key = createHash("sha256")
+    .update(`vid-v1|${file}|${st.mtimeMs}|${st.size}`)
+    .digest("hex")
+    .slice(0, 28);
+  const target = nodePath.join(dir, `${key}.png`);
+  if ((await fsp.stat(target).catch(() => null))?.size) return target;
+  const pending = running.get(target);
+  if (pending) return pending;
+
+  const job = (async () => {
+    const tmpTarget = nodePath.join(
+      dir,
+      `${key}.${randomBytes(4).toString("hex")}.tmp.png`,
+    );
+    try {
+      const ffmpeg = resolveTool(ctx, "ffmpeg");
+      if (ffmpeg) {
+        const tryFrame = async (seek: string) =>
+          runTool(
+            [
+              ffmpeg,
+              "-hide_banner",
+              "-loglevel",
+              "error",
+              "-y",
+              "-ss",
+              seek,
+              "-i",
+              file,
+              "-frames:v",
+              "1",
+              "-vf",
+              `scale='min(${VIDEO_THUMB_SIZE},iw)':-1`,
+              tmpTarget,
+            ],
+            VIDEO_THUMB_TIMEOUT_MS,
+          );
+        await tryFrame("00:00:01.000");
+        if (!((await fsp.stat(tmpTarget).catch(() => null))?.size ?? 0)) {
+          await tryFrame("0");
+        }
+        if ((await fsp.stat(tmpTarget).catch(() => null))?.size) {
+          await fsp.rename(tmpTarget, target);
+          await pruneDir(dir, MAX_VIDEO_THUMBS).catch(() => {});
+          return target;
+        }
+      }
+
+      if (thumbnailsAvailable(ctx)) {
+        const work = nodePath.join(dir, `${key}-ql`);
+        await fsp.mkdir(work, { recursive: true });
+        try {
+          await runTool(
+            [
+              "qlmanage",
+              "-t",
+              "-s",
+              String(VIDEO_THUMB_SIZE),
+              "-o",
+              work,
+              "--",
+              file,
+            ],
+            VIDEO_THUMB_TIMEOUT_MS,
+          );
+          const made = (await fsp.readdir(work)).find((n) =>
+            n.endsWith(".png"),
+          );
+          if (made) {
+            await fsp.rename(nodePath.join(work, made), target);
+            await pruneDir(dir, MAX_VIDEO_THUMBS).catch(() => {});
             return target;
           }
         } finally {

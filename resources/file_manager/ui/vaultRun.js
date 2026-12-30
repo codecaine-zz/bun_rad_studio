@@ -43,6 +43,7 @@ export function itemText(item, kind) {
 export function runView({ task, kind, onDone }) {
   let version = -1;
   let stopped = false;
+  /** @type {ReturnType<typeof setTimeout> | number} */
   let timer = 0;
   const bar = h("progress", {
     class: "vault-progress",
