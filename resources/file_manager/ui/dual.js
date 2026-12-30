@@ -8,6 +8,7 @@ import {
   initDualTabs,
   openNewRightTab,
   renderDualTabs,
+  resetDualTabs,
   syncActiveRightTab,
   wireDualTabbarEvents,
 } from "./dualTabs.js";
@@ -54,6 +55,8 @@ import {
 export { openNewRightTab };
 
 let built = false;
+/** @type {Document | null} */
+let builtDoc = null;
 let loadNumber = 0;
 let loading = 0;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -61,6 +64,25 @@ let refreshTimer;
 const rightHistory = [];
 const rightFuture = [];
 const dualCopyTimers = new WeakMap();
+
+function resetRightPaneForNewDoc() {
+  clearTimeout(refreshTimer);
+  loadNumber++;
+  rightHistory.length = 0;
+  rightFuture.length = 0;
+  right.location = { kind: "folder", path: "" };
+  right.entries = [];
+  right.total = 0;
+  right.selection = new Set();
+  right.focusKey = null;
+  right.anchorKey = null;
+  right.shown = 0;
+  right.search = null;
+  setActivePane("left");
+  resetDualTabs();
+  built = false;
+  builtDoc = typeof document !== "undefined" ? document : null;
+}
 
 function flashDualCopyButton(btn) {
   if (!btn) return;
@@ -776,10 +798,14 @@ function build() {
   $("#main").addEventListener("pointerdown", () => setActivePane("left"));
   pane.addEventListener("pointerdown", () => setActivePane("right"));
   built = true;
+  builtDoc = typeof document !== "undefined" ? document : null;
 }
 
 /** Called each time the Dual view is shown: builds the pane the first time, then freshens its folder. */
 export function enterDual() {
+  if (builtDoc && typeof document !== "undefined" && document !== builtDoc) {
+    resetRightPaneForNewDoc();
+  }
   if (!built || !byId(right.ids.list)) build();
   applyActive();
   syncButtons();
@@ -797,11 +823,18 @@ export function enterDual() {
 
 /** F5 and F6 copy and move to the other pane, Tab switches panes, and the right pane follows changes made elsewhere. */
 export function wireDual() {
-  const live = () => state.workspace === "dual" && built;
+  resetRightPaneForNewDoc();
+  const pageDoc = typeof document !== "undefined" ? document : null;
+  const sameDoc = () =>
+    !pageDoc || (typeof document !== "undefined" && document === pageDoc);
+  const live = () => sameDoc() && state.workspace === "dual" && built;
   on(
     "view",
     () =>
-      state.workspace === "dual" && right.location.path && scheduleRefresh(),
+      sameDoc() &&
+      state.workspace === "dual" &&
+      right.location.path &&
+      scheduleRefresh(),
   );
   on("selection", () => {
     if (!live()) return;

@@ -332,6 +332,7 @@ function buildStatusViews() {
 const CLOCK_24H_KEY = "fm_clock_24h";
 const CLOCK_SEC_KEY = "fm_clock_sec";
 const CLOCK_UTC_KEY = "fm_clock_utc";
+/** @type {ReturnType<typeof setInterval> | null} */
 let clockTimer = null;
 let clock24hMem = false;
 let clockSecMem = true;
@@ -452,7 +453,13 @@ export function formatClock(
 
 /** Refreshes the date and time pills in the top view bar, status bar, and Home page hero. */
 export function updateClock(now = new Date()) {
-  if (typeof document === "undefined") return;
+  if (
+    typeof document === "undefined" ||
+    typeof document.querySelector !== "function" ||
+    typeof document.getElementById !== "function"
+  ) {
+    return;
+  }
   const c = formatClock(now);
   const vbClock = /** @type {HTMLElement | null} */ ($("#fm-clock"));
   if (vbClock) {
@@ -519,8 +526,21 @@ function wireClock() {
   }
   updateClock();
   if (clockTimer) clearInterval(clockTimer);
+  const clockDoc = typeof document !== "undefined" ? document : null;
   clockTimer = setInterval(() => {
-    if (typeof document !== "undefined" && document.hidden) return;
+    if (
+      typeof document === "undefined" ||
+      (clockDoc && document !== clockDoc) ||
+      typeof document.querySelector !== "function" ||
+      typeof document.getElementById !== "function"
+    ) {
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = null;
+      }
+      return;
+    }
+    if (document.hidden) return;
     updateClock();
   }, 1000);
   clockTimer?.unref?.();

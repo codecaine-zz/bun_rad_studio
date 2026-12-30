@@ -989,6 +989,7 @@ describe("the Tools view", () => {
     alt(1);
     await sleep(100);
     power.openPower("find");
+    await power.whenPowerReady();
     await sleep(150);
     expect([ws(), $(".power-tab.active").id]).toEqual([
       "tools",
@@ -997,6 +998,7 @@ describe("the Tools view", () => {
     alt(4);
     await sleep(100);
     power.openPower("sd");
+    await power.whenPowerReady();
     await sleep(150);
     expect([ws(), $(".power-tab.active").id]).toEqual([
       "split",
@@ -3122,6 +3124,7 @@ describe("the QR tool", () => {
     try {
       const power = await import("../resources/file_manager/ui/power.js");
       power.openPower("qr");
+      await power.whenPowerReady();
       await sleep(200);
       const root = doc.querySelector(".qr-root");
       expect(root).toBeTruthy();
@@ -3572,6 +3575,7 @@ describe("the review dialog, Compare, Projects and duplicate cleanup", () => {
     put(join(right, "diff.txt"), "right version, longer");
     const power = await import("../resources/file_manager/ui/power.js");
     power.openPower("compare");
+    await power.whenPowerReady();
     await sleep(200);
     setValue(doc.querySelector("#compare-left"), left);
     setValue(doc.querySelector("#compare-right"), right);
@@ -3688,6 +3692,7 @@ describe("the review dialog, Compare, Projects and duplicate cleanup", () => {
   test("Projects: save the layout, the secret check refuses a password in a command, open and delete", async () => {
     const power = await import("../resources/file_manager/ui/power.js");
     power.openPower("projects");
+    await power.whenPowerReady();
     await sleep(250);
     buttonNamed("Save the current layout").click();
     await waitFor(() => !!doc.querySelector(".text-input"));
@@ -3763,6 +3768,7 @@ describe("the review dialog, Compare, Projects and duplicate cleanup", () => {
     });
     const power = await import("../resources/file_manager/ui/power.js");
     power.openPower("projects");
+    await power.whenPowerReady();
     await sleep(200);
     buttonNamed("Import a project file").click();
     await waitFor(
@@ -4328,6 +4334,7 @@ describe("finding tools without scrolling", () => {
     const power = await import("../resources/file_manager/ui/power.js");
     filter("download");
     power.openPower("calc");
+    await power.whenPowerReady();
     expect($("#power-filter").value).toBe("");
     expect($("#power-tab-calc").getAttribute("aria-selected")).toBe("true");
     expect(doc.activeElement).toBe($("#power-pane-calc iframe.embed-frame"));
@@ -4448,6 +4455,7 @@ describe("download folders open inside the File Manager by default", () => {
 
       manager.get(item.id)!.folder = join(folder, "missing");
       power.openPower("downloads");
+      await power.whenPowerReady();
       await sleep(500);
       button("Open folder").click();
       await until(() => $("#toasts").textContent.includes("exist"));
@@ -4470,7 +4478,14 @@ describe("tool screen room toggles and universal window/browser actions", () => 
     await sleep(80);
     const power = await import("../resources/file_manager/ui/power.js");
     power.openPower("paint");
-    await sleep(80);
+    await power.whenPowerReady();
+    for (
+      let i = 0;
+      i < 100 && !doc.querySelector("#power-pane-paint .embed-expand");
+      i++
+    ) {
+      await sleep(50);
+    }
     expect(ws()).toBe("tools");
     expect(app().classList.contains("power-compact")).toBe(false);
     expect(app().classList.contains("power-max")).toBe(false);

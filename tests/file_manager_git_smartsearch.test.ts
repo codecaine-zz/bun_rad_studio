@@ -485,7 +485,16 @@ describe("Git actions & Smart Search UI modules", () => {
     (globalThis as any).HTMLInputElement = dom.window.HTMLInputElement;
     (globalThis as any).Node = dom.window.Node;
 
+    let prevLocation: any;
+    let prevSmartFolders: any;
+    let sharedState: any;
     try {
+      const stateMod = await import("../resources/file_manager/ui/state.js");
+      sharedState = stateMod.state;
+      prevLocation = sharedState.location;
+      prevSmartFolders = (sharedState.settings as any).smartFolders;
+      sharedState.location = { kind: "folder", path: "/repo" };
+
       const { renderDiffView, gitMenuItemsForEntries } =
         await import("../resources/file_manager/ui/gitActionsUi.js");
       const diffEl = renderDiffView(
@@ -554,7 +563,18 @@ describe("Git actions & Smart Search UI modules", () => {
       expect(sectionText).toContain("Git Dirty Files");
       expect(sectionText).toContain("TODOs");
     } finally {
-      Object.assign(globalThis, prev);
+      if (sharedState) {
+        sharedState.location = prevLocation;
+        if (prevSmartFolders === undefined) {
+          delete (sharedState.settings as any).smartFolders;
+        } else {
+          (sharedState.settings as any).smartFolders = prevSmartFolders;
+        }
+      }
+      for (const [k, v] of Object.entries(prev)) {
+        if (v === undefined) delete (globalThis as any)[k];
+        else (globalThis as any)[k] = v;
+      }
       dom.window.close();
     }
   });

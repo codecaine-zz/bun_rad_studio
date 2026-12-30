@@ -349,9 +349,14 @@ describe("favorites in the page", () => {
     await sleep(400);
     expect((await serverSettings()).favorites).toEqual([join(home, "Docs")]);
     expect(doc.getElementById("fav-star").textContent).toBe("☆");
-    state.location = { kind: "trash" };
-    (await import("../resources/file_manager/ui/state.js")).emit("view");
-    expect(doc.getElementById("fav-star").disabled).toBe(true);
+    const prevLocation = state.location;
+    try {
+      state.location = { kind: "trash" };
+      (await import("../resources/file_manager/ui/state.js")).emit("view");
+      expect(doc.getElementById("fav-star").disabled).toBe(true);
+    } finally {
+      state.location = prevLocation;
+    }
     await nav; // keep the import used
   });
 });

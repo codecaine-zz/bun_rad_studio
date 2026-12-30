@@ -168,6 +168,24 @@ beforeEach(() => {
 
 afterAll(() => {
   menusMod.closeMenu();
+  dualTabs.resetDualTabs();
+  iconThumbs.clearIconThumbs(left);
+  iconThumbs.clearIconThumbs(right);
+  iconThumbs.resetThumbCache();
+  dndMod.endDrag();
+  right.location = { kind: "folder", path: "" };
+  right.entries = [];
+  right.total = 0;
+  right.search = null;
+  right.selection = new Set();
+  state.workspace = "files";
+  state.location = { kind: "folder", path: "" };
+  state.entries = [];
+  state.search = null;
+  delete state.settings.dualSessionTabs;
+  delete state.settings.dualActiveTabIndex;
+  delete state.settings.dualPath;
+  win?.close?.();
   const g = globalThis as any;
   if (originalIO !== undefined) g.IntersectionObserver = originalIO;
   else delete g.IntersectionObserver;

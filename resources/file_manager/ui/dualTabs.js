@@ -30,6 +30,20 @@ let nextTabSeq = 1;
 let initialized = false;
 let restoring = false;
 let lastPersistedKey = "";
+/** @type {Document | null} */
+let mountedDoc = null;
+let persistEpoch = 0;
+let scheduledEpoch = 0;
+/** @type {Document | null} */
+let scheduledDoc = null;
+
+function ensureCurrentDoc() {
+  const curDoc = typeof document !== "undefined" ? document : null;
+  if (mountedDoc && curDoc && curDoc !== mountedDoc) {
+    resetDualTabs();
+  }
+  if (curDoc) mountedDoc = curDoc;
+}
 
 /**
  * @type {{
@@ -78,7 +92,16 @@ function serializeDualSessionTabs() {
 }
 
 const persistDualTabs = debounce(() => {
-  if (restoring || typeof document === "undefined") return;
+  if (
+    restoring ||
+    typeof document === "undefined" ||
+    scheduledEpoch !== persistEpoch ||
+    (scheduledDoc && document !== scheduledDoc)
+  ) {
+    return;
+  }
+  const epoch = scheduledEpoch;
+  const targetDoc = scheduledDoc;
   const payload = serializeDualSessionTabs();
   if (payload.dualSessionTabs.length === 0) return;
   const key = JSON.stringify(payload);
@@ -89,7 +112,14 @@ const persistDualTabs = debounce(() => {
   settings.dualActiveTabIndex = payload.dualActiveTabIndex;
   saveSettings(payload)
     .then((saved) => {
-      if (typeof document === "undefined" || key !== lastPersistedKey) return;
+      if (
+        typeof document === "undefined" ||
+        epoch !== persistEpoch ||
+        (targetDoc && document !== targetDoc) ||
+        key !== lastPersistedKey
+      ) {
+        return;
+      }
       const s = /** @type {Record<string, any>} */ (state.settings);
       if (!Array.isArray(saved?.dualSessionTabs)) {
         s.dualSessionTabs = payload.dualSessionTabs;
@@ -97,7 +127,14 @@ const persistDualTabs = debounce(() => {
       }
     })
     .catch(() => {
-      if (typeof document === "undefined" || key !== lastPersistedKey) return;
+      if (
+        typeof document === "undefined" ||
+        epoch !== persistEpoch ||
+        (targetDoc && document !== targetDoc) ||
+        key !== lastPersistedKey
+      ) {
+        return;
+      }
       const s = /** @type {Record<string, any>} */ (state.settings);
       s.dualSessionTabs = payload.dualSessionTabs;
       s.dualActiveTabIndex = payload.dualActiveTabIndex;
@@ -106,6 +143,8 @@ const persistDualTabs = debounce(() => {
 
 function schedulePersist() {
   if (restoring) return;
+  scheduledEpoch = persistEpoch;
+  scheduledDoc = typeof document !== "undefined" ? document : null;
   persistDualTabs();
 }
 
@@ -157,6 +196,7 @@ function snapshotActiveTab() {
  * @returns {string} The active tab path to open.
  */
 export function initDualTabs(initialPath = "") {
+  ensureCurrentDoc();
   if (initialized && tabs.length > 0) {
     const cur = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
     return cur.path || initialPath || state.home || "";
@@ -213,6 +253,7 @@ export function initDualTabs(initialPath = "") {
  * @param {string[]} [future]
  */
 export function syncActiveRightTab(path, history, future) {
+  ensureCurrentDoc();
   if (!initialized) initDualTabs(path);
   else ensureTab(path);
   const cur = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
@@ -227,6 +268,7 @@ export function syncActiveRightTab(path, history, future) {
 
 /** @returns {Array<DualTab & { active: boolean }>} */
 export function getRightTabs() {
+  ensureCurrentDoc();
   return tabs.map((t) => ({
     ...t,
     history: [...t.history],
@@ -265,6 +307,7 @@ function scrollActiveTabIntoView() {
  * @param {number} id
  */
 export async function switchRightTab(id) {
+  ensureCurrentDoc();
   ensureTab();
   if (id === activeTabId) return true;
   const target = tabs.find((t) => t.id === id);
@@ -280,6 +323,7 @@ export async function switchRightTab(id) {
  * @returns {Promise<number>} The created tab's id.
  */
 export async function openNewRightTab(path) {
+  ensureCurrentDoc();
   if (!initialized) initDualTabs();
   else ensureTab();
   snapshotActiveTab();
@@ -310,6 +354,7 @@ export async function openNewRightTab(path) {
  * @returns {Promise<number | null>}
  */
 export async function duplicateRightTab(id = activeTabId) {
+  ensureCurrentDoc();
   ensureTab();
   snapshotActiveTab();
   const src = tabs.find((t) => t.id === id) ?? tabs[0];
@@ -337,6 +382,7 @@ export async function duplicateRightTab(id = activeTabId) {
  * @param {number} [id]
  */
 export async function closeRightTab(id = activeTabId) {
+  ensureCurrentDoc();
   ensureTab();
   if (tabs.length <= 1) return false;
   const idx = tabs.findIndex((t) => t.id === id);
@@ -359,6 +405,7 @@ export async function closeRightTab(id = activeTabId) {
  * @param {number} [keepId]
  */
 export async function closeOtherRightTabs(keepId = activeTabId) {
+  ensureCurrentDoc();
   ensureTab();
   if (tabs.length <= 1) return false;
   const keep =
@@ -379,6 +426,7 @@ export async function closeOtherRightTabs(keepId = activeTabId) {
 
 export function renderDualTabs() {
   if (typeof document === "undefined") return;
+  ensureCurrentDoc();
   const bar = byId("dual-tabbar");
   if (!bar) return;
   ensureTab();
@@ -546,4 +594,6 @@ export function resetDualTabs() {
   initialized = false;
   restoring = false;
   lastPersistedKey = "";
+  persistEpoch++;
+  mountedDoc = typeof document !== "undefined" ? document : null;
 }
