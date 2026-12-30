@@ -79,7 +79,9 @@ function nodePlainText(node) {
  * Supports a 25%–800% zoom slider, +/- buttons, 100% reset, mouse-wheel zoom, drag-to-pan, and keyboard shortcuts.
  */
 export function openMarkdownImageLightbox(src, altText = "Picture") {
-  const prevLb = document.querySelector(".code-md-lightbox");
+  const prevLb = /** @type {(Element & { __closeLb?: () => void }) | null} */ (
+    document.querySelector(".code-md-lightbox")
+  );
   if (prevLb) {
     if (typeof prevLb.__closeLb === "function") prevLb.__closeLb();
     else prevLb.remove();
@@ -271,7 +273,8 @@ export function openMarkdownImageLightbox(src, altText = "Picture") {
     bar,
     lbStage,
   );
-  overlay.__closeLb = closeLb;
+  /** @type {HTMLElement & { __closeLb?: () => void }} */ (overlay).__closeLb =
+    closeLb;
 
   document.body.append(overlay);
   lbStage.focus();
@@ -1124,7 +1127,9 @@ export function renderMarkdown(container, source, options) {
         item.idx === activeIdx,
       );
     }
-    for (const btn of tocList.querySelectorAll(".code-md-toc-item")) {
+    for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
+      tocList.querySelectorAll(".code-md-toc-item")
+    )) {
       btn.classList.toggle("active", Number(btn.dataset.idx) === activeIdx);
     }
   }
@@ -1345,7 +1350,12 @@ function buildJsonTreeNode(key, value, depth, filterText) {
   );
 }
 
-/** Interactive JSON Tree Explorer with key filter and syntax error diagnostics. */
+/**
+ * Interactive JSON Tree Explorer with key filter and syntax error diagnostics.
+ * @param {any} container
+ * @param {string} text
+ * @param {{ onGoLine?: (line: number, col?: number) => void }} [opts]
+ */
 export function renderJsonPreview(container, text, { onGoLine } = {}) {
   let parsed;
   try {
@@ -1517,7 +1527,12 @@ export function renderCsvPreview(container, text) {
   );
 }
 
-/** Live Inspector for code files: unsaved diff hunks, outline symbols, and TODO tasks. */
+/**
+ * Live Inspector for code files: unsaved diff hunks, outline symbols, and TODO tasks.
+ * @param {any} container
+ * @param {any} doc
+ * @param {{ onGoLine?: (line: number, col?: number) => void, onOpenDiff?: () => void, onDiscardHunk?: (nextText: string, hunk: any) => void }} [opts]
+ */
 export function renderCodeInspectorPreview(
   container,
   doc,
@@ -1892,6 +1907,9 @@ export function parseEnvEntries(text) {
  * Interactive `.env` Environment Variables Inspector for the Code Editor.
  * Preserves exact string values (leading zeros, URLs, `#` inside quotes), masks secret keys by default,
  * and offers per-variable reveal and one-click clipboard copy without exposing hidden values on screen.
+ * @param {any} container
+ * @param {string} text
+ * @param {{ onGoLine?: (line: number, col?: number) => void, docKey?: string }} [opts]
  */
 export function renderEnvPreview(
   container,

@@ -9,6 +9,7 @@ import { $, buttonIconFor, debounce } from "./dom.js";
 import { showMenu } from "./menus.js";
 import { setViewMode, wireMillerColumns } from "./millerColumns.js";
 import { hintOf } from "./keymap.js";
+import { mountJobsDrawer } from "./jobsDrawer.js";
 import { activePowerTab, powerIsOpen } from "./power.js";
 import { on, state } from "./state.js";
 import { themeMenuItems } from "./themeMenu.js";
@@ -54,12 +55,14 @@ let toolbarObserver = null;
 /** Shows as many toolbar buttons as fit in one row, and puts the rest in the More menu. */
 export function fitToolbar() {
   if (typeof document === "undefined" || isFitting) return; // a timer left over from a page that was torn down, or re-entrant call
-  const bar = $("#toolbar");
-  const more = $("#tool-more");
+  const bar = /** @type {HTMLElement | null} */ ($("#toolbar"));
+  const more = /** @type {HTMLElement | null} */ ($("#tool-more"));
   if (!bar || !more) return;
   isFitting = true;
   try {
-    const buttons = [...bar.querySelectorAll(".tool")];
+    const buttons = /** @type {HTMLButtonElement[]} */ ([
+      ...bar.querySelectorAll(".tool"),
+    ]);
     for (const b of buttons) b.classList.remove("overflowed");
     more.hidden = true;
     const barWidth = bar.clientWidth;
@@ -139,7 +142,9 @@ function clickHidden(btn) {
 function overflowItems() {
   const items = [];
   let group = null;
-  for (const btn of document.querySelectorAll("#toolbar .tool.overflowed")) {
+  for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
+    document.querySelectorAll("#toolbar .tool.overflowed")
+  )) {
     if (btn.hidden) continue;
     if (group && btn.parentElement !== group) items.push({ separator: true });
     group = btn.parentElement;
@@ -179,8 +184,8 @@ const VIEWBAR_STUDIO_TABS = ["ollama", "bionic", "phonon", "transcribe"];
 /** Adapts `#viewbar` across progressive density tiers so it never scrolls horizontally, falling back to `#viewbar-more` only on ultra-narrow windows. */
 export function fitViewbar() {
   if (typeof document === "undefined" || isFittingViewbar) return;
-  const bar = $("#viewbar");
-  const more = $("#viewbar-more");
+  const bar = /** @type {HTMLElement | null} */ ($("#viewbar"));
+  const more = /** @type {HTMLElement | null} */ ($("#viewbar-more"));
   if (!bar) return;
   isFittingViewbar = true;
   try {
@@ -223,12 +228,14 @@ export function fitViewbar() {
 
 /** Collects `#viewbar` buttons tucked into `#viewbar-more`, separated by their visual groups. */
 function viewbarOverflowItems() {
-  const bar = $("#viewbar");
-  const more = $("#viewbar-more");
+  const bar = /** @type {HTMLElement | null} */ ($("#viewbar"));
+  const more = /** @type {HTMLElement | null} */ ($("#viewbar-more"));
   if (!bar) return [];
   const items = [];
   let lastGroup = null;
-  for (const btn of bar.querySelectorAll(".vb-btn.vb-overflowed")) {
+  for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
+    bar.querySelectorAll(".vb-btn.vb-overflowed")
+  )) {
     if (btn.hidden) continue;
     const group = btn.closest("#viewbar-studios, #view-extras") ?? btn;
     if (lastGroup && group !== lastGroup) items.push({ separator: true });
@@ -278,7 +285,7 @@ export function syncViewbarStudios() {
 }
 
 function updateStatusViews() {
-  const box = $("#status-views");
+  const box = /** @type {HTMLElement | null} */ ($("#status-views"));
   if (!box) return;
   box.hidden = state.workspace === "home" || state.workspace === "tools";
   for (const btn of box.querySelectorAll("button"))
@@ -293,7 +300,9 @@ function buildStatusViews() {
   if (!box) return;
   on("settings", () => {
     for (const [id, , , tip] of VIEWS) {
-      const b = box.querySelector(`[data-view="${id}"]`);
+      const b = /** @type {HTMLElement | null} */ (
+        box.querySelector(`[data-view="${id}"]`)
+      );
       if (b) b.title = `${tip}${hintOf(`view.${id}`)}`;
     }
   });
@@ -445,7 +454,7 @@ export function formatClock(
 export function updateClock(now = new Date()) {
   if (typeof document === "undefined") return;
   const c = formatClock(now);
-  const vbClock = $("#fm-clock");
+  const vbClock = /** @type {HTMLElement | null} */ ($("#fm-clock"));
   if (vbClock) {
     vbClock.setAttribute("datetime", c.iso);
     const nextTitle = `${c.full} (${c.meta}) — click to switch to ${c.use24h ? "12-hour" : "24-hour"} time, or right-click for calendar & timestamps`;
@@ -455,7 +464,7 @@ export function updateClock(now = new Date()) {
     if (d && d.textContent !== c.shortDate) d.textContent = c.shortDate;
     if (t && t.textContent !== c.time) t.textContent = c.time;
   }
-  const statusClock = $("#status-clock");
+  const statusClock = /** @type {HTMLElement | null} */ ($("#status-clock"));
   if (statusClock) {
     statusClock.setAttribute("datetime", c.iso);
     if (statusClock.textContent !== c.compact)
@@ -519,15 +528,16 @@ function wireClock() {
 
 export function wireChrome() {
   buildStatusViews();
+  mountJobsDrawer();
   wireMillerColumns();
   wireClock();
   for (const ev of ["settings", "workspace"]) on(ev, updateStatusViews);
-  const more = $("#tool-more");
+  const more = /** @type {HTMLElement} */ ($("#tool-more"));
   more.addEventListener("click", () => {
     const items = overflowItems();
     if (items.length) showMenu(items, { anchor: more, label: "More actions" });
   });
-  const vbMore = $("#viewbar-more");
+  const vbMore = /** @type {HTMLElement | null} */ ($("#viewbar-more"));
   if (vbMore) {
     vbMore.addEventListener("click", () => {
       const items = viewbarOverflowItems();

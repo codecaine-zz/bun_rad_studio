@@ -113,7 +113,9 @@ export function clearQuickLookHighlights() {
     } catch {}
   }
   if (typeof document !== "undefined") {
-    for (const el of document.querySelectorAll("[data-ql-match-active]")) {
+    for (const el of /** @type {NodeListOf<HTMLElement>} */ (
+      document.querySelectorAll("[data-ql-match-active]")
+    )) {
       delete el.dataset.qlMatchActive;
     }
   }
@@ -1665,6 +1667,7 @@ function renderPdfQuickLook(entry, rich) {
   );
 }
 
+/** @param {any} entry @param {any} rich @param {{ onClose?: () => void }} [opts] */
 function renderSqliteQuickLook(entry, rich, { onClose } = {}) {
   const tables = rich.tables || [];
   let activeIdx = 0;
@@ -1997,6 +2000,7 @@ function renderStructuredQuickLook(entry, preview, rich) {
     prettyPre = built;
   };
 
+  /** @type {string} */
   const initialMode = rich.subkind === "jsonl" && tableWrap ? "table" : "tree";
   treeWrap.hidden = initialMode !== "tree";
   if (tableWrap) tableWrap.hidden = initialMode !== "table";
@@ -2802,7 +2806,9 @@ function attachCopyButtonsToRichHead(node, entry, preview, helpers = {}) {
       hasPre,
       initialWrapped: !onlyHex,
     });
-    const wrapBtn = group.querySelector?.(".ql-wrap-btn");
+    const wrapBtn = /** @type {HTMLElement | null} */ (
+      group.querySelector?.(".ql-wrap-btn")
+    );
     if (wrapBtn) {
       const anyVisiblePre = allPres.some(
         (p) => !p.hidden && !p.closest("[hidden]"),

@@ -732,11 +732,13 @@ function fillSections() {
 
 /** Hides tiles that don't match what is typed in the search box, and says what Enter will do. */
 function applyFilter() {
-  const input = byId("home-search");
+  const input = /** @type {HTMLInputElement | null} */ (byId("home-search"));
   const q = (input?.value ?? "").trim().toLowerCase();
   let shown = 0;
   const tileById = new Map(listHomeTiles().map((t) => [t.id, t]));
-  for (const el of document.querySelectorAll("#home-grid .home-tile")) {
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (
+    document.querySelectorAll("#home-grid .home-tile")
+  )) {
     const tile = tileById.get(el.dataset.tile);
     const hit = !q || `${tile?.title} ${tile?.text}`.toLowerCase().includes(q);
     el.hidden = !hit;
@@ -778,17 +780,21 @@ function build() {
   input.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "ArrowDown") {
-      const first = [
-        ...document.querySelectorAll("#home-grid .home-tile"),
-      ].find((t) => !t.hidden);
+      const first = /** @type {HTMLElement | undefined} */ (
+        [...document.querySelectorAll("#home-grid .home-tile")].find(
+          (t) => !(/** @type {HTMLElement} */ (t).hidden),
+        )
+      );
       if (first) {
         e.preventDefault();
         first.focus();
       }
     } else if (e.key === "Enter" && e.altKey) {
-      const first = [
-        ...document.querySelectorAll("#home-grid .home-tile"),
-      ].find((t) => !t.hidden);
+      const first = /** @type {HTMLElement | undefined} */ (
+        [...document.querySelectorAll("#home-grid .home-tile")].find(
+          (t) => !(/** @type {HTMLElement} */ (t).hidden),
+        )
+      );
       if (first) {
         e.preventDefault();
         first.click();

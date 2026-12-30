@@ -54,7 +54,9 @@ export function selectRowsInRect(
       }
     }
   } else {
-    for (const row of list.querySelectorAll(".row")) {
+    for (const row of /** @type {NodeListOf<HTMLElement>} */ (
+      list.querySelectorAll(".row")
+    )) {
       const key = row.dataset?.key;
       if (!key) continue;
       const r = row.getBoundingClientRect();
@@ -80,10 +82,12 @@ export function selectRowsInRect(
   return hits;
 }
 
+/** @param {string | { side?: string }} [pane] */
 export function wireMarquee(pane = "left") {
   const side = typeof pane === "string" ? pane : pane.side;
-  const wrap =
-    side === "right" ? document.getElementById("dual-wrap") : $("#list-wrap");
+  const wrap = /** @type {HTMLElement | null} */ (
+    side === "right" ? document.getElementById("dual-wrap") : $("#list-wrap")
+  );
   if (!wrap || wrap.dataset.marqueeWired === "1") return;
   wrap.dataset.marqueeWired = "1";
 
@@ -169,7 +173,9 @@ export function wireMarquee(pane = "left") {
           side === "right" ? document.getElementById("dual-list") : $("#list");
         cachedRows = [];
         if (listEl) {
-          for (const row of listEl.querySelectorAll(".row")) {
+          for (const row of /** @type {NodeListOf<HTMLElement>} */ (
+            listEl.querySelectorAll(".row")
+          )) {
             const key = row.dataset?.key;
             if (!key) continue;
             const r = row.getBoundingClientRect();
@@ -208,8 +214,9 @@ export function wireMarquee(pane = "left") {
       }
       if (dragging) {
         suppressNextClick = true;
-        const listEl =
-          side === "right" ? document.getElementById("dual-list") : $("#list");
+        const listEl = /** @type {HTMLElement | null} */ (
+          side === "right" ? document.getElementById("dual-list") : $("#list")
+        );
         listEl?.focus?.({ preventScroll: true });
       }
     };

@@ -187,6 +187,7 @@ function contrast(a, b) {
 const folderToSave = () => currentPath() || state.home;
 
 function mount(root) {
+  /** @type {Record<string, Record<string, any>>} */
   const values = Object.fromEntries(Object.keys(FORMS).map((k) => [k, {}]));
   let type = "text";
   let qr = null;
@@ -734,38 +735,41 @@ function mount(root) {
 
   function showResult(found) {
     const info = describePayload(found.text);
-    const rows = info.fields.map((f) => {
-      const value = h(
-        "span",
-        { class: "qr-value" },
-        f.secret ? "••••••••" : f.value,
-      );
-      const row = h(
-        "div",
-        { class: "qr-field" },
-        h("span", { class: "qr-field-label" }, f.label),
-        value,
-      );
-      if (f.secret) {
-        const toggle = h(
-          "button",
-          {
-            type: "button",
-            class: "btn",
-            "aria-pressed": "false",
-            onclick: () => {
-              const on = toggle.getAttribute("aria-pressed") === "false";
-              value.textContent = on ? f.value : "••••••••";
-              toggle.setAttribute("aria-pressed", String(on));
-              toggle.textContent = on ? "Hide" : "Show";
-            },
-          },
-          "Show",
+    const rows =
+      /** @type {Array<{ label: string, value: string, secret?: boolean }>} */ (
+        info.fields
+      ).map((f) => {
+        const value = h(
+          "span",
+          { class: "qr-value" },
+          f.secret ? "••••••••" : f.value,
         );
-        row.append(toggle);
-      }
-      return row;
-    });
+        const row = h(
+          "div",
+          { class: "qr-field" },
+          h("span", { class: "qr-field-label" }, f.label),
+          value,
+        );
+        if (f.secret) {
+          const toggle = h(
+            "button",
+            {
+              type: "button",
+              class: "btn",
+              "aria-pressed": "false",
+              onclick: () => {
+                const on = toggle.getAttribute("aria-pressed") === "false";
+                value.textContent = on ? f.value : "••••••••";
+                toggle.setAttribute("aria-pressed", String(on));
+                toggle.textContent = on ? "Hide" : "Show";
+              },
+            },
+            "Show",
+          );
+          row.append(toggle);
+        }
+        return row;
+      });
     const raw = h(
       "textarea",
       {

@@ -24,6 +24,7 @@ function listCard(title, caption, paths, count, root) {
       { key: "path", label: "Path", rowHeader: true },
       { key: "go", label: "Show" },
     ],
+    onSort: undefined,
   });
   table.render(
     paths.map((p) => ({
@@ -121,6 +122,7 @@ export function createDisk(env) {
         { key: "files", label: "Files", num: true },
         { key: "share", label: "Share" },
       ],
+      onSort: undefined,
     });
     top.render(
       r.top.map((t) => ({
@@ -154,6 +156,7 @@ export function createDisk(env) {
         { key: "bytes", label: "Size", num: true },
         { key: "share", label: "Share of size" },
       ],
+      onSort: undefined,
     });
     exts.render(
       r.exts.map((e) => ({
@@ -186,6 +189,7 @@ export function createDisk(env) {
         { key: "files", label: "Files", num: true },
         { key: "act", label: "Action" },
       ],
+      onSort: undefined,
     });
     heavy.render(
       r.heavy.map((f) => ({
@@ -231,6 +235,7 @@ export function createDisk(env) {
         { key: "bytes", label: "Size", num: true },
         { key: "mtime", label: "Modified" },
       ],
+      onSort: undefined,
     });
     largest.render(
       r.largest.map((f) => ({
@@ -258,6 +263,7 @@ export function createDisk(env) {
           { key: "mtime", label: "Modified" },
           { key: "bytes", label: "Size", num: true },
         ],
+        onSort: undefined,
       });
       t.render(
         rows.map((f) => ({

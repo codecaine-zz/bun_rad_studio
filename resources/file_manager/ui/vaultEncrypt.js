@@ -12,7 +12,10 @@ import { resultList, runView, summaryText } from "./vaultRun.js";
 
 let counter = 0;
 
-/** A labeled tick box with a tooltip and an optional explanation underneath. */
+/**
+ * A labeled tick box with a tooltip and an optional explanation underneath.
+ * @param {{ label: string, hint?: string, checked?: boolean, title?: string }} opts
+ */
 function tick({ label, hint, checked, title }) {
   const id = `vault-opt-${++counter}`;
   const input = h("input", {
@@ -264,7 +267,9 @@ export function openEncryptDialog(entries) {
       fields.focus();
       return;
     }
-    const go = form.querySelector(".vault-go");
+    const go = /** @type {HTMLButtonElement | null} */ (
+      form.querySelector(".vault-go")
+    );
     go.disabled = true;
     try {
       const res = await call("vault/encrypt", {
@@ -354,9 +359,14 @@ export function openEncryptDialog(entries) {
         : []),
       h("div", { class: "dialog-buttons" }, buttons),
     );
-    form.querySelector(".vault-go").disabled = false;
+    const goBtn = /** @type {HTMLButtonElement | null} */ (
+      form.querySelector(".vault-go")
+    );
+    if (goBtn) goBtn.disabled = false;
     announce(summaryText(task, "encrypt"));
-    root.querySelector(".btn.primary")?.focus();
+    /** @type {HTMLElement | null} */ (
+      root.querySelector(".btn.primary")
+    )?.focus();
   }
 
   dlg.result.then(() => {

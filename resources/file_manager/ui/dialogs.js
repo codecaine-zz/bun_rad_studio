@@ -81,13 +81,13 @@ export function openDialog({
   }
 
   function focusables() {
-    return [
+    return /** @type {HTMLElement[]} */ ([
       ...dialog.querySelectorAll(
         "button, input, select, textarea, a[href], summary, [tabindex]:not([tabindex='-1'])",
       ),
-    ].filter(
+    ]).filter(
       (el) =>
-        !el.disabled &&
+        !(/** @type {HTMLButtonElement} */ (el).disabled) &&
         !el.hidden &&
         !el.closest("[hidden]") &&
         el.offsetParent !== null,
@@ -183,11 +183,12 @@ export function openDialog({
   );
 
   queueMicrotask(() => {
-    const target =
+    const target = /** @type {HTMLElement | undefined} */ (
       initialFocus ??
-      dialog.querySelector("[autofocus]") ??
-      buttonEls[buttons.findIndex((b) => b.primary)] ??
-      focusables()[0];
+        dialog.querySelector("[autofocus]") ??
+        buttonEls[buttons.findIndex((b) => b.primary)] ??
+        focusables()[0]
+    );
     target?.focus();
     if (target instanceof HTMLInputElement) target.select();
   });
@@ -256,7 +257,11 @@ export async function confirmBox({
   });
   // For dangerous actions the safe button starts focused, so a stray Enter doesn't destroy anything.
   if (danger)
-    queueMicrotask(() => d.el.querySelector(".btn:not(.danger)")?.focus());
+    queueMicrotask(() =>
+      /** @type {HTMLElement | null} */ (
+        d.el.querySelector(".btn:not(.danger)")
+      )?.focus(),
+    );
   return (await d.result) === true;
 }
 
@@ -305,8 +310,10 @@ export async function promptBox({
     });
   }
   return await new Promise((resolve) => {
-    const okButton = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-      b.classList.contains("primary"),
+    const okButton = /** @type {HTMLButtonElement | undefined} */ (
+      [...dlg.el.querySelectorAll(".btn")].find((b) =>
+        b.classList.contains("primary"),
+      )
     );
     okButton.addEventListener(
       "click",

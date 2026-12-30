@@ -301,18 +301,24 @@ function uniqueTemplateName(pane, defaultName) {
 
 /**
  * Creates a file in the active folder from a template ID (or custom content) with full Undo support.
+ * @param {string} templateId
+ * @param {string | { customName?: string, openInEditor?: boolean }} [customNameOrOpts]
+ * @param {{ openInEditor?: boolean }} [maybeOpts]
  */
 export async function newFromTemplate(
   templateId,
   customNameOrOpts = "",
   maybeOpts = {},
 ) {
-  const isObj = customNameOrOpts && typeof customNameOrOpts === "object";
-  const customName = isObj
-    ? String(customNameOrOpts.customName || "")
+  const optsObj =
+    customNameOrOpts && typeof customNameOrOpts === "object"
+      ? customNameOrOpts
+      : null;
+  const customName = optsObj
+    ? String(optsObj.customName || "")
     : String(customNameOrOpts || "");
   const openInEditor = Boolean(
-    isObj ? customNameOrOpts.openInEditor : maybeOpts?.openInEditor,
+    optsObj ? optsObj.openInEditor : maybeOpts?.openInEditor,
   );
   const pane = activePane();
   if (!isFolderView(pane)) {
@@ -425,7 +431,9 @@ export async function showNewTemplateDialog(initialTemplateId = "markdown") {
     }
     previewCode.value = tpl.content();
     descEl.textContent = tpl.desc;
-    for (const card of grid.querySelectorAll(".tpl-card")) {
+    for (const card of /** @type {NodeListOf<HTMLElement>} */ (
+      grid.querySelectorAll(".tpl-card")
+    )) {
       const active = card.dataset.tplId === tpl.id;
       card.classList.toggle("active", active);
       card.setAttribute("aria-selected", String(active));
@@ -687,7 +695,7 @@ export async function showSelectByPatternDialog(initialPattern = "") {
               const res = selectSameKindOrExt(pane);
               dlg.close(null);
               toast(`Selected ${plural(res.matched, "item")} (${res.label}).`, {
-                kind: "ok",
+                kind: "success",
               });
             },
           },
@@ -739,7 +747,7 @@ export async function showSelectByPatternDialog(initialPattern = "") {
     mode === "deselect" ? "Deselected" : mode === "add" ? "Added" : "Selected";
   toast(
     `${verb} ${plural(res.matched, "matching item")} (${plural(res.selected, "item")} now selected).`,
-    { kind: "ok" },
+    { kind: "success" },
   );
   return res;
 }
@@ -754,9 +762,9 @@ export function clearQuickFilters({ focusList = false } = {}) {
     (state.kindFilter && state.kindFilter !== "all");
   state.quickFilter = "";
   state.kindFilter = "all";
-  const input = $("#quick-filter");
+  const input = /** @type {HTMLInputElement | null} */ ($("#quick-filter"));
   if (input) input.value = "";
-  const clearBtn = $("#quick-filter-clear");
+  const clearBtn = /** @type {HTMLElement | null} */ ($("#quick-filter-clear"));
   if (clearBtn) clearBtn.hidden = true;
   if (changed) {
     state.shown = 0;
@@ -764,14 +772,14 @@ export function clearQuickFilters({ focusList = false } = {}) {
     renderQuickbar();
     emit("selection");
   }
-  if (focusList) $("#list")?.focus();
+  if (focusList) /** @type {HTMLElement | null} */ ($("#list"))?.focus();
 }
 
 export function focusQuickFilter() {
-  const input = $("#quick-filter");
+  const input = /** @type {HTMLInputElement | null} */ ($("#quick-filter"));
   if (!input || input.closest("[hidden]")) return;
   if (document.activeElement === input) {
-    const searchInput = $("#search");
+    const searchInput = /** @type {HTMLInputElement | null} */ ($("#search"));
     if (searchInput && !searchInput.disabled) {
       if (input.value && !searchInput.value) {
         searchInput.value = input.value;
@@ -803,13 +811,13 @@ export function setKindFilter(kindId) {
 }
 
 export function renderQuickbar({ filterOnly = false } = {}) {
-  const bar = $("#quickbar");
+  const bar = /** @type {HTMLElement | null} */ ($("#quickbar"));
   if (!bar) return;
   const trash = inTrash(left);
   bar.hidden = false;
 
-  const input = $("#quick-filter");
-  const clearBtn = $("#quick-filter-clear");
+  const input = /** @type {HTMLInputElement | null} */ ($("#quick-filter"));
+  const clearBtn = /** @type {HTMLElement | null} */ ($("#quick-filter-clear"));
   if (input) {
     const wantPlaceholder = trash
       ? "Filter Recycle Bin… (name, original folder, *.ts, size:>1mb)"
@@ -832,7 +840,9 @@ export function renderQuickbar({ filterOnly = false } = {}) {
     (trash ? left.trashItems : left.search ? left.search.entries : left.entries)
       ?.length ?? 0;
   const shownCount = visibleEntries(left).length;
-  let countBadge = input?.parentElement?.querySelector(".quickbar-match-count");
+  let countBadge = /** @type {HTMLElement | null} */ (
+    input?.parentElement?.querySelector(".quickbar-match-count") ?? null
+  );
   if (!countBadge && input?.parentElement) {
     countBadge = h("span", { class: "quickbar-match-count", hidden: true });
     input.parentElement.insertBefore(countBadge, clearBtn || null);
@@ -846,13 +856,13 @@ export function renderQuickbar({ filterOnly = false } = {}) {
     }
   }
 
-  const chipsBox = $("#kind-chips");
+  const chipsBox = /** @type {HTMLElement | null} */ ($("#kind-chips"));
   if (chipsBox) chipsBox.hidden = trash;
-  const sizesBtn = $("#qb-sizes-btn");
+  const sizesBtn = /** @type {HTMLElement | null} */ ($("#qb-sizes-btn"));
   if (sizesBtn) sizesBtn.hidden = trash;
-  const groupBtn = $("#qb-group-btn");
+  const groupBtn = /** @type {HTMLElement | null} */ ($("#qb-group-btn"));
   if (groupBtn) groupBtn.hidden = trash;
-  const tplBtn = $("#qb-template-btn");
+  const tplBtn = /** @type {HTMLElement | null} */ ($("#qb-template-btn"));
   if (tplBtn) tplBtn.hidden = trash;
 
   if (trash) {
@@ -941,7 +951,7 @@ export function renderQuickbar({ filterOnly = false } = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 
 export function renderSelectionBar() {
-  const bar = $("#selection-bar");
+  const bar = /** @type {HTMLElement | null} */ ($("#selection-bar"));
   if (!bar) return;
   const active = activePane();
   const activeItems = selectedEntries(active);
@@ -1305,7 +1315,7 @@ export function renderSelectionBar() {
 // ---------------------------------------------------------------------------------------------------------------
 
 export function wireQuickbar() {
-  const input = $("#quick-filter");
+  const input = /** @type {HTMLInputElement | null} */ ($("#quick-filter"));
   const clearBtn = $("#quick-filter-clear");
   if (input) {
     input.addEventListener("input", () => {
@@ -1326,7 +1336,7 @@ export function wireQuickbar() {
         const entries = visibleEntries(left);
         if (entries.length > 0) {
           focusIndex(0, { pane: left });
-          $("#list")?.focus();
+          /** @type {HTMLElement | null} */ ($("#list"))?.focus();
         }
       }
     });
@@ -1335,7 +1345,7 @@ export function wireQuickbar() {
     clearQuickFilters({ focusList: true }),
   );
 
-  const groupBtn = $("#qb-group-btn");
+  const groupBtn = /** @type {HTMLElement | null} */ ($("#qb-group-btn"));
   groupBtn?.addEventListener("click", () => {
     const cur = state.settings.groupBy || "none";
     showMenu(
@@ -1349,7 +1359,7 @@ export function wireQuickbar() {
     );
   });
 
-  const densityBtn = $("#qb-density-btn");
+  const densityBtn = /** @type {HTMLElement | null} */ ($("#qb-density-btn"));
   densityBtn?.addEventListener("click", () => {
     const cur = state.settings.rowDensity || "comfortable";
     showMenu(
@@ -1375,7 +1385,7 @@ export function wireQuickbar() {
   const tplBtn = $("#qb-template-btn");
   tplBtn?.addEventListener("click", () => void showNewTemplateDialog());
 
-  const moreBtn = $("#qb-more");
+  const moreBtn = /** @type {HTMLElement | null} */ ($("#qb-more"));
   moreBtn?.addEventListener("click", () => {
     const trash = inTrash(left);
     const curGroup = state.settings.groupBy || "none";

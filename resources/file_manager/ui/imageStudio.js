@@ -128,6 +128,7 @@ function mount(root) {
       max: 100,
       value: 0,
       format: signed,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -139,6 +140,7 @@ function mount(root) {
       max: 100,
       value: 0,
       format: signed,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -198,6 +200,7 @@ function mount(root) {
       max: 40,
       step: 0.5,
       value: 0,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -209,11 +212,26 @@ function mount(root) {
       max: 5,
       step: 0.5,
       value: 0,
+      tip: undefined,
       onInput: on,
     }),
   );
-  add(toggle({ id: "gray", label: "Black and white", onInput: on }));
-  add(toggle({ id: "invert", label: "Negative", onInput: on }));
+  add(
+    toggle({
+      id: "gray",
+      label: "Black and white",
+      tip: undefined,
+      onInput: on,
+    }),
+  );
+  add(
+    toggle({
+      id: "invert",
+      label: "Negative",
+      tip: undefined,
+      onInput: on,
+    }),
+  );
   add(
     toggle({
       id: "enhance",
@@ -249,6 +267,7 @@ function mount(root) {
         ["270", "Left"],
       ],
       value: "0",
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -286,6 +305,7 @@ function mount(root) {
       max: 400,
       value: 0,
       format: (v) => `${v} px`,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -297,6 +317,7 @@ function mount(root) {
       max: 300,
       value: 0,
       format: (v) => `${v} px`,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -310,6 +331,7 @@ function mount(root) {
         ["#808080", "Gray"],
       ],
       value: "white",
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -338,6 +360,7 @@ function mount(root) {
         ["avif", "AVIF"],
       ],
       value: "keep",
+      tip: undefined,
       onInput: on,
     }),
   );

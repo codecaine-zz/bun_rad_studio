@@ -129,8 +129,8 @@ export function openPresetForm({ path, preset, scope, ext, vars }) {
       return preview.classList.remove("code-bad");
     }
     const seq = buildRunSequence(build(), vars);
-    preview.classList.toggle("code-bad", !!seq.error);
-    preview.textContent = seq.error ? seq.error : `${seq.line}   ⏎`;
+    preview.classList.toggle("code-bad", "error" in seq);
+    preview.textContent = "error" in seq ? seq.error : `${seq.line}   ⏎`;
   }
   const live = debounce(update, 80);
   for (const c of [name, command, cwd, kind]) c.addEventListener("input", live);
@@ -193,8 +193,10 @@ export function openPresetForm({ path, preset, scope, ext, vars }) {
   update();
 
   return new Promise((resolve) => {
-    const okButton = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-      b.classList.contains("primary"),
+    const okButton = /** @type {HTMLButtonElement | undefined} */ (
+      [...dlg.el.querySelectorAll(".btn")].find((b) =>
+        b.classList.contains("primary"),
+      )
     );
     okButton.addEventListener(
       "click",

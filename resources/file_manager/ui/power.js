@@ -219,7 +219,8 @@ function orderedTabs() {
 }
 
 function matchingTabs() {
-  const words = ($("#power-filter")?.value ?? "")
+  const filter = /** @type {HTMLInputElement | null} */ ($("#power-filter"));
+  const words = (filter?.value ?? "")
     .trim()
     .toLowerCase()
     .split(/\s+/)
@@ -237,7 +238,7 @@ export function isPowerExpanded() {
 
 function syncExpandButtons(on) {
   const hint = hintOf("app.expandTool");
-  const btn = $("#power-expand");
+  const btn = /** @type {HTMLElement | null} */ ($("#power-expand"));
   if (btn) {
     btn.setAttribute("aria-pressed", String(on));
     btn.textContent = on ? "⛶ Restore" : "⛶ Expand";
@@ -245,13 +246,15 @@ function syncExpandButtons(on) {
       ? `Restore the File Manager bars and tabs (Esc)${hint}`
       : `Fill the whole window with this tool (press Esc to restore)${hint}`;
   }
-  const restoreBtn = $("#power-restore");
+  const restoreBtn = /** @type {HTMLElement | null} */ ($("#power-restore"));
   if (restoreBtn)
     restoreBtn.title = `Restore the File Manager bars and tabs (Esc)${hint}`;
-  const maxBar = $("#power-max-bar");
+  const maxBar = /** @type {HTMLElement | null} */ ($("#power-max-bar"));
   if (maxBar) maxBar.hidden = !on;
   if (typeof document !== "undefined") {
-    for (const b of document.querySelectorAll(".embed-expand")) {
+    for (const b of /** @type {NodeListOf<HTMLElement>} */ (
+      document.querySelectorAll(".embed-expand")
+    )) {
       b.setAttribute("aria-pressed", String(on));
       b.textContent = on ? "⛶ Restore" : "⛶ Expand";
       b.title = on
@@ -295,7 +298,9 @@ export function togglePowerExpanded() {
   const app =
     typeof document === "undefined" ? null : document.getElementById("app");
   if (app?.classList.contains("db-studio-max")) {
-    app.querySelector(".db-studio:not([hidden]) .db-expand")?.click();
+    /** @type {HTMLElement | null} */ (
+      app.querySelector(".db-studio:not([hidden]) .db-expand")
+    )?.click();
     return;
   }
   if (app?.classList.contains("term-max")) {
@@ -330,7 +335,7 @@ export function focusPowerFilter() {
   if (!powerIsOpen()) openPower();
   if (isPowerExpanded()) setPowerExpanded(false);
   if (isPowerCompact()) setPowerCompact(false);
-  const filter = $("#power-filter");
+  const filter = /** @type {HTMLInputElement | null} */ ($("#power-filter"));
   if (!filter) return;
   filter.focus();
   filter.select?.();
@@ -346,7 +351,7 @@ export function setPowerCompact(compact) {
   if (!app) return;
   const on = Boolean(compact);
   app.classList.toggle("power-compact", on);
-  const btn = $("#power-compact");
+  const btn = /** @type {HTMLElement | null} */ ($("#power-compact"));
   if (btn) {
     btn.setAttribute("aria-pressed", String(on));
     btn.title = on
@@ -487,8 +492,10 @@ export function listPowerTabs() {
   }));
 }
 
-export const powerIsOpen = () =>
-  !!$("#power-panel") && !$("#power-panel").hidden;
+export const powerIsOpen = () => {
+  const p = /** @type {HTMLElement | null} */ ($("#power-panel"));
+  return !!p && !p.hidden;
+};
 export const activePowerTab = () => activeId;
 
 /** Moves keyboard focus into the active tool's content (or visible iframe) so shortcuts work immediately. */
@@ -500,7 +507,7 @@ export function focusPowerPane(id = activeId) {
   if (active && entry.root.contains(active) && active !== entry.root) {
     if (active.tagName === "IFRAME") {
       try {
-        active.contentWindow?.focus?.();
+        /** @type {HTMLIFrameElement} */ (active).contentWindow?.focus?.();
       } catch {
         /* cross-origin frame */
       }
@@ -554,8 +561,8 @@ function updateScrollButtons() {
   const strip = $("#power-tabs");
   if (!strip) return;
   const more = strip.scrollWidth > strip.clientWidth + 1;
-  const left = $("#power-scroll-left");
-  const right = $("#power-scroll-right");
+  const left = /** @type {HTMLElement | null} */ ($("#power-scroll-left"));
+  const right = /** @type {HTMLElement | null} */ ($("#power-scroll-right"));
   if (left) left.hidden = !more || strip.scrollLeft <= 0;
   if (right)
     right.hidden =
@@ -565,7 +572,7 @@ function updateScrollButtons() {
 /** Scrolls the tab strip, if it needs it, so the chosen tab is fully showing. */
 function keepTabInView(id) {
   const strip = $("#power-tabs");
-  const tab = $(`#power-tab-${id}`);
+  const tab = /** @type {HTMLElement | null} */ ($(`#power-tab-${id}`));
   if (!strip || !tab) return;
   const left = tab.offsetLeft;
   const right = left + tab.offsetWidth;
@@ -580,9 +587,13 @@ function renderTabs() {
   if (!strip) return;
   clear(strip);
   const matches = matchingTabs();
-  const filtering = !!$("#power-filter")?.value.trim();
+  const filtering = !!(
+    /** @type {HTMLInputElement | null} */ ($("#power-filter"))?.value.trim()
+  );
   strip.classList.toggle("filtered", filtering);
-  const clearFilter = $("#power-filter-clear");
+  const clearFilter = /** @type {HTMLElement | null} */ (
+    $("#power-filter-clear")
+  );
   if (clearFilter) clearFilter.hidden = !filtering;
   const status = $("#power-filter-status");
   if (status)
@@ -727,13 +738,16 @@ function syncPinButton() {
   pinBtn.setAttribute("aria-pressed", String(pinned));
   pinBtn.textContent = pinned ? "★ Pinned" : "☆ Pin";
   const label = tabs.find((t) => t.id === activeId)?.label || "current tool";
-  pinBtn.title = pinned
+  /** @type {HTMLElement} */ (pinBtn).title = pinned
     ? `Unpin ${label} from your quick tools`
     : `Pin ${label} to your quick tools bar and Home`;
 }
 
 function renderQuickStrip() {
-  const bar = typeof document === "undefined" ? null : $("#power-quick-strip");
+  const bar =
+    typeof document === "undefined"
+      ? null
+      : /** @type {HTMLElement | null} */ ($("#power-quick-strip"));
   if (!bar) return;
   const favIds = (state.settings?.favoriteTools ?? []).filter((id) =>
     tabs.some((t) => t.id === id),
@@ -824,7 +838,7 @@ function selectTab(id, opts) {
   const tab = tabs.find((t) => t.id === id);
   if (!tab) return;
   if (!matchingTabs().some((t) => t.id === id)) {
-    const filter = $("#power-filter");
+    const filter = /** @type {HTMLInputElement | null} */ ($("#power-filter"));
     if (filter) filter.value = "";
   }
   const cssReady =
@@ -947,7 +961,7 @@ function selectTab(id, opts) {
 
 /** Shows the panel (the workspace has already put it in place), on `tabId` or the one used last. */
 export function revealPower(tabId, opts, { focus = true } = {}) {
-  const panel = $("#power-panel");
+  const panel = /** @type {HTMLElement | null} */ ($("#power-panel"));
   if (!panel) return;
   panel.hidden = false;
   document.getElementById("app").classList.add("power-open");
@@ -962,7 +976,7 @@ export function revealPower(tabId, opts, { focus = true } = {}) {
 
 /** Hides the panel without going anywhere else; the workspace uses this when you leave the Tools or Split view. */
 export function concealPower() {
-  const panel = $("#power-panel");
+  const panel = /** @type {HTMLElement | null} */ ($("#power-panel"));
   if (!panel || panel.hidden) return;
   if (activeId) mounted.get(activeId)?.hooks?.hide?.();
   setPowerExpanded(false);
@@ -990,7 +1004,7 @@ export function closePower() {
   setPowerExpanded(false);
   if (host) host.leave();
   else concealPower();
-  $("#list")?.focus();
+  /** @type {HTMLElement | null} */ ($("#list"))?.focus();
 }
 
 export function togglePower(tabId) {
@@ -1004,7 +1018,11 @@ export function wirePower() {
     mounted.get(activeId)?.hooks?.targetId?.() || activeId;
   const activeDbBtn = (role) =>
     activeId === "databases"
-      ? document.querySelector(`.db-studio:not([hidden]) [data-role="${role}"]`)
+      ? /** @type {HTMLElement | null} */ (
+          document.querySelector(
+            `.db-studio:not([hidden]) [data-role="${role}"]`,
+          )
+        )
       : null;
   $("#power-close")?.addEventListener("click", closePower);
   $("#power-pin")?.addEventListener("click", () =>
@@ -1051,7 +1069,7 @@ export function wirePower() {
     }
   });
   const strip = $("#power-tabs");
-  const filter = $("#power-filter");
+  const filter = /** @type {HTMLInputElement | null} */ ($("#power-filter"));
   const clearFilter = () => {
     if (!filter) return;
     filter.value = "";
@@ -1073,7 +1091,7 @@ export function wirePower() {
       const first = matchingTabs()[0];
       if (!first) return;
       if (e.key === "Enter") selectTab(first.id);
-      $(`#power-tab-${first.id}`)?.focus();
+      /** @type {HTMLElement | null} */ ($(`#power-tab-${first.id}`))?.focus();
     }
   });
   const scrollBy = (dir) =>
@@ -1088,8 +1106,9 @@ export function wirePower() {
     new ResizeObserver(updateScrollButtons).observe(strip);
   strip?.addEventListener("keydown", (e) => {
     const all = matchingTabs();
+    const targetEl = /** @type {Element | null} */ (e.target);
     const i = all.findIndex(
-      (t) => `power-tab-${t.id}` === e.target.closest("[role=tab]")?.id,
+      (t) => `power-tab-${t.id}` === targetEl?.closest("[role=tab]")?.id,
     );
     let next = null;
     if (e.key === "ArrowRight") next = all[(i + 1) % all.length];
@@ -1100,7 +1119,7 @@ export function wirePower() {
     if (next) {
       e.preventDefault();
       selectTab(next.id);
-      $(`#power-tab-${next.id}`)?.focus();
+      /** @type {HTMLElement | null} */ ($(`#power-tab-${next.id}`))?.focus();
     }
   });
   let f11HandledOnDown = false;
@@ -1134,9 +1153,10 @@ export function wirePower() {
         return;
       }
       f11HandledOnDown = false;
+      const targetEl = /** @type {Element | null} */ (e.target);
       const inCodeOrTerm =
-        typeof e.target?.closest === "function" &&
-        !!e.target.closest(".code-root, #terminal-panel");
+        typeof targetEl?.closest === "function" &&
+        !!targetEl.closest(".code-root, #terminal-panel");
       if (!inCodeOrTerm && matchesAction(e, "nav.filterTools")) {
         e.preventDefault();
         e.stopPropagation();
@@ -1208,11 +1228,17 @@ export function wirePower() {
       const isLoopbackOrigin =
         !e.origin ||
         /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(String(e.origin));
-      const frames = [...document.querySelectorAll("#power-panel iframe")];
+      const frames = /** @type {HTMLIFrameElement[]} */ ([
+        ...document.querySelectorAll("#power-panel iframe"),
+      ]);
       const fromMountedFrame = frames.some((f) => {
         if (f.contentWindow === e.source) return true;
         try {
-          if (e.source && e.source.parent === f.contentWindow) return true;
+          if (
+            e.source &&
+            /** @type {Window} */ (e.source).parent === f.contentWindow
+          )
+            return true;
         } catch {
           /* cross-origin frame */
         }
@@ -1230,7 +1256,8 @@ export function wirePower() {
         (fromMountedFrame && isLoopbackOrigin);
       if (!fromPowerFrame) return;
       if (e.data.fmCloseApp) {
-        const quit = window.quitApp || window.closeApp || window.closeWindow;
+        const w = /** @type {any} */ (window);
+        const quit = w.quitApp || w.closeApp || w.closeWindow;
         if (typeof quit === "function") void quit.call(window);
         return;
       }
@@ -1239,7 +1266,9 @@ export function wirePower() {
       else if (e.data.fmEscapeExpand) {
         const app = document.getElementById("app");
         if (app?.classList.contains("db-studio-max"))
-          app.querySelector(".db-studio:not([hidden]) .db-expand")?.click();
+          /** @type {HTMLElement | null} */ (
+            app.querySelector(".db-studio:not([hidden]) .db-expand")
+          )?.click();
         else if (isPowerExpanded()) setPowerExpanded(false);
         else if (app?.classList.contains("focus-mode"))
           document.getElementById("focus-toggle")?.click();

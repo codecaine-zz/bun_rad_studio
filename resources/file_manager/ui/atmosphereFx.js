@@ -738,8 +738,9 @@ function syncCanvasSize() {
   );
   const w = Math.min(maxW, rawW);
   const h = Math.min(maxH, rawH);
-  if (canvas.width !== w) canvas.width = w;
-  if (canvas.height !== h) canvas.height = h;
+  const cv = /** @type {HTMLCanvasElement} */ (canvas);
+  if (cv.width !== w) cv.width = w;
+  if (cv.height !== h) cv.height = h;
   return { w, h, dpr: dprScale };
 }
 
@@ -3849,7 +3850,10 @@ function drawFrame(tickStep = 1) {
     /jsdom/i.test(navigator.userAgent || "")
   )
     return false;
-  const canvas = document.getElementById("fm-atmosphere-canvas");
+  const canvas =
+    /** @type {(HTMLCanvasElement & { _fmCtx2d?: CanvasRenderingContext2D | null }) | null} */ (
+      document.getElementById("fm-atmosphere-canvas")
+    );
   if (!canvas || typeof canvas.getContext !== "function") return false;
   let ctx = canvas._fmCtx2d || null;
   if (!ctx) {
@@ -4918,9 +4922,10 @@ export async function showAtmosphereDialog() {
     "data-atmo-kb-status": "true",
   });
 
-  const allVisibleCards = () => [
-    ...sectionsContainer.querySelectorAll(".fm-atmo-card"),
-  ];
+  const allVisibleCards = () =>
+    /** @type {HTMLElement[]} */ ([
+      ...sectionsContainer.querySelectorAll(".fm-atmo-card"),
+    ]);
 
   const updateKbStatus = () => {
     const cards = allVisibleCards();
@@ -4950,7 +4955,9 @@ export async function showAtmosphereDialog() {
       } else {
         card.setAttribute("tabindex", "-1");
       }
-      const chip = card.querySelector(".fm-atmo-mix-chip");
+      const chip = /** @type {HTMLElement | null} */ (
+        card.querySelector(".fm-atmo-mix-chip")
+      );
       if (chip) {
         chip.classList.toggle("is-layered", layerIdx >= 0);
         chip.textContent = layerIdx >= 0 ? `Layer ${layerIdx + 1}` : "+ Mix";
@@ -5134,9 +5141,9 @@ export async function showAtmosphereDialog() {
     const down = key === "ArrowDown";
     if (r.width > 0 && r.height > 0) {
       const x = r.left + r.width / 2;
-      const rows = all
-        .map((c) => [c, c.getBoundingClientRect()])
-        .filter(([, b]) => (down ? b.top > r.top + 4 : b.top < r.top - 4));
+      const rows = /** @type {Array<[HTMLElement, DOMRect]>} */ (
+        all.map((c) => [c, c.getBoundingClientRect()])
+      ).filter(([, b]) => (down ? b.top > r.top + 4 : b.top < r.top - 4));
       if (rows.length) {
         const rowTop = down
           ? Math.min(...rows.map(([, b]) => b.top))
@@ -5169,7 +5176,10 @@ export async function showAtmosphereDialog() {
   };
 
   sectionsContainer.addEventListener("focusin", (e) => {
-    const card = e.target.closest?.(".fm-atmo-card");
+    const target = /** @type {Element | null} */ (e.target);
+    const card = /** @type {HTMLElement | null} */ (
+      target?.closest?.(".fm-atmo-card") ?? null
+    );
     if (!card) return;
     const id = card.dataset.atmo || "none";
     if (!mixMode && pickedEffect !== id) {
@@ -5187,7 +5197,10 @@ export async function showAtmosphereDialog() {
   });
 
   sectionsContainer.addEventListener("keydown", (e) => {
-    const card = e.target.closest?.(".fm-atmo-card");
+    const target = /** @type {Element | null} */ (e.target);
+    const card = /** @type {HTMLElement | null} */ (
+      target?.closest?.(".fm-atmo-card") ?? null
+    );
     if (!card || e.altKey || e.ctrlKey || e.metaKey) return;
     if (
       [
@@ -5470,6 +5483,16 @@ export function savedAtmospherePresets() {
 }
 
 /** Saves or updates a user-named custom atmospheric preset in `state.settings.atmospherePresets` and persists to server. */
+/**
+ * @param {{
+ *   name?: string,
+ *   effect?: string,
+ *   intensity?: number,
+ *   tier?: string,
+ *   reactive?: string,
+ *   layerMods?: Record<string, any>,
+ * }} [preset]
+ */
 export async function saveCustomAtmospherePreset({
   name,
   effect,
@@ -5485,10 +5508,7 @@ export async function saveCustomAtmospherePreset({
     effect: normalizeAtmosphereSpec(effect ?? effectiveAtmosphere()),
     intensity: Math.max(
       10,
-      Math.min(
-        100,
-        Math.round(Number(intensity ?? effectiveIntensity()) || 60),
-      ),
+      Math.min(100, Math.round(Number(intensity ?? activeIntensity) || 60)),
     ),
     tier:
       typeof tier === "string" && VALID_TIERS.has(tier)
@@ -5527,6 +5547,7 @@ export async function deleteCustomAtmospherePreset(name) {
 }
 
 /** Serializes a custom atmospheric preset (including multi-layer mix and per-layer modifiers) into a shareable JSON string. */
+/** @param {Record<string, any>} [preset] */
 export function exportAtmospherePresetCode(preset = {}) {
   const effect = normalizeAtmosphereSpec(
     preset.effect ?? effectiveAtmosphere(),
@@ -5543,7 +5564,7 @@ export function exportAtmospherePresetCode(preset = {}) {
       10,
       Math.min(
         100,
-        Math.round(Number(preset.intensity ?? effectiveIntensity()) || 60),
+        Math.round(Number(preset.intensity ?? activeIntensity) || 60),
       ),
     ),
     tier:
@@ -5656,7 +5677,7 @@ export async function cycleAtmosphere(
 }
 
 if (typeof window !== "undefined") {
-  window.cycleAtmosphereFx = cycleAtmosphere;
+  /** @type {any} */ (window).cycleAtmosphereFx = cycleAtmosphere;
 }
 
 on("theme-changed", () => {

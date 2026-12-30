@@ -74,7 +74,7 @@ export function createRunUi({ getWorkspace }) {
       ));
     const vars = await varsFor(doc);
     const seq = buildRunSequence(preset, vars);
-    if (seq.error)
+    if ("error" in seq)
       return void (await messageBox("This preset can't run", seq.error));
     if (!terminalAvailable()) {
       const dlg = openDialog({

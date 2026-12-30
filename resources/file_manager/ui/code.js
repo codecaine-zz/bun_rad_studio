@@ -779,7 +779,10 @@ function mount(root) {
       autosaveNow();
   };
   editors.addEventListener("focusout", (ev) => {
-    if (!ev.relatedTarget || !editors.contains(ev.relatedTarget))
+    if (
+      !ev.relatedTarget ||
+      !editors.contains(/** @type {Node} */ (ev.relatedTarget))
+    )
       autosaveOnLeave();
   });
   const onHidden = () => {
@@ -814,7 +817,7 @@ function mount(root) {
         aiChat.updateContext();
       },
       onClip: (text) => actions.rememberClip(text),
-      onKey: (ev) => assist.keydown(d, ev),
+      onKey: (ev) => /** @type {false} */ (assist.keydown(d, ev)),
       onBookmark: (line) => actions.bookmark("toggle", line),
       onScroll: ({ topLine, ratio }) => {
         if (d === doc() && previewOn && d.lang === "markdown") {
@@ -1257,9 +1260,9 @@ function mount(root) {
     }
     let found = false;
     if (targetDoc === doc() && !preview.hidden) {
-      const allHeadings = [
+      const allHeadings = /** @type {HTMLElement[]} */ ([
         ...previewBody.querySelectorAll("h1, h2, h3, h4, h5, h6"),
-      ];
+      ]);
       const headingEl =
         allHeadings.find((el) => {
           const elSlug = el.dataset.slug || "";
@@ -1331,9 +1334,9 @@ function mount(root) {
         if (anchorLineIdx >= 0) {
           const anchorLine = anchorLineIdx + 1;
           if (targetDoc === doc() && !preview.hidden) {
-            const nearEl = [
+            const nearEl = /** @type {HTMLElement[]} */ ([
               ...previewBody.querySelectorAll("h1, h2, h3, h4, h5, h6"),
-            ].find((el) => Number(el.dataset.line) >= anchorLine);
+            ]).find((el) => Number(el.dataset.line) >= anchorLine);
             nearEl?.scrollIntoView?.({ behavior: "smooth", block: "start" });
           }
           targetDoc.editor?.goTo(anchorLine, 1);

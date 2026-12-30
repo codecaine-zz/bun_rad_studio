@@ -162,10 +162,10 @@ async function activateTabObject(tab) {
   state.quickFilter = tab.quickFilter || "";
   state.kindFilter = tab.kindFilter || "all";
   state.tagFilter = tab.tagFilter || "";
-  const qfInput = $("#quick-filter");
+  const qfInput = /** @type {HTMLInputElement | null} */ ($("#quick-filter"));
   if (qfInput && qfInput.value !== state.quickFilter)
     qfInput.value = state.quickFilter;
-  const qfClear = $("#quick-filter-clear");
+  const qfClear = /** @type {HTMLElement | null} */ ($("#quick-filter-clear"));
   if (qfClear) qfClear.hidden = !state.quickFilter;
   setActivePane("left");
   if (tab.location?.kind === "trash") {
@@ -182,11 +182,11 @@ async function activateTabObject(tab) {
     if (tab.search) {
       state.search = cloneSearch(tab.search);
       state.shown = 0;
-      const searchBox = $("#search");
+      const searchBox = /** @type {HTMLInputElement | null} */ ($("#search"));
       if (searchBox) searchBox.value = tab.search.query || "";
     } else {
       state.search = null;
-      const searchBox = $("#search");
+      const searchBox = /** @type {HTMLInputElement | null} */ ($("#search"));
       if (searchBox) searchBox.value = "";
     }
   }
@@ -713,9 +713,9 @@ export function wireTabs() {
       e.preventDefault();
       const nextTab = state.tabs[nextIdx];
       await switchTab(nextTab.id);
-      bar
-        .querySelector(`.fm-tab[data-tab-id="${nextTab.id}"] .fm-tab-select`)
-        ?.focus();
+      /** @type {HTMLElement | null} */ (
+        bar.querySelector(`.fm-tab[data-tab-id="${nextTab.id}"] .fm-tab-select`)
+      )?.focus();
     }
   });
   on("view", () => {

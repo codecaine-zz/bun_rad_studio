@@ -68,7 +68,7 @@ const SPLIT_STEP = 2;
 const DUAL_DEFAULT = 50;
 let dualSize = DUAL_DEFAULT;
 
-const app = () => $("#app");
+const app = () => /** @type {HTMLElement} */ ($("#app"));
 export const currentWorkspace = () => state.workspace;
 
 /** Where the size of the first pane is kept: the Split view remembers it, the Dual view only for this visit. */
@@ -77,8 +77,8 @@ function paneSize() {
 }
 
 function applySplit() {
-  const stage = $("#stage");
-  const sep = $("#splitter");
+  const stage = /** @type {HTMLElement | null} */ ($("#stage"));
+  const sep = /** @type {HTMLElement | null} */ ($("#splitter"));
   if (!stage || !sep) return;
   const size = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, paneSize()));
   stage.style.setProperty("--split", String(size));
@@ -104,7 +104,7 @@ function applySplit() {
 }
 
 function updateOrientButton() {
-  const btn = $("#split-orient");
+  const btn = /** @type {HTMLElement | null} */ ($("#split-orient"));
   if (!btn) return;
   btn.hidden = state.workspace !== "split";
   const stacked = state.settings.splitSide === "bottom";
@@ -123,6 +123,7 @@ function updateOrientButton() {
 
 function updateSwitch() {
   for (const btn of document.querySelectorAll("#view-switch [role=radio]")) {
+    if (!(btn instanceof HTMLElement)) continue;
     const on = btn.dataset.view === state.workspace;
     btn.setAttribute("aria-checked", String(on));
     btn.tabIndex = on ? 0 : -1;
@@ -181,10 +182,13 @@ export function setWorkspace(
   const root = app();
   root.dataset.workspace = view;
   const wantsPower = view === "tools" || view === "split";
-  $("#body").hidden = view === "tools" || view === "home";
-  $("#home").hidden = view !== "home";
-  $("#dual-pane").hidden = view !== "dual";
-  $("#splitter").hidden = !(view === "split" || view === "dual");
+  /** @type {HTMLElement} */ ($("#body")).hidden =
+    view === "tools" || view === "home";
+  /** @type {HTMLElement} */ ($("#home")).hidden = view !== "home";
+  /** @type {HTMLElement} */ ($("#dual-pane")).hidden = view !== "dual";
+  /** @type {HTMLElement} */ ($("#splitter")).hidden = !(
+    view === "split" || view === "dual"
+  );
   applySplit();
   updateSwitch();
   if (wantsPower) revealPower(tool ?? toolFor(view), opts, { focus: save });
@@ -205,7 +209,7 @@ function focusContent(view) {
     tools: null,
     split: null,
   }[view];
-  if (target) $(target)?.focus();
+  if (target) /** @type {HTMLElement | null} */ ($(target))?.focus();
   else focusPowerPane(activePowerTab());
 }
 
@@ -229,7 +233,7 @@ export function restoreWorkspace() {
 
 function applyFocusMode(on, { save = true } = {}) {
   app().classList.toggle("focus-mode", on);
-  const btn = $("#focus-toggle");
+  const btn = /** @type {HTMLElement | null} */ ($("#focus-toggle"));
   btn?.setAttribute("aria-pressed", String(on));
   if (btn)
     btn.title = on
@@ -254,7 +258,7 @@ function syncSidebarButton() {
   const shown =
     !app().classList.contains("sidebar-collapsed") &&
     !app().classList.contains("focus-mode");
-  const btn = $("#sidebar-toggle");
+  const btn = /** @type {HTMLElement | null} */ ($("#sidebar-toggle"));
   btn?.setAttribute("aria-expanded", String(shown));
   if (btn)
     btn.title = `${shown ? "Hide" : "Show"} the list of places on the left (${altKey()}7)`;
@@ -284,6 +288,7 @@ export function toggleSidebar() {
 // The divider between the two panes
 // ---------------------------------------------------------------------------------------------------------------
 
+/** @type {ReturnType<typeof setTimeout> | number} */
 let splitSaveTimer = 0;
 
 function setSize(value, { save = false, debounce = false } = {}) {
@@ -379,7 +384,7 @@ function wireSwitchKeys() {
     if (!next) return;
     e.preventDefault();
     setWorkspace(next.id);
-    $(`#view-${next.id}`)?.focus();
+    /** @type {HTMLElement | null} */ ($(`#view-${next.id}`))?.focus();
   });
 }
 
@@ -413,7 +418,7 @@ function wireShortcuts() {
 }
 
 function syncThemesButton() {
-  const btn = $("#viewbar-themes");
+  const btn = /** @type {HTMLElement | null} */ ($("#viewbar-themes"));
   if (btn)
     btn.title = `Change the colors: standard light or dark, themes you used lately, or all of them${hintOf("app.themes")}`;
 }
@@ -428,7 +433,7 @@ export function wireWorkspace() {
   $("#split-orient").addEventListener("click", () =>
     setSplitSide(state.settings.splitSide === "bottom" ? "right" : "bottom"),
   );
-  const themesBtn = $("#viewbar-themes");
+  const themesBtn = /** @type {HTMLElement | null} */ ($("#viewbar-themes"));
   if (themesBtn) {
     syncThemesButton();
     on("settings", syncThemesButton);

@@ -10,6 +10,18 @@ export function field(label, control, tip) {
   return h("label", { class: "pw-field", title: tip }, label, control);
 }
 
+/**
+ * @param {{
+ *   value?: string,
+ *   placeholder?: string,
+ *   tip?: string,
+ *   label?: string,
+ *   type?: string,
+ *   width?: string,
+ *   onenter?: (e: KeyboardEvent) => void,
+ *   oninput?: (e: Event) => void,
+ * }} [opts]
+ */
 export function textInput({
   value = "",
   placeholder = "",
@@ -44,7 +56,11 @@ export function textInput({
   return input;
 }
 
-/** A drop-down. `options`: strings or { value, label }. */
+/**
+ * A drop-down. `options`: strings or { value, label }.
+ * @param {Array<string | { value: string, label: string }>} options
+ * @param {{ value?: string, tip?: string, label?: string, onchange?: (e: Event) => void }} [opts]
+ */
 export function dropdown(options, { value, tip, label, onchange } = {}) {
   const el = h(
     "select",
@@ -58,6 +74,10 @@ export function dropdown(options, { value, tip, label, onchange } = {}) {
   return el;
 }
 
+/**
+ * @param {string} label
+ * @param {{ checked?: boolean, tip?: string, onchange?: (e: Event) => void }} [opts]
+ */
 export function checkbox(label, { checked = false, tip, onchange } = {}) {
   const input = h("input", { type: "checkbox", checked, onchange });
   return {
@@ -71,6 +91,11 @@ export function checkbox(label, { checked = false, tip, onchange } = {}) {
   };
 }
 
+/**
+ * @param {string} label
+ * @param {(e: MouseEvent) => any} onclick
+ * @param {{ tip?: string, primary?: boolean, danger?: boolean, disabled?: boolean }} [opts]
+ */
 export function button(
   label,
   onclick,

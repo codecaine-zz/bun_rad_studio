@@ -72,7 +72,7 @@ function mount(root) {
     hidden: false,
     folderTouched: false,
     wake: null,
-    timer: 0,
+    timer: /** @type {ReturnType<typeof setTimeout> | number} */ (0),
     following: false,
     banner: "",
     limits: DEFAULT_LIMITS,
@@ -443,7 +443,9 @@ function mount(root) {
     for (const tr of ui.tbody.children)
       tr.setAttribute(
         "aria-selected",
-        tr.dataset.host === host ? "true" : "false",
+        /** @type {HTMLElement} */ (tr).dataset.host === host
+          ? "true"
+          : "false",
       );
     selectionButtons();
   }
@@ -486,7 +488,9 @@ function mount(root) {
       e.key !== " "
     )
       return;
-    const rows = [...ui.tbody.querySelectorAll("tr[data-host]")];
+    const rows = /** @type {HTMLElement[]} */ ([
+      ...ui.tbody.querySelectorAll("tr[data-host]"),
+    ]);
     if (!rows.length) return;
     const at = rows.findIndex((tr) => tr.dataset.host === S.selected);
     const next =

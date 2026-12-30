@@ -169,7 +169,7 @@ export function createExplorer({
       ),
       h("span", { class: "code-tn-name" }, entry.name),
     );
-    b.entry = entry;
+    /** @type {HTMLButtonElement & { entry?: any }} */ (b).entry = entry;
     return b;
   }
 
@@ -232,13 +232,15 @@ export function createExplorer({
           q ? "No matching files in loaded folders." : "This folder is empty.",
         ),
       );
-    const keep = document.activeElement?.dataset?.path;
+    const keep = /** @type {HTMLElement | null} */ (document.activeElement)
+      ?.dataset?.path;
     tree.replaceChildren(...rows);
     const first = tree.querySelector("[role=treeitem]");
-    const target =
+    const target = /** @type {HTMLElement | null} */ (
       (keep && tree.querySelector(`[data-path="${CSS.escape(keep)}"]`)) ||
-      tree.querySelector(".code-tn-active") ||
-      first;
+        tree.querySelector(".code-tn-active") ||
+        first
+    );
     target?.setAttribute("tabindex", "0");
     if (keep && target?.dataset?.path === keep) target.focus();
   }
@@ -366,8 +368,12 @@ export function createExplorer({
   }
 
   tree.addEventListener("keydown", (e) => {
-    const items = [...tree.querySelectorAll("[role=treeitem][data-path]")];
-    const at = items.indexOf(document.activeElement);
+    const items = /** @type {(HTMLElement & { entry?: any })[]} */ ([
+      ...tree.querySelectorAll("[role=treeitem][data-path]"),
+    ]);
+    const at = items.indexOf(
+      /** @type {HTMLElement & { entry?: any }} */ (document.activeElement),
+    );
     const entry = items[at]?.entry;
     const go = (i) => {
       const t = items[Math.max(0, Math.min(items.length - 1, i))];
@@ -476,7 +482,7 @@ export function createExplorer({
       }
       activePath = path;
       draw();
-      [...tree.querySelectorAll("[data-path]")]
+      /** @type {HTMLElement[]} */ ([...tree.querySelectorAll("[data-path]")])
         .find((n) => n.dataset.path === path)
         ?.scrollIntoView?.({ block: "nearest" });
     },

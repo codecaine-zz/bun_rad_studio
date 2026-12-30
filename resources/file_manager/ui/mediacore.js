@@ -3481,7 +3481,7 @@ function renderSingleVisualizerLayer(
   // ── Procedural Archetype Engines for the 88 Additional Modes (Low / Medium / ARM Ultra) ──
   const spec = VIZ_MODE_MAP.get(mode);
   if (spec && spec.archetype && spec.archetype !== "core") {
-    const p = spec.params || {};
+    const p = /** @type {Record<string, any>} */ (spec.params || {});
     const c1 = p.color1 || accent;
     const c2 = p.color2 || "#38bdf8";
 

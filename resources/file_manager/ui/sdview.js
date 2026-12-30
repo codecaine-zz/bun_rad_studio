@@ -177,9 +177,9 @@ export function buildResults(actions) {
   };
 
   function refreshChecks() {
-    const boxes = [...body.querySelectorAll("input[type=checkbox]")].filter(
-      (b) => !b.disabled,
-    );
+    const boxes = /** @type {HTMLInputElement[]} */ ([
+      ...body.querySelectorAll("input[type=checkbox]"),
+    ]).filter((b) => !b.disabled);
     all.checked = boxes.length > 0 && boxes.every((b) => b.checked);
     all.disabled = boxes.length === 0;
     summary.textContent = result
@@ -241,7 +241,9 @@ export function buildResults(actions) {
               ? "nextElementSibling"
               : "previousElementSibling"
           ];
-        const next = row?.querySelector(".sd-file");
+        const next = /** @type {HTMLElement | null} */ (
+          row?.querySelector(".sd-file")
+        );
         if (next) {
           e.preventDefault();
           next.focus();
@@ -277,7 +279,10 @@ export function buildResults(actions) {
   function select(path) {
     selected = path;
     for (const tr of body.children)
-      tr.setAttribute("aria-selected", String(tr.dataset.path === path));
+      tr.setAttribute(
+        "aria-selected",
+        String(/** @type {HTMLElement} */ (tr).dataset.path === path),
+      );
     actions.onSelect(path);
   }
 
@@ -287,7 +292,9 @@ export function buildResults(actions) {
       if (all.checked) ticked.add(f.path);
       else ticked.delete(f.path);
     }
-    for (const b of body.querySelectorAll("input[type=checkbox]"))
+    for (const b of /** @type {NodeListOf<HTMLInputElement>} */ (
+      body.querySelectorAll("input[type=checkbox]")
+    ))
       if (!b.disabled) b.checked = all.checked;
     refreshChecks();
   });
@@ -345,6 +352,9 @@ export function buildResults(actions) {
     mode: () => result?.mode ?? null,
     id: () => result?.id ?? null,
     /** Lets the person's attention go to the first row after a run. */
-    focusFirst: () => body.querySelector(".sd-file")?.focus(),
+    focusFirst: () =>
+      /** @type {HTMLElement | null} */ (
+        body.querySelector(".sd-file")
+      )?.focus(),
   };
 }

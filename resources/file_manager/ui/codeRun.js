@@ -34,6 +34,7 @@ export const hasControlChars = (text) => CONTROL.test(text);
  * posix: 'single quotes' with ' written as '\''. powershell: 'single quotes' with ' (and curly quotes) doubled.
  * cmd: "double quotes"; values holding a " or a % are refused, because cmd can't protect them.
  * `always` quotes even plain values.
+ * @returns {{ text: string, error?: never } | { error: string, text?: never }}
  */
 export function quoteArg(value, shell = "posix", always = false) {
   if (hasControlChars(value))
@@ -131,7 +132,7 @@ export function terminalPath(path, shell = "posix", wsl = {}) {
 
 /**
  * The line that runs `command` in `folder` for `shell`, and only when moving there worked. No Enter at the end.
- * @returns {{ text: string } | { error: string }}
+ * @returns {{ text: string, error?: never } | { error: string, text?: never }}
  */
 export function commandInFolder(folder, command, shell = "posix", wsl = {}) {
   const dir = terminalPath(folder, shell, wsl);
@@ -184,7 +185,8 @@ export function pathParts(path, platform) {
 /**
  * Fills in a command's placeholders. `vars` = { path, workspace, root, platform, shell?, wsl? }; in WSL and Git Bash
  * the path placeholders become the paths that shell sees. {{ and }} stand for { and }.
- * Anything like ${HOME} or {a,b} is left alone. @returns {{ command: string } | { error: string }}
+ * Anything like ${HOME} or {a,b} is left alone.
+ * @returns {{ command: string, error?: never } | { error: string, command?: never }}
  */
 export function expandCommand(
   template,
@@ -251,7 +253,7 @@ export function expandCommand(
 /**
  * The exact text to send to the terminal for a preset: go to its working folder (and stop if that fails), run the
  * command, press Enter. `vars` = { path, workspace, root, platform, shell?, wsl? } (shell: the terminal's current one).
- * @returns {{ send: string, line: string, dir: string } | { error: string }}
+ * @returns {{ send: string, line: string, dir: string, error?: never } | { error: string, send?: never, line?: never, dir?: never }}
  */
 export function buildRunSequence(preset, vars) {
   const shell = vars.shell ?? shellFor(vars.platform);

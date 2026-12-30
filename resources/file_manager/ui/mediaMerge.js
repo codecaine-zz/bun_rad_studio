@@ -441,6 +441,7 @@ function mount(root) {
         ["1080x1080", "1080 × 1080 (1:1 Square)"],
         ["854x480", "854 × 480 (480p)"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     fit: select({
@@ -453,6 +454,7 @@ function mount(root) {
         ["crop", "Zoom & crop to fill"],
         ["stretch", "Stretch to fill"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     fps: select({
@@ -465,6 +467,7 @@ function mount(root) {
         ["30", "30 fps (standard)"],
         ["60", "60 fps (smooth)"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     transition: select({
@@ -483,6 +486,7 @@ function mount(root) {
         ["circleopen", "Circle open"],
         ["smoothleft", "Smooth sweep left"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     transitionDuration: slider({
@@ -493,6 +497,7 @@ function mount(root) {
       step: 0.05,
       value: 0.75,
       format: (v) => `${v.toFixed(2)}s`,
+      tip: undefined,
       onInput: noop,
     }),
     crossfade: slider({
@@ -503,6 +508,7 @@ function mount(root) {
       step: 0.5,
       value: 0,
       format: (v) => (v === 0 ? "Off" : `${v}s`),
+      tip: undefined,
       onInput: noop,
     }),
     fadeCurve: select({
@@ -516,6 +522,7 @@ function mount(root) {
         ["exp", "Exponential"],
         ["log", "Logarithmic"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     gap: slider({
@@ -526,24 +533,28 @@ function mount(root) {
       step: 0.5,
       value: 0,
       format: (v) => (v === 0 ? "None" : `${v}s`),
+      tip: undefined,
       onInput: noop,
     }),
     normalize: toggle({
       id: "normalize",
       label: "Match loudness (EBU R128)",
       value: false,
+      tip: undefined,
       onInput: noop,
     }),
     trimSilence: toggle({
       id: "trimSilence",
       label: "Trim leading & trailing silence",
       value: false,
+      tip: undefined,
       onInput: noop,
     }),
     chapters: toggle({
       id: "chapters",
       label: "Embed chapter markers from filenames",
       value: false,
+      tip: undefined,
       onInput: noop,
     }),
     balance: select({
@@ -555,6 +566,7 @@ function mount(root) {
         ["lead", "Lead louder (track 1 full, others 35%)"],
         ["duck", "Auto-duck music under track 1 speech"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     duration: select({
@@ -566,6 +578,7 @@ function mount(root) {
         ["shortest", "Stop at shortest"],
         ["first", "Match first track"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     layout: select({
@@ -578,6 +591,7 @@ function mount(root) {
         ["grid", "2×2 grid (up to 4 videos)"],
         ["pip", "Picture-in-Picture (2nd over 1st)"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     pipCorner: select({
@@ -590,6 +604,7 @@ function mount(root) {
         ["top-right", "Top right"],
         ["top-left", "Top left"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     pipScale: slider({
@@ -600,6 +615,7 @@ function mount(root) {
       step: 1,
       value: 28,
       format: (v) => `${v}%`,
+      tip: undefined,
       onInput: noop,
     }),
     audioMode: select({
@@ -611,6 +627,7 @@ function mount(root) {
         ["mix", "Mix all sounds"],
         ["mute", "Mute (silent)"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     muxMode: select({
@@ -623,6 +640,7 @@ function mount(root) {
         ["duck", "Auto-duck added music under speech"],
         ["multitrack", "Keep selectable multi-track streams"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     bgVolume: slider({
@@ -633,12 +651,14 @@ function mount(root) {
       step: 5,
       value: 35,
       format: (v) => `${v}%`,
+      tip: undefined,
       onInput: noop,
     }),
     loopAudio: toggle({
       id: "loopAudio",
       label: "Loop added audio if shorter than video",
       value: true,
+      tip: undefined,
       onInput: noop,
     }),
     slideDuration: slider({
@@ -649,12 +669,14 @@ function mount(root) {
       step: 0.5,
       value: 3,
       format: (v) => `${v}s`,
+      tip: undefined,
       onInput: noop,
     }),
     kenBurns: toggle({
       id: "kenBurns",
       label: "Gentle Ken Burns zoom",
       value: false,
+      tip: undefined,
       onInput: noop,
     }),
     aspect: select({
@@ -667,6 +689,7 @@ function mount(root) {
         ["1:1", "1:1 Square"],
         ["4:3", "4:3 Classic"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     format: select({
@@ -687,6 +710,7 @@ function mount(root) {
         ["ogg", "OGG Vorbis"],
         ["opus", "Opus"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
     quality: select({
@@ -699,6 +723,7 @@ function mount(root) {
         ["small", "Smaller file"],
         ["compact", "Compact audio (128k)"],
       ],
+      tip: undefined,
       onInput: noop,
     }),
   };
@@ -1291,7 +1316,7 @@ function mount(root) {
       statusEl.className = "pw-status pw-ok";
       statusEl.textContent = `Merged ${queue.length} files into “${baseName(outs[0])}”. Originals unchanged.`;
       savedLink.textContent = outs[0];
-      toast(`Saved “${baseName(outs[0])}”.`, { kind: "ok" });
+      toast(`Saved “${baseName(outs[0])}”.`, { kind: "success" });
       await refresh();
     } catch (err) {
       statusEl.className = "pw-status pw-bad";

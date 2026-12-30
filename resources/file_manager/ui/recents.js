@@ -196,6 +196,7 @@ export function recentMenuItems(path) {
 export function showRecentsMenu(anchor) {
   const enabled = isRecentsEnabled();
   const recents = state.settings.recents;
+  /** @type {Array<Record<string, any>>} */
   const items = enabled
     ? recents.slice(0, 10).map((r) => {
         const when = formatRecentTime(r.at);

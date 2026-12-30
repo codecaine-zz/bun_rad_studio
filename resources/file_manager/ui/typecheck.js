@@ -101,7 +101,9 @@ const PANES = [left, right];
 function drawn() {
   return PANES.filter((pane) => !inTrash(pane)).map((pane) => ({
     pane,
-    rows: [...document.querySelectorAll(`#${pane.ids.list} .row`)],
+    rows: /** @type {HTMLElement[]} */ ([
+      ...document.querySelectorAll(`#${pane.ids.list} .row`),
+    ]),
     byPath: new Map(visibleEntries(pane).map((e) => [e.path, e])),
   }));
 }
@@ -203,11 +205,15 @@ function decorate() {
       enabled && !inTrash(pane)
         ? new Map(visibleEntries(pane).map((e) => [e.path, e]))
         : null;
-    for (const row of document.querySelectorAll(`#${pane.ids.list} .row`)) {
+    for (const row of /** @type {NodeListOf<HTMLElement>} */ (
+      document.querySelectorAll(`#${pane.ids.list} .row`)
+    )) {
       const entry = byPath?.get(row.dataset.key);
       const check =
         entry && !entry.isDir ? (cached(entry)?.check ?? null) : null;
-      const old = row.querySelector(".type-badge");
+      const old = /** @type {HTMLElement | null} */ (
+        row.querySelector(".type-badge")
+      );
       if (!check) {
         if (old) {
           old.remove();
@@ -404,7 +410,9 @@ export function explainFile(path, name, check) {
     ],
     describe: check.title,
   });
-  const close = dialog.el.querySelector(".dialog-buttons .btn");
+  const close = /** @type {HTMLElement | null} */ (
+    dialog.el.querySelector(".dialog-buttons .btn")
+  );
   if (close) close.title = "Close this message and leave the file as it is";
   return dialog.result;
 }

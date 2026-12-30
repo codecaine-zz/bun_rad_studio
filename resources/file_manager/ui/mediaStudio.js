@@ -165,6 +165,7 @@ function mount(root) {
       step: 5,
       value: 100,
       format: (v) => `${v}%`,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -177,6 +178,7 @@ function mount(root) {
       step: 0.5,
       value: 0,
       format: (v) => `${v} s`,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -189,6 +191,7 @@ function mount(root) {
       step: 0.5,
       value: 0,
       format: (v) => `${v} s`,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -200,6 +203,7 @@ function mount(root) {
       max: 20,
       value: 0,
       format: (v) => `${v} dB`,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -211,6 +215,7 @@ function mount(root) {
       max: 12,
       value: 0,
       format: (v) => `${signed(v)} dB`,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -246,7 +251,14 @@ function mount(root) {
       onInput: on,
     }),
   );
-  add(toggle({ id: "reverse", label: "Backwards", onInput: on }));
+  add(
+    toggle({
+      id: "reverse",
+      label: "Backwards",
+      tip: undefined,
+      onInput: on,
+    }),
+  );
   add(
     toggle({
       id: "mute",
@@ -263,6 +275,7 @@ function mount(root) {
       max: 100,
       value: 0,
       format: signed,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -274,6 +287,7 @@ function mount(root) {
       max: 100,
       value: 0,
       format: signed,
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -285,11 +299,26 @@ function mount(root) {
       max: 300,
       value: 100,
       format: (v) => `${v}%`,
+      tip: undefined,
       onInput: on,
     }),
   );
-  add(toggle({ id: "gray", label: "Black and white", onInput: on }));
-  add(toggle({ id: "mirror", label: "Mirror", onInput: on }));
+  add(
+    toggle({
+      id: "gray",
+      label: "Black and white",
+      tip: undefined,
+      onInput: on,
+    }),
+  );
+  add(
+    toggle({
+      id: "mirror",
+      label: "Mirror",
+      tip: undefined,
+      onInput: on,
+    }),
+  );
   add(
     toggle({
       id: "fadePicture",
@@ -310,6 +339,7 @@ function mount(root) {
         ["270", "Left"],
       ],
       value: "0",
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -340,6 +370,7 @@ function mount(root) {
         ["480", "480p (small file)"],
       ],
       value: "keep",
+      tip: undefined,
       onInput: on,
     }),
   );
@@ -356,6 +387,7 @@ function mount(root) {
         ["flac", "FLAC sound"],
       ],
       value: "auto",
+      tip: undefined,
       onInput: on,
     }),
   );

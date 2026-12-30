@@ -33,7 +33,7 @@ const AGES = [
 ];
 
 /**
- * @param {{ onSearch: () => void, onClear: () => void, onLive: (on: boolean) => void, onPreset: (label: string) => void, onRecent: (text: string) => void }} hooks
+ * @param {{ onSearch: () => void, onClear: () => void, onCancel?: () => void, onLive: (on: boolean) => void, onPreset: (label: string) => void, onRecent: (text: string) => void }} hooks
  */
 export function createForm(hooks) {
   const pattern = textInput({

@@ -80,12 +80,13 @@ function hintBackspace(action, key) {
 }
 
 let typed = "";
+/** @type {ReturnType<typeof setTimeout> | number} */
 let typedTimer = 0;
 
 function pageSize() {
   const pane = activePane();
   const list = document.getElementById(pane.ids.list);
-  const row = list.querySelector(".row");
+  const row = /** @type {HTMLElement | null} */ (list.querySelector(".row"));
   if (!row) return 10;
   const lines = Math.max(
     1,
@@ -185,7 +186,7 @@ async function closeWindow() {
       }))
     )
       return;
-    window.closeApp();
+    /** @type {any} */ (window).closeApp();
   } finally {
     closing = false;
   }
@@ -380,7 +381,8 @@ const IN_LISTS = Object.keys(FILE_ACTIONS).filter(
 );
 
 export function wireKeys() {
-  if (typeof window.closeApp === "function") window.quitApp = closeWindow;
+  const win = /** @type {any} */ (window);
+  if (typeof win.closeApp === "function") win.quitApp = closeWindow;
   document.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (
@@ -406,7 +408,7 @@ export function wireKeys() {
     if (
       mod &&
       (lower === "w" || lower === "q") &&
-      typeof window.closeApp === "function"
+      typeof win.closeApp === "function"
     ) {
       stop();
       return void closeWindow();

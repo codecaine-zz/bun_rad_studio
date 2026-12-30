@@ -388,8 +388,10 @@ async function editAction(existing, catalog) {
     ],
     initialFocus: name,
   });
-  const saveButton = [...dlg.el.querySelectorAll(".btn")].find((b) =>
-    b.classList.contains("primary"),
+  const saveButton = /** @type {HTMLButtonElement | undefined} */ (
+    [...dlg.el.querySelectorAll(".btn")].find((b) =>
+      b.classList.contains("primary"),
+    )
   );
   return await new Promise((resolve) => {
     saveButton.addEventListener(
@@ -492,6 +494,7 @@ registerPowerTab({
     let current = null;
     let inputs = [];
     let values = {};
+    /** @type {ReturnType<typeof setTimeout> | number} */
     let timer = 0;
     let checkSeq = 0;
 
@@ -673,13 +676,18 @@ registerPowerTab({
     }
 
     async function doImport() {
-      const { dlg, box, go } = await textDialog(
+      const {
+        dlg,
+        box,
+        go: goEl,
+      } = await textDialog(
         "Import an action",
         "Custom commands in an imported file are kept but disabled: they never run. Everything else is checked like any action.",
         "",
         "Import",
         false,
       );
+      const go = /** @type {HTMLButtonElement} */ (goEl);
       go.addEventListener(
         "click",
         async (e) => {

@@ -17,12 +17,14 @@ export const REMEMBERED_TOAST =
 
 /** True in the desktop app, where the window can be managed. */
 export const hasDesktopWindow = () =>
-  typeof window !== "undefined" && typeof window.fmWindowChanged === "function";
+  typeof window !== "undefined" &&
+  typeof (/** @type {any} */ (window).fmWindowChanged) === "function";
 
 const call = (name, ...args) => {
   try {
-    return typeof window[name] === "function"
-      ? Promise.resolve(window[name](...args)).catch(() => null)
+    const fn = /** @type {any} */ (window)[name];
+    return typeof fn === "function"
+      ? Promise.resolve(fn(...args)).catch(() => null)
       : Promise.resolve(null);
   } catch {
     return Promise.resolve(null);
@@ -41,9 +43,12 @@ export const bridge = {
 
 const whole = (n) => (Number.isFinite(n) ? Math.round(n) : 0);
 
-/** What the page itself can tell about the window. Not reliable everywhere (a Mac web view says 0 for the window's size), so it is only a fallback. */
+/**
+ * What the page itself can tell about the window. Not reliable everywhere (a Mac web view says 0 for the window's size), so it is only a fallback.
+ * @param {Window} [win]
+ */
 export function pageMetrics(win = window) {
-  const screen = win.screen ?? {};
+  const screen = /** @type {Partial<Screen>} */ (win.screen ?? {});
   return {
     x: win.screenX ?? 0,
     y: win.screenY ?? 0,

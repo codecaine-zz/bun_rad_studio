@@ -4226,6 +4226,190 @@ body.dragging .row:not(.is-folder) {
 .status-terminal-key:empty {
   display: none;
 }
+.status-jobs-pill {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.status-jobs-pill[aria-expanded="true"] {
+  background: var(--hover);
+  border-color: var(--border);
+}
+.status-jobs-pill[data-active="true"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.fm-jobs-drawer {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 2.25rem;
+  z-index: 60;
+  width: min(26rem, calc(100vw - 1.5rem));
+  max-height: min(28rem, calc(100vh - 5rem));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  overflow: clip;
+}
+.fm-jobs-drawer[hidden] {
+  display: none;
+}
+.fm-jobs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.fm-jobs-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.fm-jobs-summary {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.fm-jobs-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.fm-jobs-body {
+  padding: 0.55rem 0.75rem 0.75rem;
+  overflow: auto;
+}
+.fm-jobs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.fm-jobs-empty {
+  padding: 0.85rem 0.25rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.fm-job-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.fm-job-row[data-state="failed"] {
+  border-color: var(--danger, #c62828);
+}
+.fm-job-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.fm-job-title {
+  font-weight: 600;
+  font-size: 0.88rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-job-state {
+  font-size: 0.75rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.fm-job-state[data-state="running"] {
+  color: var(--accent);
+}
+.fm-job-state[data-state="failed"] {
+  color: var(--danger, #c62828);
+}
+.fm-job-step {
+  font-size: 0.78rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-job-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 0.45rem;
+  border: 0 solid;
+  border-radius: 999px;
+  background-color: var(--hover);
+  overflow: clip;
+}
+.fm-job-progress::-webkit-progress-bar {
+  background-color: transparent;
+}
+.fm-job-progress::-webkit-progress-value {
+  background-color: var(--accent);
+  border-radius: 999px;
+  transition: width 150ms ease;
+}
+.fm-job-progress::-moz-progress-bar {
+  background-color: var(--accent);
+  border-radius: 999px;
+}
+@keyframes fm-job-indeterminate {
+  0% {
+    translate: -100% 0;
+  }
+  100% {
+    translate: 200% 0;
+  }
+}
+.fm-job-progress:indeterminate::-webkit-progress-value {
+  width: 45%;
+  animation: fm-job-indeterminate 1.2s ease-in-out infinite;
+}
+.fm-job-progress:indeterminate::-moz-progress-bar {
+  width: 45%;
+  animation: fm-job-indeterminate 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fm-job-progress:indeterminate::-webkit-progress-value {
+    animation: none;
+  }
+  .fm-job-progress:indeterminate::-moz-progress-bar {
+    animation: none;
+  }
+}
+.fm-job-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.fm-job-meta {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.fm-job-actions {
+  display: flex;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+.fm-job-action {
+  font-size: 0.76rem;
+  padding: 0.15rem 0.45rem;
+}
 
 /* Animated GIF viewer (Quick Look) */
 .gv-root {

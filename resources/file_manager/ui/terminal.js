@@ -165,7 +165,7 @@ function syncTerminalCdButton() {
 }
 
 function setTitle(reported = false) {
-  const title = $("#terminal-title");
+  const title = /** @type {HTMLElement} */ ($("#terminal-title"));
   title.textContent = startedIn ? `Terminal · ${startedIn}` : "Terminal";
   title.title = reported
     ? `Physical folder reported by the terminal: ${startedIn}. Follow terminal uses this path, which can differ from pwd when symlinks or junctions are involved.`
@@ -176,7 +176,12 @@ function setTitle(reported = false) {
 }
 
 function queueFit() {
-  if (fitQueued || !term || $("#terminal-panel").hidden) return;
+  if (
+    fitQueued ||
+    !term ||
+    /** @type {HTMLElement} */ ($("#terminal-panel")).hidden
+  )
+    return;
   fitQueued = true;
   requestAnimationFrame(() => {
     fitQueued = false;
@@ -197,7 +202,10 @@ function maxVisibleHeight() {
 
 function applyHeight() {
   const rendered = Math.min(maxVisibleHeight(), Math.max(MIN_HEIGHT, height));
-  $("#terminal-panel").style.setProperty("--term-height", `${rendered}px`);
+  /** @type {HTMLElement} */ ($("#terminal-panel")).style.setProperty(
+    "--term-height",
+    `${rendered}px`,
+  );
   $("#terminal-resizer").setAttribute("aria-valuenow", String(rendered));
   queueFit();
   return rendered;
@@ -457,7 +465,8 @@ export function typeInTerminal(text) {
   };
   const ready = showTerminal();
   if (term) run();
-  else if (ready && typeof ready.then === "function") void ready.then(run);
+  else if (ready && "then" in ready && typeof ready.then === "function")
+    void ready.then(run);
   return true;
 }
 
@@ -556,7 +565,7 @@ export function showTerminal(folder, { focus = true, save = true } = {}) {
   pendingOpenFolder = target;
   pendingOpenFocus = focus;
   state.terminalOpen = true;
-  $("#terminal-panel").hidden = false;
+  /** @type {HTMLElement} */ ($("#terminal-panel")).hidden = false;
   applyHeight();
   if (save) {
     persistTerminalState({
@@ -606,9 +615,9 @@ export function hideTerminal({ save = true } = {}) {
     setTerminalExpanded(false, { save: false, focus: false });
   const hadFocus = $("#terminal-panel").contains(document.activeElement);
   state.terminalOpen = false;
-  $("#terminal-panel").hidden = true;
+  /** @type {HTMLElement} */ ($("#terminal-panel")).hidden = true;
   if (save) persistTerminalState({ terminalOpen: false });
-  if (hadFocus) $("#list").focus();
+  if (hadFocus) /** @type {HTMLElement} */ ($("#list")).focus();
   emit("terminal");
 }
 
@@ -723,7 +732,8 @@ export function runInTerminalFolder(folder, command, submit = false) {
   if (!state.terminalOpen) {
     const ready = showTerminal(target);
     if (term) run();
-    else if (ready && typeof ready.then === "function") void ready.then(run);
+    else if (ready && "then" in ready && typeof ready.then === "function")
+      void ready.then(run);
   } else if (!term) {
     void ensureTerminal()
       .then(() => {
@@ -747,7 +757,8 @@ export async function insertPaths(paths) {
   const checked = quotePathsForTerminal(paths, terminalShell(), wslInfo);
   if (checked.error) return toast(checked.error, { kind: "error" });
   const ready = showTerminal();
-  if (!term && ready && typeof ready.then === "function") await ready;
+  if (!term && ready && "then" in ready && typeof ready.then === "function")
+    await ready;
   if (!state.terminalOpen) return;
   if (!term) await ensureTerminal();
   if (ended) restart(currentFolder());
@@ -798,7 +809,7 @@ export async function insertPaths(paths) {
 
 /** The button in the status bar: visible whenever the window is, pressed while the terminal is open. */
 function wireStatusButton() {
-  const button = $("#status-terminal");
+  const button = /** @type {HTMLElement | null} */ ($("#status-terminal"));
   if (!button) return;
   const paint = () => {
     const open = state.terminalOpen;
@@ -806,7 +817,7 @@ function wireStatusButton() {
     button.title = `${open ? "Hide" : "Show"} the terminal${hintOf("terminal.toggle")}`;
     button.querySelector(".status-terminal-key").textContent =
       labelOf("terminal.toggle");
-    const closeBtn = $("#terminal-close");
+    const closeBtn = /** @type {HTMLElement | null} */ ($("#terminal-close"));
     if (closeBtn)
       closeBtn.title = `Hide the terminal${hintOf("terminal.toggle")}. It keeps running.`;
   };
@@ -859,7 +870,7 @@ export function wireTerminal() {
     if (!term) return;
     term.options.theme = terminalTheme(payload);
   });
-  const follow = $("#terminal-follow");
+  const follow = /** @type {HTMLInputElement} */ ($("#terminal-follow"));
   follow.checked = state.settings.terminalFollow !== false;
   follow.addEventListener("change", () => {
     saveSettings({ terminalFollow: follow.checked });
@@ -902,7 +913,11 @@ export function wireTerminal() {
   $("#terminal-panel")
     ?.querySelector?.(".term-bar")
     ?.addEventListener("dblclick", (e) => {
-      if (e.target?.closest?.("button, input, label, a")) return;
+      if (
+        e.target instanceof Element &&
+        e.target.closest?.("button, input, label, a")
+      )
+        return;
       toggleTerminalExpanded();
     });
   $("#terminal-close").addEventListener("click", () => hideTerminal());
@@ -961,7 +976,7 @@ export function wireTerminal() {
       if (
         e.key === "Escape" &&
         isTerminalExpanded() &&
-        !e.target?.closest?.(".term-host")
+        !(e.target instanceof Element && e.target.closest?.(".term-host"))
       ) {
         e.preventDefault();
         e.stopPropagation();
@@ -1008,7 +1023,8 @@ export function wireTerminal() {
           if (!state.terminalOpen) return;
           if (clipboard && typeof clipboard.paste === "function")
             void clipboard.paste();
-          else $("#terminal-paste")?.click();
+          else
+            /** @type {HTMLElement | null} */ ($("#terminal-paste"))?.click();
         };
         const afterReady = () => {
           if (socket && socket.readyState === WebSocket.CONNECTING)

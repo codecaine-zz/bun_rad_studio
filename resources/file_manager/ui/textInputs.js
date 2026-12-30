@@ -12,6 +12,10 @@ const TEXT_TYPES = new Set([
   "number",
 ]);
 
+/**
+ * @param {EventTarget | null} el
+ * @returns {el is HTMLInputElement | HTMLTextAreaElement}
+ */
 function isTextBox(el) {
   if (
     el instanceof Element &&

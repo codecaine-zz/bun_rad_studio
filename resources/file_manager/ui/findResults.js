@@ -30,12 +30,15 @@ export function createResults(hooks) {
       "Type part of a name or folder to show fewer of the results below. Nothing is searched again.",
     spellcheck: "false",
     autocomplete: "off",
-    oninput: debounce(() => setViewOptions({ filter: filter.value }), 200),
+    oninput: debounce(
+      () => setViewOptions({ filter: filter.value, sort: undefined }),
+      200,
+    ),
   });
   const sort = dropdown(["Default order"], {
     label: "Sort the results",
     tip: "Change the order of the results below",
-    onchange: () => setViewOptions({ sort: sort.value }),
+    onchange: () => setViewOptions({ filter: undefined, sort: sort.value }),
   });
   const selectAll = button(
     "Select all",
@@ -225,6 +228,7 @@ export function createResults(hooks) {
 
   function paintSelection() {
     for (const tr of body.children) {
+      if (!(tr instanceof HTMLElement)) continue;
       const item = fs.view[Number(tr.dataset.index)];
       if (item)
         tr.setAttribute(

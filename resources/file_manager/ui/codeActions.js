@@ -296,6 +296,7 @@ export function createActions(ctx) {
       const inRootRecents = recents.filter((x) =>
         isInside(x.value, root, state.sep, state.sep === "\\"),
       );
+      const rootPrefix = root.endsWith(sep()) ? root : `${root}${sep()}`;
       const seen = new Set(inRootRecents.map((x) => x.value));
       const wsItems = [];
       for (const rel of fileCache.files) {
@@ -551,7 +552,7 @@ export function createActions(ctx) {
       items: list.map((s) => ({
         label: s.prefix,
         detail: s.detail,
-        hint: snippetPreview(s.body, u).slice(0, 40),
+        hint: snippetPreview(s.body).slice(0, 40),
         value: s,
       })),
       onPick: (s) => {
@@ -562,8 +563,8 @@ export function createActions(ctx) {
           start,
         );
         const baseIndent = /^[ \t]*/.exec(linePrefix)?.[0] ?? "";
-        const exp = expandSnippet(s.body, baseIndent, u);
-        const firstStop = exp.stops[0] ?? {
+        const exp = expandSnippet(s.body, { indent: baseIndent, unit: u });
+        const firstStop = exp.stops[0]?.ranges?.[0] ?? {
           start: exp.text.length,
           end: exp.text.length,
         };
@@ -819,9 +820,7 @@ export function createActions(ctx) {
       replacement === target
     )
       return;
-    const r = editAllOccurrences(ed.getText(), start, end, replacement, {
-      wholeWord: !selected,
-    });
+    const r = editAllOccurrences(ed.getText(), start, end, replacement);
     if (r.from !== undefined) {
       ed.apply(r);
       ed.focus();

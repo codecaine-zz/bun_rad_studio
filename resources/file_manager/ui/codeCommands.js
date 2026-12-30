@@ -74,7 +74,10 @@ export function createCommands(app) {
   };
   const formatNow = (minify) =>
     edit((t, s, e, d) => {
-      const r = minify ? minifyCode(d.lang, t) : formatCode(d.lang, t, unit());
+      const r =
+        /** @type {{ text?: string, error?: { message: string, line?: number, col?: number, at?: number }, message?: string }} */ (
+          minify ? minifyCode(d.lang, t) : formatCode(d.lang, t, unit())
+        );
       if (r.error) {
         app.toast(
           `${r.error.message}${r.error.line ? ` (line ${r.error.line}, column ${r.error.col})` : ""}`,

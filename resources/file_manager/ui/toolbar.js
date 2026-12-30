@@ -507,14 +507,16 @@ const rovingWired = new WeakSet();
 
 function toolbarFocusableItems(bar) {
   if (!bar) return [];
-  const items = [...bar.querySelectorAll(".tool")].filter(
+  const items = /** @type {HTMLButtonElement[]} */ ([
+    ...bar.querySelectorAll(".tool"),
+  ]).filter(
     (btn) =>
       !btn.hidden &&
       !btn.disabled &&
       !btn.classList.contains("overflowed") &&
       !btn.closest("[hidden]"),
   );
-  const more = $("#tool-more");
+  const more = /** @type {HTMLButtonElement | null} */ ($("#tool-more"));
   if (more && !more.hidden && !more.disabled && !more.closest("[hidden]")) {
     items.push(more);
   }
@@ -560,8 +562,10 @@ export function wireToolbarRovingTabindex() {
   rovingWired.add(host);
 
   host.addEventListener("focusin", (e) => {
-    const target = e.target;
-    if (!(target instanceof HTMLElement)) return;
+    const target = /** @type {HTMLButtonElement | null} */ (
+      e.target instanceof HTMLElement ? e.target : null
+    );
+    if (!target) return;
     const items = toolbarFocusableItems(bar);
     if (!items.includes(target)) return;
     for (const btn of items) {
@@ -571,8 +575,10 @@ export function wireToolbarRovingTabindex() {
 
   host.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const target = e.target;
-    if (!(target instanceof HTMLElement)) return;
+    const target = /** @type {HTMLButtonElement | null} */ (
+      e.target instanceof HTMLElement ? e.target : null
+    );
+    if (!target) return;
     const items = toolbarFocusableItems(bar);
     const idx = items.indexOf(target);
     if (idx < 0 || !items.length) return;
@@ -673,8 +679,11 @@ export function updateToolbar() {
     if (btn.title !== nextTitle) btn.title = nextTitle;
   }
   document.querySelectorAll(".tool-group").forEach((g) => {
-    const groupHidden = ![...g.children].some((c) => !c.hidden);
-    if (g.hidden !== groupHidden) g.hidden = groupHidden;
+    const groupEl = /** @type {HTMLElement} */ (g);
+    const groupHidden = ![...groupEl.children].some(
+      (c) => !(/** @type {HTMLElement} */ (c).hidden),
+    );
+    if (groupEl.hidden !== groupHidden) groupEl.hidden = groupHidden;
   });
   syncToolbarRovingTabindex();
   updateAddressButtons();
@@ -684,12 +693,13 @@ export function updateToolbar() {
 // Address bar
 // ---------------------------------------------------------------------------------------------------------------
 
-const crumbsEl = () => $("#crumbs");
-const addressInput = () => $("#address-input");
+const crumbsEl = () => /** @type {HTMLElement | null} */ ($("#crumbs"));
+const addressInput = () =>
+  /** @type {HTMLInputElement | null} */ ($("#address-input"));
 
 export function updateAddressButtons() {
-  const pinBtn = $("#pin-folder");
-  const copyBtn = $("#copy-address");
+  const pinBtn = /** @type {HTMLElement | null} */ ($("#pin-folder"));
+  const copyBtn = /** @type {HTMLElement | null} */ ($("#copy-address"));
   const folderOk = !inTrash() && !state.search && Boolean(state.location.path);
   if (pinBtn) {
     pinBtn.hidden = !folderOk;
@@ -703,7 +713,7 @@ export function updateAddressButtons() {
     copyBtn.hidden = !folderOk;
     copyBtn.title = `Copy current folder path${hintOf("file.copyPath")}`;
   }
-  const editBtn = $("#edit-address");
+  const editBtn = /** @type {HTMLElement | null} */ ($("#edit-address"));
   if (editBtn) {
     editBtn.title = `Type a location${hintOf("nav.address")}`;
   }
@@ -823,6 +833,7 @@ export function renderAddress() {
   });
 }
 
+/** @type {ReturnType<typeof setTimeout> | number} */
 let hideAddrTimer = 0;
 
 function showAddressEditor() {
@@ -872,12 +883,12 @@ export function wireAddress() {
       const value = input.value;
       hideAddressEditor();
       goToTyped(value);
-      $("#list").focus();
+      /** @type {HTMLElement | null} */ ($("#list"))?.focus();
     } else if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
       hideAddressEditor();
-      $("#list").focus();
+      /** @type {HTMLElement | null} */ ($("#list"))?.focus();
     }
   });
   input.addEventListener("blur", () => {
@@ -891,7 +902,7 @@ export function wireAddress() {
   editAddrBtn?.addEventListener("click", () => {
     if (!addressInput().hidden) {
       hideAddressEditor();
-      $("#list")?.focus();
+      /** @type {HTMLElement | null} */ ($("#list"))?.focus();
     } else {
       showAddressEditor();
     }
@@ -903,8 +914,8 @@ export function wireAddress() {
   const copyAddrBtn = $("#copy-address");
   copyAddrBtn?.addEventListener("click", async () => {
     if (!inTrash() && state.location.path) {
-      const ok = await ops.copyPathOf([{ path: state.location.path }]);
-      if (ok !== false) flashCopyButton(copyAddrBtn);
+      await ops.copyPathOf([{ path: state.location.path }]);
+      flashCopyButton(copyAddrBtn);
     }
   });
 }
@@ -914,14 +925,15 @@ export function wireAddress() {
 // ---------------------------------------------------------------------------------------------------------------
 
 export function focusSearch() {
-  const input = $("#search");
-  if (input.disabled) return;
+  const input = /** @type {HTMLInputElement | null} */ ($("#search"));
+  if (!input || input.disabled) return;
   input.focus();
   input.select();
 }
 
 export function updateSearchBox() {
-  const input = $("#search");
+  const input = /** @type {HTMLInputElement | null} */ ($("#search"));
+  if (!input) return;
   input.disabled = inTrash();
   const name = inTrash()
     ? ""
@@ -936,23 +948,24 @@ export function updateSearchBox() {
 }
 
 export function wireSearch() {
-  const input = $("#search");
+  const input = /** @type {HTMLInputElement | null} */ ($("#search"));
+  if (!input) return;
   input.addEventListener("keydown", async (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "Enter") {
       e.preventDefault();
       if (!input.value.trim()) return clearSearch();
       await runSearch(input.value);
-      $("#list").focus();
+      /** @type {HTMLElement | null} */ ($("#list"))?.focus();
     } else if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
       input.value = "";
       clearSearch();
-      $("#list").focus();
+      /** @type {HTMLElement | null} */ ($("#list"))?.focus();
     }
   });
-  $("#search-go").addEventListener("click", () =>
+  $("#search-go")?.addEventListener("click", () =>
     input.value.trim() ? runSearch(input.value) : input.focus(),
   );
 }
@@ -962,7 +975,7 @@ export function wireSearch() {
 // ---------------------------------------------------------------------------------------------------------------
 
 export function renderBanner() {
-  const banner = $("#banner");
+  const banner = /** @type {HTMLElement | null} */ ($("#banner"));
   clear(banner);
   let content = null;
   if (state.search) {
@@ -1069,7 +1082,7 @@ export function wireToolbar() {
       openPower("bionic");
     });
   }
-  const vbPhonon = $("#viewbar-phonon");
+  const vbPhonon = /** @type {HTMLElement | null} */ ($("#viewbar-phonon"));
   if (vbPhonon) {
     if (!isPhononSupported()) {
       vbPhonon.hidden = true;
