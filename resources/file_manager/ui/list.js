@@ -13,6 +13,7 @@ import {
   resolveSystemIcon,
   syncVisibleIcons,
 } from "./dom.js";
+import { clearIconThumbs, observeIconThumbs } from "./iconThumbs.js";
 import { wireMarquee } from "./marquee.js";
 import { toast } from "./menus.js";
 import { clearSearch, saveSettings, visibleEntries } from "./nav.js";
@@ -685,6 +686,9 @@ export function updateVirtualWindow(pane = left, { force = false } = {}) {
   setSpacerHeight(v.topSpacer, next.topSpacerPx);
   setSpacerHeight(v.bottomSpacer, next.bottomSpacerPx);
   syncSelection(pane, { skipScroll: true });
+  if (state.settings.view === "icons" && !inTrash(pane)) {
+    observeIconThumbs(pane, container, wrap, v.entries);
+  }
   emit("list-window", { pane: pane.side, start: next.start, end: next.end });
 }
 
@@ -718,6 +722,7 @@ export function renderList(pane = left) {
   view.rows.clear();
   view.renaming = null;
   view.lastBucket = null;
+  clearIconThumbs(pane);
   container.className = `view-${viewMode}${pane.search ? " searching" : ""}${trash ? " in-trash" : ""}${groupBy !== "none" ? " grouped" : ""}`;
   container.dataset.cols = cols.join(",");
   container.setAttribute(
@@ -799,6 +804,9 @@ export function renderList(pane = left) {
     view.lastBucket = lastBucket;
     clear(container).append(frag);
     syncVisibleIcons(container);
+  }
+  if (viewMode === "icons" && !trash) {
+    observeIconThumbs(pane, container, part(pane, "wrap"), entries);
   }
 
   const empty = part(pane, "empty");
@@ -915,6 +923,7 @@ function updateHeaderSort(pane) {
     : [];
   head.dataset.cols = cols.join(",");
   head.querySelectorAll("[data-sort]").forEach((b) => {
+    if (!(b instanceof HTMLElement)) return;
     const active = b.dataset.sort === state.settings.sortBy;
     b.setAttribute(
       "aria-sort",
@@ -930,18 +939,26 @@ function updateHeaderSort(pane) {
         : "▼"
       : "";
   });
-  const where = head.querySelector(".h-where");
-  where.hidden = !(pane.search || inTrash(pane));
-  where.textContent = inTrash(pane) ? "Was in" : "Folder";
+  const where = /** @type {HTMLElement | null} */ (
+    head.querySelector(".h-where")
+  );
+  if (where) {
+    where.hidden = !(pane.search || inTrash(pane));
+    where.textContent = inTrash(pane) ? "Was in" : "Folder";
+  }
   const dateHead = head.querySelector(".h-date");
   if (dateHead) {
     const wantDateLabel = inTrash(pane) ? "Date deleted" : "Date modified";
     if (dateHead.textContent !== wantDateLabel)
       dateHead.textContent = wantDateLabel;
   }
-  const extHead = head.querySelector(".h-ext");
+  const extHead = /** @type {HTMLElement | null} */ (
+    head.querySelector(".h-ext")
+  );
   if (extHead) extHead.hidden = !cols.includes("ext");
-  const permsHead = head.querySelector(".h-perms");
+  const permsHead = /** @type {HTMLElement | null} */ (
+    head.querySelector(".h-perms")
+  );
   if (permsHead) permsHead.hidden = !cols.includes("permissions");
 }
 
@@ -1112,7 +1129,9 @@ export const isRenaming = (pane = null) =>
 // ---------------------------------------------------------------------------------------------------------------
 
 const rowOf = (target) =>
-  target instanceof Element ? target.closest(".row") : null;
+  target instanceof Element
+    ? /** @type {HTMLElement | null} */ (target.closest(".row"))
+    : null;
 
 /** Hooks one list up to the mouse: select, open, right-click, drag and drop, and the column headings. */
 export function wirePane(pane) {
@@ -1166,7 +1185,7 @@ export function wirePane(pane) {
     if (
       e.target === wrap ||
       e.target === container ||
-      e.target.closest(`#${pane.ids.empty}`)
+      (e.target instanceof Element && e.target.closest(`#${pane.ids.empty}`))
     ) {
       if (e.target instanceof Element && e.target.closest("button")) return;
       mine();
@@ -1250,7 +1269,10 @@ export function wirePane(pane) {
     row.classList.add("drop-target");
   });
   container.addEventListener("dragleave", (e) => {
-    if (!container.contains(e.relatedTarget))
+    if (
+      !(e.relatedTarget instanceof Node) ||
+      !container.contains(e.relatedTarget)
+    )
       container
         .querySelectorAll(".drop-target")
         .forEach((r) => r.classList.remove("drop-target"));
@@ -1319,6 +1341,7 @@ export function wirePane(pane) {
     .querySelectorAll("[data-sort]")
     .forEach((b) =>
       b.addEventListener("click", () => {
+        if (!(b instanceof HTMLElement)) return;
         const by = b.dataset.sort;
         const dir =
           state.settings.sortBy === by && state.settings.sortDir === "asc"

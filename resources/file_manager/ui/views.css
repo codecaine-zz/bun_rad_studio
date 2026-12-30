@@ -3115,3 +3115,152 @@ button.crumb-sep:hover {
   gap: 8px;
   margin-top: 10px;
 }
+
+/* ------------------------------------------- Icons View Live Thumbnails */
+.view-icons .c-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+}
+.view-icons .c-icon .fm-icon-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0.42rem;
+  opacity: 0;
+  transition: opacity 140ms ease;
+  pointer-events: none;
+}
+.view-icons .c-icon.has-thumb {
+  color: transparent;
+}
+.view-icons .c-icon.has-thumb > :not(.fm-icon-thumb) {
+  opacity: 0;
+}
+.view-icons .c-icon.has-thumb .fm-icon-thumb {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-icons .c-icon .fm-icon-thumb {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------- Dual Right-Pane Folder Tabs */
+#dual-tabbar,
+.dual-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.22rem 0.55rem;
+  background: color-mix(in oklab, var(--panel) 88%, var(--bg));
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 74%, transparent);
+  min-width: 0;
+  flex: none;
+}
+.dual-tablist {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.24rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.dual-tab {
+  display: inline-flex;
+  align-items: center;
+  max-width: 13.5rem;
+  border: 1px solid color-mix(in oklab, var(--border) 76%, transparent);
+  border-radius: 0.45rem;
+  background: color-mix(in oklab, var(--bg) 78%, var(--panel));
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow: hidden;
+  flex: none;
+  transition:
+    background-color 110ms ease,
+    border-color 110ms ease;
+}
+.dual-tab:hover:not(.active) {
+  background: var(--hover);
+  color: var(--text);
+}
+.dual-tab.active {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent) 14%, var(--selected)) 0%,
+    var(--selected) 100%
+  );
+  color: var(--selected-text);
+  border-color: color-mix(in oklab, var(--accent) 58%, var(--border));
+  font-weight: 620;
+}
+.dual-tab.drop-target {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+  background: var(--selected);
+  color: var(--selected-text);
+}
+.dual-tab-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.2rem 0.54rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 11.5rem;
+}
+.dual-tab-select:hover {
+  background: var(--hover);
+}
+.dual-tab-select[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.3rem;
+  inset-block-end: 0;
+  border-block-end: 3px solid var(--accent);
+  border-radius: 2px 2px 0 0;
+  pointer-events: none;
+}
+.dual-tab-select:focus-visible,
+.dual-tab-close:focus-visible,
+.dual-tab-add:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: -2px;
+}
+.dual-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dual-tab-close {
+  border: 0;
+  border-left: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
+  background: transparent;
+  color: inherit;
+  padding: 0.18rem 0.4rem;
+  cursor: pointer;
+  font-size: 0.84rem;
+  line-height: 1;
+  opacity: 0.75;
+}
+.dual-tab-close:hover {
+  opacity: 1;
+  color: var(--danger);
+  background: var(--hover);
+}
+.dual-tab-add {
+  flex: none;
+}

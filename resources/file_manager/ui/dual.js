@@ -3,6 +3,14 @@
 // renamed, dragged, sorted, jumped through by typing and right-clicked by the same code as the left list.
 import { ApiError, call } from "./api.js";
 import { attachDropTarget } from "./dnd.js";
+import {
+  configureDualTabs,
+  initDualTabs,
+  openNewRightTab,
+  renderDualTabs,
+  syncActiveRightTab,
+  wireDualTabbarEvents,
+} from "./dualTabs.js";
 import { actionFor } from "./keymap.js";
 import { $, clear, h } from "./dom.js";
 import {
@@ -43,10 +51,13 @@ import {
   splitPath,
 } from "./util.js";
 
+export { openNewRightTab };
+
 let built = false;
 let loadNumber = 0;
 let loading = 0;
-let refreshTimer = 0;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let refreshTimer;
 const rightHistory = [];
 const rightFuture = [];
 const dualCopyTimers = new WeakMap();
@@ -73,7 +84,7 @@ const leftFolder = () => (isFolderView(left) ? left.location.path : "");
 export const dualActivePane = () => sideNow();
 
 function applyActive() {
-  const app = $("#app");
+  const app = byId("app");
   if (app) app.dataset.dualActive = sideNow();
 }
 
@@ -110,7 +121,9 @@ export async function loadRight(
     right.entries = res.entries;
     right.total = res.total;
     right.search = null;
-    const searchInput = byId("dual-search");
+    const searchInput = /** @type {HTMLInputElement | null} */ (
+      byId("dual-search")
+    );
     if (searchInput && moved) searchInput.value = "";
     if (select) right.selection = new Set([select]);
     else if (keep && !moved)
@@ -126,6 +139,7 @@ export async function loadRight(
     if (moved || !keep) right.shown = 0;
     if (moved && state.settings.dualPath !== res.path)
       saveSettings({ dualPath: res.path }).catch(() => {});
+    syncActiveRightTab(res.path, rightHistory, rightFuture);
     drawRight();
     return true;
   } catch (err) {
@@ -147,6 +161,17 @@ hooks.goRightBack = () => goRightBack();
 hooks.goRightForward = () => goRightForward();
 hooks.canGoRightBack = () => rightHistory.length > 0;
 hooks.canGoRightForward = () => rightFuture.length > 0;
+
+configureDualTabs({
+  loadFolder: loadRight,
+  getHistory: () => ({ history: rightHistory, future: rightFuture }),
+  setHistory: (history, future) => {
+    rightHistory.length = 0;
+    rightHistory.push(...history);
+    rightFuture.length = 0;
+    rightFuture.push(...future);
+  },
+});
 
 export async function goRightBack() {
   const target = rightHistory.pop();
@@ -175,7 +200,7 @@ export async function swapDualPanes() {
     return false;
   }
   await Promise.all([goTo(rPath), loadRight(lPath)]);
-  toast("Swapped left and right pane folders.", { kind: "ok" });
+  toast("Swapped left and right pane folders.", { kind: "success" });
   return true;
 }
 
@@ -236,12 +261,15 @@ function drawRight() {
   emit("right-view");
 }
 
-let hideRightAddrTimer = 0;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let hideRightAddrTimer;
 
 export function openRightAddressEdit() {
   clearTimeout(hideRightAddrTimer);
   const crumbs = byId("dual-crumbs");
-  const input = byId("dual-address-input");
+  const input = /** @type {HTMLInputElement | null} */ (
+    byId("dual-address-input")
+  );
   if (!crumbs || !input) return;
   crumbs.hidden = true;
   input.hidden = false;
@@ -251,7 +279,7 @@ export function openRightAddressEdit() {
 }
 
 export function focusRightSearch() {
-  const s = byId("dual-search");
+  const s = /** @type {HTMLInputElement | null} */ (byId("dual-search"));
   if (!s) return;
   s.focus();
   s.select();
@@ -267,7 +295,9 @@ function closeRightAddressEdit() {
 }
 
 async function submitRightAddress() {
-  const input = byId("dual-address-input");
+  const input = /** @type {HTMLInputElement | null} */ (
+    byId("dual-address-input")
+  );
   if (!input) return;
   const raw = input.value.trim();
   closeRightAddressEdit();
@@ -396,11 +426,11 @@ function renderCrumbs() {
       box.append(sepBtn);
     }
   });
-  const back = byId("dual-back");
+  const back = /** @type {HTMLButtonElement | null} */ (byId("dual-back"));
   if (back) back.disabled = rightHistory.length === 0;
-  const fwd = byId("dual-forward");
+  const fwd = /** @type {HTMLButtonElement | null} */ (byId("dual-forward"));
   if (fwd) fwd.disabled = rightFuture.length === 0;
-  const up = byId("dual-up");
+  const up = /** @type {HTMLButtonElement | null} */ (byId("dual-up"));
   if (up) up.disabled = !parentOf(right.location.path, state.sep);
 }
 
@@ -409,16 +439,22 @@ function syncButtons() {
   if (!built || !byId("dual-copy-left")) return;
   const chosen = selectedEntries(right).length;
   const leftChosen = selectedEntries(left).length;
-  for (const id of ["dual-copy-left", "dual-move-left"])
-    byId(id).disabled = !chosen || !leftFolder();
-  for (const id of ["dual-copy-right", "dual-move-right"])
-    byId(id).disabled = !leftChosen || !right.location.path;
-  const trash = byId("dual-trash");
-  trash.disabled = !chosen;
-  trash.title =
-    state.settings.deleteTo === "graveyard"
-      ? "Bury what is selected here in the Rip graveyard (Delete). You can undo this."
-      : "Move what is selected here to the Recycle Bin (Delete). You can undo this.";
+  for (const id of ["dual-copy-left", "dual-move-left"]) {
+    const btn = /** @type {HTMLButtonElement | null} */ (byId(id));
+    if (btn) btn.disabled = !chosen || !leftFolder();
+  }
+  for (const id of ["dual-copy-right", "dual-move-right"]) {
+    const btn = /** @type {HTMLButtonElement | null} */ (byId(id));
+    if (btn) btn.disabled = !leftChosen || !right.location.path;
+  }
+  const trash = /** @type {HTMLButtonElement | null} */ (byId("dual-trash"));
+  if (trash) {
+    trash.disabled = !chosen;
+    trash.title =
+      state.settings.deleteTo === "graveyard"
+        ? "Bury what is selected here in the Rip graveyard (Delete). You can undo this."
+        : "Move what is selected here to the Recycle Bin (Delete). You can undo this.";
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -535,7 +571,9 @@ function build() {
       if (e.target === crumbsNav) openRightAddressEdit();
     },
   });
+  const tabbar = h("div", { id: "dual-tabbar", class: "dual-tabbar" });
   clear(pane).append(
+    tabbar,
     h(
       "div",
       { class: "dual-head" },
@@ -612,8 +650,8 @@ function build() {
           onclick: async (e) => {
             const btn = e.currentTarget;
             if (right.location.path) {
-              const ok = await copyPathOf([{ path: right.location.path }]);
-              if (ok !== false) flashDualCopyButton(btn);
+              await copyPathOf([{ path: right.location.path }]);
+              flashDualCopyButton(btn);
             }
           },
         },
@@ -729,6 +767,8 @@ function build() {
   );
   wirePane(right);
   wirePaneExtras(right);
+  wireDualTabbarEvents(tabbar);
+  renderDualTabs();
 
   const list = byId(right.ids.list);
   list.addEventListener("focusin", () => setActivePane("right"));
@@ -743,11 +783,16 @@ export function enterDual() {
   if (!built || !byId(right.ids.list)) build();
   applyActive();
   syncButtons();
-  if (right.location.path) loadRight(right.location.path, { keep: true });
-  else
-    loadRight(state.settings.dualPath || state.home).then(
+  if (right.location.path) {
+    renderDualTabs();
+    loadRight(right.location.path, { keep: true });
+  } else {
+    const startPath = initDualTabs(state.settings.dualPath || state.home);
+    renderDualTabs();
+    loadRight(startPath || state.home).then(
       (ok) => ok || loadRight(state.home),
     );
+  }
 }
 
 /** F5 and F6 copy and move to the other pane, Tab switches panes, and the right pane follows changes made elsewhere. */
@@ -770,7 +815,7 @@ export function wireDual() {
   on("clipboard", () => live() && renderList(right));
   on("dual-transfer", (mode) => live() && transferBetween(sideNow(), mode));
   on("dual-search-clear", () => {
-    const s = byId("dual-search");
+    const s = /** @type {HTMLInputElement | null} */ (byId("dual-search"));
     if (s) s.value = "";
     runRightSearch("");
   });
@@ -820,7 +865,7 @@ export function wireDual() {
       onList
     ) {
       e.preventDefault();
-      $(t.id === "list" ? "#dual-list" : "#list").focus();
+      byId(t.id === "list" ? "dual-list" : "list")?.focus();
     } else {
       const act = actionFor(e, ["dual.copy", "dual.move"]);
       if (!act) return;
