@@ -398,6 +398,25 @@ export async function moveTree(
 export async function sameEntry(a: string, b: string): Promise<boolean> {
   try {
     const [x, y] = await Promise.all([fsp.lstat(a), fsp.lstat(b)]);
+    if (x.isSymbolicLink() !== y.isSymbolicLink()) return false;
+    if (process.platform === "win32") {
+      if (x.ino !== 0 && y.ino !== 0 && (x.ino !== y.ino || x.dev !== y.dev)) {
+        return false;
+      }
+      if (x.isSymbolicLink()) {
+        const [dirA, dirB] = await Promise.all([
+          fsp.realpath(nodePath.win32.dirname(a)),
+          fsp.realpath(nodePath.win32.dirname(b)),
+        ]);
+        return (
+          dirA.toLowerCase() === dirB.toLowerCase() &&
+          nodePath.win32.basename(a).toLowerCase() ===
+            nodePath.win32.basename(b).toLowerCase()
+        );
+      }
+      const [ra, rb] = await Promise.all([fsp.realpath(a), fsp.realpath(b)]);
+      return ra.toLowerCase() === rb.toLowerCase();
+    }
     return x.ino !== 0 && x.ino === y.ino && x.dev === y.dev;
   } catch {
     return false;

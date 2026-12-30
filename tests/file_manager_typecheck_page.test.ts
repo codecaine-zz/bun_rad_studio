@@ -164,7 +164,8 @@ beforeAll(async () => {
   const list = await import("../resources/file_manager/ui/list.js");
   const typecheck = await import("../resources/file_manager/ui/typecheck.js");
   state.home = home;
-  state.sep = "/";
+  state.platform = process.platform;
+  state.sep = process.platform === "win32" ? "\\" : "/";
   state.settings = await serverSettings();
   list.wireList();
   info.wireInfo();
@@ -312,10 +313,18 @@ describe("the explanation dialog", () => {
 
   test("it never overwrites: when the new name is taken the dialog says so and nothing changes", async () => {
     badgeFor("scan.jpg").click();
-    await sleep(50);
+    for (let i = 0; i < 40 && !dialogButton("Rename to .png"); i++) {
+      await sleep(25);
+    }
     dialogButton("Rename to .png").click();
-    await sleep(500);
-    expect(dialog().querySelector(".dialog-error").textContent).toContain(
+    for (
+      let i = 0;
+      i < 60 && !dialog()?.querySelector(".dialog-error")?.textContent;
+      i++
+    ) {
+      await sleep(50);
+    }
+    expect(dialog()?.querySelector(".dialog-error")?.textContent).toContain(
       "already exists",
     );
     expect(readFileSync(join(files, "scan.png"), "utf8")).toBe(

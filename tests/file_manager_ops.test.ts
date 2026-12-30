@@ -20,6 +20,7 @@ import {
   createContext,
   absolutePath,
   moveTree,
+  sameEntry,
 } from "../src/features/filemanager/fmCore";
 import {
   MAX_LIST_ENTRIES,
@@ -597,6 +598,24 @@ describe("renameItem", () => {
     await expect(
       renameItem(ctx, join(work, "gone.txt"), "z.txt"),
     ).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  test("same-size files written back-to-back never collide as sameEntry during rename", async () => {
+    const { ctx, work } = sandbox();
+    const scanJpg = join(work, "scan.jpg");
+    const scanPng = join(work, "scan.png");
+    const pngHeader = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48,
+      0x44, 0x52,
+    ]);
+    writeFileSync(scanJpg, pngHeader);
+    writeFileSync(scanPng, "I was here first");
+    expect(await sameEntry(scanJpg, scanPng)).toBe(false);
+    await expect(renameItem(ctx, scanJpg, "scan.png")).rejects.toMatchObject({
+      code: "EXISTS",
+    });
+    expect(existsSync(scanJpg)).toBe(true);
+    expect(readFileSync(scanPng, "utf8")).toBe("I was here first");
   });
 
   test("the same name is a no-op and a change of letter case only works", async () => {
