@@ -13,6 +13,8 @@ import { isStudioMedia, isStudioPicture, openInCode } from "./toolCatalog.js";
 import { isKnownTextName } from "./codeLang.js";
 import { showMoreInfo } from "./fileinfo.js";
 import { showProperties } from "./extras.js";
+import { renderDiffView } from "./gitActionsUi.js";
+import { getPaneGitStatus } from "./liveWatchGit.js";
 import { mediaKindOfName } from "./mediaExts.js";
 import { showOpenWith } from "./openwith.js";
 import { showToolsDialog } from "./tools.js";
@@ -241,6 +243,16 @@ function setActions(entry) {
       isDocPkg ||
       (entry.isDir && /\.app$/i.test(entry.name))
     );
+  }
+  if (ql.diffBtn) {
+    const gitStatus = getPaneGitStatus(ql.pane?.side || "left");
+    const hasGitChange = Boolean(
+      !entry.isDir && gitStatus?.inRepo && gitStatus.fileStatuses?.[entry.path],
+    );
+    ql.diffActive = false;
+    ql.diffBtn.hidden = !hasGitChange;
+    ql.diffBtn.textContent = "Diff vs HEAD";
+    ql.diffBtn.setAttribute("aria-pressed", "false");
   }
 }
 
@@ -1497,6 +1509,55 @@ export function openQuickLook(entry = null, pane = activePane()) {
     },
     "Edit in Studio",
   );
+  const toggleDiff = async () => {
+    const e = current();
+    if (!ql || !e || e.isDir) return;
+    if (ql.diffActive) {
+      ql.diffActive = false;
+      diffBtn.textContent = "Diff vs HEAD";
+      diffBtn.setAttribute("aria-pressed", "false");
+      const mine = ++ql.seq;
+      await renderBody(e, mine);
+      return;
+    }
+    const mine = ++ql.seq;
+    ql.body.replaceChildren(
+      h("p", { class: "ql-loading", role: "status" }, "Loading Git diff…"),
+    );
+    try {
+      const res = await call("pane/git-diff", { path: e.path });
+      if (!ql || mine !== ql.seq) return;
+      ql.diffActive = true;
+      diffBtn.textContent = "Preview";
+      diffBtn.setAttribute("aria-pressed", "true");
+      ql.body.replaceChildren(
+        renderDiffView(res, {
+          title: e.name,
+          onBack: () => void toggleDiff(),
+        }),
+      );
+    } catch (err) {
+      if (!ql || mine !== ql.seq) return;
+      ql.body.replaceChildren(
+        infoCard(
+          e,
+          err instanceof ApiError ? err.message : "Couldn't load Git diff.",
+        ),
+      );
+    }
+  };
+  const diffBtn = h(
+    "button",
+    {
+      type: "button",
+      class: "btn",
+      hidden: true,
+      "aria-pressed": "false",
+      title: "Show unified Git diff against HEAD for this file",
+      onclick: () => void toggleDiff(),
+    },
+    "Diff vs HEAD",
+  );
   const moreBtn = h(
     "button",
     {
@@ -1580,6 +1641,7 @@ export function openQuickLook(entry = null, pane = activePane()) {
       convertBtn,
       editBtn,
       studioBtn,
+      diffBtn,
       h(
         "button",
         {
@@ -1632,6 +1694,8 @@ export function openQuickLook(entry = null, pane = activePane()) {
     convertBtn,
     editBtn,
     studioBtn,
+    diffBtn,
+    diffActive: false,
     player: null,
     copyAction: null,
     entries,

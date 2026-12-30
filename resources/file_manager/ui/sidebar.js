@@ -8,6 +8,7 @@ import {
 } from "./favorites.js";
 import { folderTreeSection } from "./folderTree.js";
 import { recentSection } from "./recents.js";
+import { smartFoldersSection, wireSmartSearch } from "./smartSearchUi.js";
 import { tagsSection } from "./tags.js";
 import { $, clear, h, placeIconFor } from "./dom.js";
 import { goTo, showTrash } from "./nav.js";
@@ -23,14 +24,17 @@ import {
 import { emit, inTrash, on, state } from "./state.js";
 import { driveFor, formatSize, plural } from "./util.js";
 
+/**
+ * @param {{ icon: string, label: string, title?: string, active?: boolean, onClick?: (e?: MouseEvent) => any, onMenu?: ((pt: { x: number, y: number }) => any) | null, dropPath?: string | null, trash?: boolean, extra?: Node | null, badge?: number | string | null, ariaLabel?: string | null, placeId?: string | null }} opts
+ */
 function sideItem({
   icon,
   label,
   title,
   active,
   onClick,
-  onMenu,
-  dropPath,
+  onMenu = null,
+  dropPath = null,
   trash = false,
   extra = null,
   badge = null,
@@ -323,6 +327,7 @@ export function renderSidebar() {
       section("Places", places),
       folderTreeSection(),
       section("Drives", drives),
+      smartFoldersSection(sideItem),
       tagsSection(),
       recentSection(sideItem),
       section("", [bin]),
@@ -331,6 +336,7 @@ export function renderSidebar() {
 }
 
 export function wireSidebar() {
+  wireSmartSearch();
   on("places", renderSidebar);
   on("view", renderSidebar);
   on("settings", renderSidebar);

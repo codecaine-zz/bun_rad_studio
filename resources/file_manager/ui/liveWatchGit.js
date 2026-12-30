@@ -2,6 +2,7 @@
 // and the address bar branch pill for the active left and Dual right panes.
 import { call, getToken } from "./api.js";
 import { h } from "./dom.js";
+import { openBranchSwitcherMenu } from "./gitActionsUi.js";
 import { menuIsOpen } from "./menus.js";
 import { refresh } from "./nav.js";
 import { hooks, left, right } from "./pane.js";
@@ -133,6 +134,62 @@ export function decorateRows(container, status) {
 }
 
 let initialized = false;
+/** @type {{ left: any, right: any }} */
+const sharedGitState = { left: null, right: null };
+/** @type {((side?: "left" | "right") => Promise<any>) | null} */
+let activeRefreshGit = null;
+
+/**
+ * Returns the cached `pane/git-status` result for the given pane side (`"left"` or `"right"`), or `null`.
+ * @param {"left" | "right"} [side]
+ */
+export function getPaneGitStatus(side = "left") {
+  const key = side === "right" ? "right" : "left";
+  return sharedGitState[key] ?? null;
+}
+
+/**
+ * Force-refreshes `pane/git-status` for the given pane side (`"left"` or `"right"`).
+ * @param {"left" | "right"} [side]
+ */
+export async function refreshPaneGitStatus(side = "left") {
+  const key = side === "right" ? "right" : "left";
+  if (typeof activeRefreshGit === "function") {
+    return await activeRefreshGit(key);
+  }
+  const folderPath =
+    key === "right"
+      ? state.workspace === "dual" && right.location?.kind === "folder"
+        ? right.location.path
+        : ""
+      : state.location?.kind === "folder" && !state.search
+        ? state.location.path
+        : "";
+  if (!folderPath) {
+    sharedGitState[key] = null;
+    return null;
+  }
+  try {
+    const res = await call("pane/git-status", {
+      path: folderPath,
+      force: true,
+    });
+    sharedGitState[key] = {
+      path: folderPath,
+      inRepo: Boolean(res.inRepo),
+      root: res.root ?? null,
+      branch: res.branch ?? null,
+      ahead: Number(res.ahead) || 0,
+      behind: Number(res.behind) || 0,
+      fileStatuses: res.fileStatuses || {},
+      dirtyDirsSet: new Set(Array.isArray(res.dirtyDirs) ? res.dirtyDirs : []),
+    };
+    return sharedGitState[key];
+  } catch {
+    sharedGitState[key] = null;
+    return null;
+  }
+}
 
 /** Initializes `/ws/watch` auto-refresh, branch pill rendering, and Git row decoration. */
 export function initLiveWatchGit() {
@@ -140,7 +197,7 @@ export function initLiveWatchGit() {
   initialized = true;
 
   const pageDoc = document;
-  const gitState = { left: null, right: null };
+  const gitState = sharedGitState;
   const gitReqSeq = { left: 0, right: 0 };
   const pendingRefresh = new Set();
   const observedContainers = new WeakSet();
@@ -179,6 +236,7 @@ export function initLiveWatchGit() {
       // Ignore close errors.
     }
     ws = null;
+    if (activeRefreshGit === refreshSide) activeRefreshGit = null;
   };
 
   const isAlive = () => {
@@ -208,10 +266,32 @@ export function initLiveWatchGit() {
     const addressBar = document.getElementById("addressbar");
     if (!addressBar) return null;
     const main = addressBar.querySelector(".address-main") || addressBar;
-    branchPillEl = h("span", {
+    branchPillEl = h("button", {
+      type: "button",
       class: "fm-git-branch-pill",
       hidden: true,
       "aria-live": "polite",
+      "aria-haspopup": "menu",
+      style: {
+        cursor: "pointer",
+        font: "inherit",
+        appearance: "none",
+      },
+      onclick: (ev) => {
+        ev.stopPropagation();
+        const st = gitState.left;
+        if (!st?.inRepo) return;
+        const folderPath = st.path || leftFolderPath();
+        void openBranchSwitcherMenu({
+          anchor: branchPillEl,
+          folderPath,
+          currentBranch: st.branch,
+          onChanged: async () => {
+            await fetchGitStatus("left", leftFolderPath(), true);
+            await refresh({ keepSelection: true, pane: left });
+          },
+        });
+      },
     });
     const pinBtn = document.getElementById("pin-folder");
     if (pinBtn && pinBtn.parentElement === main) {
@@ -349,10 +429,18 @@ export function initLiveWatchGit() {
       if (!isAlive() || seq !== gitReqSeq[side]) return;
       gitState[side] = null;
     }
-    if (!isAlive()) return;
+    if (!isAlive()) return null;
     if (side === "left") renderBranchPill();
     decoratePane(side);
+    return gitState[side];
   };
+
+  const refreshSide = (side = "left") => {
+    const key = side === "right" ? "right" : "left";
+    const folderPath = key === "right" ? rightFolderPath() : leftFolderPath();
+    return fetchGitStatus(key, folderPath, true);
+  };
+  activeRefreshGit = refreshSide;
 
   const flushPendingRefreshes = () => {
     if (!isAlive()) return;

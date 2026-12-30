@@ -40,6 +40,8 @@ import {
 } from "./fmRemote";
 import { dedupeHardlink, scanDiskTreemap, scanDuplicates } from "./fmDiskIntel";
 import { mountArchiveDir, mountRemoteDir, mountTransfer } from "./fmPaneMounts";
+import { gitActionOperations } from "./fmGitActions";
+import { smartSearchOperations } from "./fmSmartSearch";
 
 const MAX_HASH_BYTES = 128 * 1024 * 1024;
 const EXIF_EXTS = new Set([
@@ -290,4 +292,7 @@ export const dailyOperations: Record<string, FmHandler> = {
   async "mount/transfer"(ctx, b) {
     return await mountTransfer(ctx, b);
   },
+
+  ...gitActionOperations,
+  ...smartSearchOperations,
 };

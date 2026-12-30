@@ -72,6 +72,8 @@ import { canLock, canUnlock, lockEntries, unlockEntries } from "./vault.js";
 import { permissionItems } from "./permsQuick.js";
 import { databaseStudioItems, moreToolsItem } from "./toolLauncher.js";
 import { quickMediaMenuItems } from "./mediaQuick.js";
+import { gitMenuItemsForEntries } from "./gitActionsUi.js";
+import { getPaneGitStatus, refreshPaneGitStatus } from "./liveWatchGit.js";
 import { openNewTab } from "./tabs.js";
 import {
   TAG_DEFS,
@@ -163,6 +165,7 @@ function tagMenuItems(entries) {
     existing.length === paths.length && existing.every((c) => c === existing[0])
       ? existing[0]
       : "";
+  /** @type {Array<any>} */
   const items = TAG_DEFS.map((t) => ({
     label: `Tag: ${t.label}`,
     icon: "🏷️",
@@ -1050,6 +1053,16 @@ function entryItems(entries) {
       shortcut: labelOf("file.properties"),
       action: () => showProperties(entries.map((x) => x.path)),
     },
+    ...gitMenuItemsForEntries(entries, {
+      gitStatus: getPaneGitStatus(
+        activePane().side === "right" ? "right" : "left",
+      ),
+      onRefresh: async () => {
+        const side = activePane().side === "right" ? "right" : "left";
+        await refreshPaneGitStatus(side);
+        await refresh({ keepSelection: true, pane: activePane() });
+      },
+    }),
   ];
 }
 
