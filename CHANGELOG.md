@@ -1,6 +1,29 @@
 # Changelog
 
-All notable changes. Version 1.6.19 is the forty-sixth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15, 1.6.16, 1.6.17 and 1.6.18 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.20 is the forty-seventh release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15, 1.6.16, 1.6.17, 1.6.18 and 1.6.19 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.20 (29 December 2026)
+
+### Added
+
+- **System Information `systeminformation@6.6.2` Parity (`package.json`, `applications/system_studio.ts`, `src/features/filemanager/fmSysinfo.ts`, `resources/file_manager/ui/sysinfoView.js`, `sysinfo.css`).**
+  - Upgraded `systeminformation` to `^6.6.2` and surfaced NVMe/SSD `diskLayout[].wearPercent` (`Wear / Life Used`), `mem.compressed` (`Compressed: 256 MB` in `SCREENSHOT_MODE=1`), `currentLoad.pressure`, and `mem.pressure` (10s PSI pills and section facts) across both System Studio and the File Manager System Info tool.
+- **Live Image/PDF Thumbnails in `Icons` View & Dual Right-Pane Folder Tabs (`resources/file_manager/ui/iconThumbs.js`, `list.js`, `dualTabs.js`, `dual.js`, `views.css`, `src/features/filemanager/fmSettings.ts`).**
+  - Added `IntersectionObserver`-throttled thumbnails (`&thumb=1`, max-4 concurrency, 250-entry LRU cache, graceful fallback) in `Icons` view and independent right-pane folder tabs (`role="tablist"`, non-color active underline, drag-drop, middle-click/context menu, persisted `dualSessionTabs`/`dualActiveTabIndex`).
+- **Actionable Inline Git Controls, `Name | Contents` Search & Smart Folders (`src/features/filemanager/fmGitActions.ts`, `fmSmartSearch.ts`, `resources/file_manager/ui/gitActionsUi.js`, `smartSearchUi.js`, `liveWatchGit.js`, `quicklook.js`, `contextmenu.js`, `sidebar.js`).**
+  - Added argv-only `pane/git-diff`, `pane/git-branches`, and `pane/git-action` (`stage` / `unstage` / confirmed `discard` / validated `checkout-branch`), Quick Look **`Diff vs HEAD`** colored unified diff viewer, clickable branch switcher pill, context-menu Git actions, recursive `search/contents` toggle in the address bar, and sidebar **Smart Folders** (_Modified Today_, _Large Files > 100 MB_, _Git Dirty Files_, plus persisted custom saved queries).
+- **Persistent Status-Bar Transfers / Jobs Drawer (`resources/file_manager/ui/jobsDrawer.js`, `chrome.js`, `style.css`).**
+  - Added a live status-bar `Transfers` pill and non-blocking popover drawer over `jobs/list`, `jobs/cancel`, `jobs/retry`, and `jobs/clear` with native `<progress>` bars, byte/file counters, rolling throughput, ETA, Cancel, and Retry.
+
+### Changed
+
+- **Wave-3 Cold-Boot JS & Render-Blocking CSS Trim (`resources/file_manager/index.html`, `ui/cssLoader.js`, `ui/domCatalogs.js`, `ui/dom.js`, `ui/main.js`, `ui/power.js`).**
+  - Split icon catalogs out of `dom.js` (`7,561 → 1,108` lines), deferred `/ui/themeEffects.css` (`media="not all"`) plus secondary sheets (cutting render-blocking CSS from `564.1 KiB / 9` sheets to **`182.0 KiB / 3` sheets**, `-67.7%`), and converted non-boot modules into lazy `*Full.js` shims (eager JS boot graph **`1,526.1 KiB → 1,197.6 KiB`**, `-21.5%`, while loading `/ui/power.css` eagerly when opening `?tool=`).
+
+### Fixed
+
+- **UI `checkJs` Type-Safety Burn-Down (`789 → 135`, `-82.9%` in Wave-3 / `-95.9%` from `3,255`) & Cross-OS Polish (`scripts/typecheck_ui_baseline.json`, `resources/file_manager/ui/atmosphereFx.js`, `codeActions.js`, `quickbar.js`, `mediaMerge.js`, `toolbar.js`, `style.css`, `sysinfo.css`).**
+  - Eliminated 569+ `checkJs` errors across 43 UI modules, caught real runtime bugs (undefined `effectiveIntensity`, missing `rootPrefix` and `expandSnippet` args, `NaN` snippet bounds, invalid toast kinds, dead return check), fixed `390×844` mobile `#status` overflow containment, normalized Windows Git repo paths, and preserved synchronous dialog/DOM contracts across Wave-3 shims.
 
 ## 1.6.19 (27 December 2026)
 
