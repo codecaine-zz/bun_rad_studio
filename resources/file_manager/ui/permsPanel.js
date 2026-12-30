@@ -43,13 +43,14 @@ export function permissionsSection(paths) {
   /** @type {any} */
   let inner = null;
   const ready = loadPermsPanel()
-    .then((mod) => {
+    .then(async (mod) => {
       inner = mod.permissionsSection(paths);
       if (inner?.el && el.parentNode) {
         el.replaceWith(inner.el);
       } else if (inner?.el) {
         el.replaceChildren(inner.el);
       }
+      if (inner?.ready) await inner.ready;
       return inner;
     })
     .catch((err) => {
@@ -62,6 +63,10 @@ export function permissionsSection(paths) {
     focus() {
       if (inner?.focus) inner.focus();
       else ready.then((sec) => sec?.focus?.()).catch(() => {});
+    },
+    focusFirst() {
+      if (inner?.focusFirst) inner.focusFirst();
+      else ready.then((sec) => sec?.focusFirst?.()).catch(() => {});
     },
     apply(...args) {
       if (inner?.apply) return inner.apply(...args);

@@ -237,7 +237,7 @@ describe("accessibility basics in the stylesheet", () => {
       "crypto_color.js",
       "vaultEncrypt.js",
       "vaultDecrypt.js",
-      "permsPanel.js",
+      "permsPanelFull.js",
       "tasks.js",
       "cliUtils.js",
     ]) {

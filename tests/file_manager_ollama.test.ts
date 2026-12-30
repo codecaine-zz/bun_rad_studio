@@ -1235,7 +1235,7 @@ describe("Codecaine File Manager — Built-In Ollama AI Assistant & Full Capabil
       "resources/file_manager/ui/ollama.js",
     ).text();
     const toolsJsSrc = await Bun.file(
-      "resources/file_manager/ui/tools.js",
+      "resources/file_manager/ui/toolsFull.js",
     ).text();
     const cssSrc = await Bun.file(
       "resources/file_manager/ui/ollama.css",

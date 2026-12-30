@@ -313,7 +313,7 @@ describe("Settings, Miller Columns, Archive Polish & Context Menu Import Trimmin
         "resources",
         "file_manager",
         "ui",
-        "millerColumns.js",
+        "millerColumnsFull.js",
       ),
       "utf8",
     );
