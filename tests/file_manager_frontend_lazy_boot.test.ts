@@ -27,14 +27,22 @@ function staticImportSpecifiers(file: string): string[] {
 }
 
 describe("frontend lazy boot trim", () => {
-  test("index.html does not eagerly load /vendor/xterm.css and keeps 9 boot stylesheets", () => {
+  test("index.html does not eagerly load /vendor/xterm.css and keeps 3 blocking + 1 deferred boot stylesheet", () => {
     const html = readFileSync(join(FM_DIR, "index.html"), "utf8");
-    const links = [
-      ...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/gi),
-    ].map((m) => m[1]);
+    const linkTags = [
+      ...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/gi),
+    ].map((m) => m[0]);
+    const links = linkTags.map(
+      (tag) => tag.match(/href="([^"]+)"/i)?.[1] ?? "",
+    );
     expect(links).not.toContain("/vendor/xterm.css");
-    expect(links.length).toBe(9);
-    expect(links[links.length - 1]).toBe("/ui/themeEffects.css");
+    expect(links).toEqual([
+      "/ui/style.css",
+      "/ui/views.css",
+      "/ui/copysection.css",
+      "/ui/themeEffects.css",
+    ]);
+    expect(linkTags[linkTags.length - 1]).toMatch(/media="not all"/i);
   });
 
   test("boot modules have zero static top-level imports of xterm.mjs, addon-fit.mjs, atmosphereFx.js, or quicklookFormat.js", () => {

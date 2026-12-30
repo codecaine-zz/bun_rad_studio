@@ -37,7 +37,7 @@ import "./vault.js";
 import "./toolCatalog.js";
 import { applyAtmosphere } from "./atmosphereBoot.js";
 import { wireCommandPalette } from "./commandPaletteBoot.js";
-import { startQuietDetect } from "./dbDetect.js";
+import { warmDeferredStylesheets } from "./cssLoader.js";
 import { wireQuickbar } from "./quickbar.js";
 import { wireTabs } from "./tabs.js";
 import { wireTerminal } from "./terminal.js";
@@ -92,7 +92,8 @@ function applySettings() {
   root.dataset.density = s.rowDensity || "comfortable";
   const appEl = document.getElementById("app");
   if (appEl) appEl.dataset.density = s.rowDensity || "comfortable";
-  $("#info").hidden = !s.showInfoPanel;
+  const infoEl = /** @type {HTMLElement | null} */ ($("#info"));
+  if (infoEl) infoEl.hidden = !s.showInfoPanel;
   // When an async applyPalette() switch is in flight, paint()/clearPalette() calls applyAtmosphere()
   // right after updating the new theme's CSS variables and data-fx-atmosphere attributes.
   if (!pendingPaletteSwitch) {
@@ -189,8 +190,9 @@ async function start() {
   }
   await whenPowerReady();
   document.body.classList.add("ready");
+  warmDeferredStylesheets();
   // Once, quietly: say so only if database connections turned up in the environment.
-  startQuietDetect();
+  import("./dbDetect.js").then((m) => m.startQuietDetect()).catch(() => {});
   // The window has no browser menu, so keep the system's own page menu (Reload, Inspect ...) out of the way.
   document.addEventListener("contextmenu", (e) => {
     if (!(
@@ -202,9 +204,11 @@ async function start() {
   if (startTool) {
     focusPowerPane(activePowerTab());
   } else if (terminalExpanded()) {
-    $("#terminal-panel textarea, #terminal-host")?.focus?.();
-  } else if (!$("#body")?.hidden) {
-    $("#list").focus();
+    /** @type {HTMLElement | null} */ (
+      $("#terminal-panel textarea, #terminal-host")
+    )?.focus?.();
+  } else if (!(/** @type {HTMLElement | null} */ ($("#body"))?.hidden)) {
+    /** @type {HTMLElement | null} */ ($("#list"))?.focus();
   }
   if (!state.settings.seenWelcome && !startTool) showWelcome();
 

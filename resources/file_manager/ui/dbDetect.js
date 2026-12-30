@@ -377,7 +377,10 @@ export async function showSaved(result, engine) {
   }
 }
 
-/** The actions behind the buttons of a card found in the environment. */
+/**
+ * The actions behind the buttons of a card found in the environment.
+ * @param {(profile?: any) => void} [after]
+ */
 export function environmentActions(after = () => {}) {
   return {
     async save(card) {

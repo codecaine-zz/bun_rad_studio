@@ -3,6 +3,7 @@
 // without loading `themes.js`, and lazily imports `themes.js` only when a named palette or
 // interactive theme action is actually needed.
 import { applyAtmosphere } from "./atmosphereBoot.js";
+import { enableThemeEffectsCss } from "./cssLoader.js";
 import { emit, on, state } from "./state.js";
 
 export const BOOT_PALETTE_CACHE_KEY = "fm.bootPaletteCache.v1";
@@ -258,6 +259,7 @@ function clearBootPaletteDom() {
 
 function paintCachedPalette(cached) {
   if (typeof document === "undefined" || !document.documentElement) return;
+  enableThemeEffectsCss();
   const root = document.documentElement;
   for (const name of bootAppliedVars) root.style.removeProperty(`--${name}`);
   bootAppliedVars = Object.keys(cached.vars);
@@ -328,6 +330,7 @@ export function isThemesLoaded() {
 
 /** Cached singleton dynamic loader for `./themes.js`. */
 export function loadThemesModule() {
+  enableThemeEffectsCss();
   if (loadedThemes) return Promise.resolve(loadedThemes);
   if (!themesPromise) {
     themesPromise = import("./themes.js")
@@ -398,6 +401,7 @@ export function applyUiImmersionProfiles(overrides = {}) {
       root.getAttribute("data-fx-icon-anim") ||
       root.getAttribute("data-fx-screen-filter"))
   ) {
+    enableThemeEffectsCss();
     loadThemesModule()
       .then((mod) => mod.applyUiImmersionProfiles(overrides))
       .catch(() => {});
@@ -485,6 +489,7 @@ export async function applyPalette(key) {
     emit("theme-changed", currentThemePayload());
     return "";
   }
+  enableThemeEffectsCss();
   const cached = readBootPaletteCache();
   if (cached && cached.key === resolvedKey) {
     paintCachedPalette(cached);

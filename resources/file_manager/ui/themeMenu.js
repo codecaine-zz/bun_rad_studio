@@ -120,6 +120,7 @@ export async function themeMenuItems() {
   });
   const fmtActiveBadge = (val, offVal = "off") =>
     val && val !== offVal ? `ON: ${String(val).replace(/_/g, " ")}` : undefined;
+  /** @type {any[]} */
   const items = [
     standard("auto", "Standard: follow my computer"),
     standard("light", "Standard light"),

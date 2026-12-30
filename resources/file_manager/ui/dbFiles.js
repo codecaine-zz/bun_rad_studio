@@ -1,13 +1,7 @@
-// Databases in the file list: a real SQLite file (its first bytes say so, not just its name) gets "Open in SQLite Studio" (in the tab, in
-// its own window or in the web browser) and "Add as database connection", and a `.env` file gets "Import database settings…". Also registers SQLite Studio
-// as a built-in program for Open with…, so a person can choose it for a file type; the default way to open is untouched.
+// Lazy boot shim for `dbFilesFull.js`.
+// Keeps `isSqliteFile`, `envFileMenuItems`, and `sqliteMenuItems` synchronous while lazy-loading DB dialog handlers.
 import { call } from "./api.js";
-import { showEditor } from "./dbEditor.js";
-import { showEnvFileImport } from "./dbImport.js";
-import { openTarget } from "./dbShortcuts.js";
-import { toast } from "./menus.js";
 import { registerOpener } from "./openwith.js";
-import { openPower } from "./power.js";
 import { inTrash, left, right } from "./pane.js";
 import { on, state } from "./state.js";
 import { baseName, extensionOf } from "./util.js";
@@ -21,6 +15,19 @@ const sig = (e) => `${e.size}|${e.mtimeMs}`;
 const isEnvFile = (name) =>
   /^\.env(\.[A-Za-z0-9_.-]+)?$/.test(name) || /\.env$/.test(name);
 
+/** @type {Promise<typeof import("./dbFilesFull.js")> | null} */
+let pending = null;
+
+function loadDbFiles() {
+  if (!pending) {
+    pending = import("./dbFilesFull.js").catch((err) => {
+      pending = null;
+      throw err;
+    });
+  }
+  return pending;
+}
+
 /** True when the server has looked at this file and found SQLite's header. */
 export function isSqliteFile(entry) {
   const hit = known.get(entry.path);
@@ -30,6 +37,9 @@ export function isSqliteFile(entry) {
 /** Forgets what was looked at (for tests that start the page more than once in one process). */
 export function resetDatabaseFiles() {
   known.clear();
+  if (pending) {
+    pending.then((mod) => mod.resetDatabaseFiles()).catch(() => {});
+  }
 }
 
 /** Looks at the files in view that are named like databases and remembers which really are. */
@@ -61,36 +71,8 @@ export async function probeSqliteFiles() {
 }
 
 export async function openInSqliteStudio(path) {
-  try {
-    const r = await call("db/sqlite/check", { paths: [path] });
-    if (!r.results[0]?.sqlite)
-      return toast(
-        "That file isn't an SQLite database, so SQLite Studio can't open it.",
-        { kind: "error" },
-      );
-  } catch {
-    return toast("That file couldn't be checked.", { kind: "error" });
-  }
-  openPower("databases", { sqlitePath: path });
-}
-
-async function addConnection(entry) {
-  const saved = await showEditor({
-    engine: "sqlite",
-    prefill: {
-      name: baseName(entry.path, state.sep),
-      path: entry.path,
-      sqliteMode: "readwrite",
-    },
-  });
-  if (saved)
-    toast(`"${saved.name}" was added to Databases.`, {
-      kind: "info",
-      action: {
-        label: "Open Databases",
-        run: () => openPower("databases", { select: saved.id }),
-      },
-    });
+  const mod = await loadDbFiles();
+  return mod.openInSqliteStudio(path);
 }
 
 /** Context-menu items for one selected SQLite file. */
@@ -109,27 +91,28 @@ export function sqliteMenuItems(entries) {
       label: "Open in SQLite Studio in its own window",
       icon: "🪟",
       tip: "Open this database in SQLite Studio as a separate desktop window.",
-      action: () =>
-        openTarget(
-          { engine: "sqlite", path: e.path },
-          { name: baseName(e.path, state.sep), mode: "window" },
-        ),
+      action: async () => {
+        const mod = await loadDbFiles();
+        return mod.openSqliteTarget(e.path, "window");
+      },
     },
     {
       label: "Open in SQLite Studio in my browser",
       icon: "🌐",
       tip: "Open this database in SQLite Studio in your web browser. The studio runs here and stops when the File Manager closes.",
-      action: () =>
-        openTarget(
-          { engine: "sqlite", path: e.path },
-          { name: baseName(e.path, state.sep), mode: "browser" },
-        ),
+      action: async () => {
+        const mod = await loadDbFiles();
+        return mod.openSqliteTarget(e.path, "browser");
+      },
     },
     {
       label: "Add as database connection",
       icon: "🗄️",
-      tip: "Save this file as a connection in the Databases tool.",
-      action: () => addConnection(e),
+      tip: `Save ${baseName(e.path, state.sep)} as a connection in the Databases tool.`,
+      action: async () => {
+        const mod = await loadDbFiles();
+        return mod.addSqliteConnection(e);
+      },
     },
   ];
 }
@@ -144,7 +127,10 @@ export function envFileMenuItems(entries) {
       label: "Import database settings…",
       icon: "🔑",
       tip: "Look in this .env file for database connections and choose which to save. The file is only read, never changed.",
-      action: () => showEnvFileImport(e.path),
+      action: async () => {
+        const mod = await loadDbFiles();
+        return mod.openEnvFileImport(e.path);
+      },
     },
   ];
 }
