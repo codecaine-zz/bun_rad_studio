@@ -16,10 +16,10 @@ class CodecaineUtilitySuite < Formula
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.20/bun-rad-studio-v1.6.20-macos-arm64.tar.gz"
-      sha256 "55d5c7ef4a359d87032d0452561ef54417b4c3697c4f82dfca2f937f55386f0b"
+      sha256 "8ea0e7a7257373b1e6c4c03ad787960f8bfea9894c1d613903c84afa8eab694c"
     else
       url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.20/bun-rad-studio-v1.6.20-macos-x64.tar.gz"
-      sha256 "68183a8283787afe216b0ad95831ffccbb98df26675e01f23df960c59f081c7d"
+      sha256 "650b77c1e03ba7d790a501537d78a3c8f2ef168be0216b74e5e33a2d9618ce62"
     end
   end
 
@@ -29,10 +29,10 @@ class CodecaineUtilitySuite < Formula
 
     if Hardware::CPU.arm?
       url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.20/bun-rad-studio-v1.6.20-linux-arm64.tar.gz"
-      sha256 "37146e9dddfbb86c77e196c7468a7ea1f5f74173dbd93a3f26aaf9c75b202818"
+      sha256 "c41902628eff00dcdf3b02f931bac9eff5f88ace118224237c2da781e84d7930"
     else
       url "https://github.com/codecaine-zz/bun_rad_studio/releases/download/v1.6.20/bun-rad-studio-v1.6.20-linux-x64.tar.gz"
-      sha256 "21cd243baf9ff0e1f2ede7f6de68ce95b5181e6cf66f54670cca05c14e2a8d62"
+      sha256 "9d8ad561d20047b522b314cc55d520139a664c9d1199d411895a5483b8d07308"
     end
   end
 
