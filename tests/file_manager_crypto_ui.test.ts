@@ -166,18 +166,18 @@ describe("the Crypto tab in a browser-like page", () => {
   });
 
   test("hash a file, then check a published checksum written the way tools print it", async () => {
-    await click("Hash this file");
-    expect(statuses()).toContain("Done: 1 file (3 bytes)");
+    button("Hash this file").click();
+    await waitFor(() => statuses().includes("Done: 1 file (3 bytes)"), 4000);
     expect(
       [...pane().querySelectorAll(".crypto-digests td")][0]!.textContent,
     ).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     field("Published checksum").value =
       "SHA256: BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD  abc.txt";
-    await click("Check the checksum");
-    expect(statuses()).toContain("✔ It matches");
+    button("Check the checksum").click();
+    await waitFor(() => statuses().includes("✔ It matches"), 4000);
     field("Published checksum").value = "0".repeat(64);
-    await click("Check the checksum");
-    expect(statuses()).toContain("✖ No match");
+    button("Check the checksum").click();
+    await waitFor(() => statuses().includes("✖ No match"), 4000);
   });
 
   test("text hashes with an HMAC key; the key can be shown and is hidden again when the tab is left", async () => {
@@ -185,11 +185,14 @@ describe("the Crypto tab in a browser-like page", () => {
     field("HMAC key (optional)").value = KEY;
     pane().querySelector('button[aria-label="Show HMAC key"]').click();
     expect(field("HMAC key (optional)").type).toBe("text");
-    await click("Calculate hashes");
-    const rows = [...pane().querySelectorAll(".crypto-digests tr")].map(
-      (r) => r.textContent!,
+    button("Calculate hashes").click();
+    await waitFor(
+      () =>
+        [...pane().querySelectorAll(".crypto-digests tr")].some((r) =>
+          r.textContent!.startsWith("HMAC-SHA256"),
+        ),
+      4000,
     );
-    expect(rows.some((r) => r.startsWith("HMAC-SHA256"))).toBe(true);
     power.closePower();
     expect(field("HMAC key (optional)").type).toBe("password");
     power.openPower("crypto");

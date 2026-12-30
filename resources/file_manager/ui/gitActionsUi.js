@@ -7,7 +7,9 @@ import { showMenu, toast } from "./menus.js";
 import { inTrash, state } from "./state.js";
 
 function normalizeForCompare(p) {
-  const s = String(p || "").replace(/[\\/]+$/, "");
+  const s = String(p || "")
+    .replace(/[\\/]+/g, "/")
+    .replace(/\/+$/, "");
   return state.platform === "win32" ? s.toLowerCase() : s;
 }
 
@@ -17,8 +19,7 @@ function isPathInRepo(filePath, repoRoot) {
   const normRoot = normalizeForCompare(repoRoot);
   if (!normRoot) return false;
   if (normFile === normRoot) return true;
-  const sep = state.platform === "win32" ? "\\" : "/";
-  const prefix = normRoot.endsWith(sep) ? normRoot : normRoot + sep;
+  const prefix = normRoot.endsWith("/") ? normRoot : normRoot + "/";
   return normFile.startsWith(prefix);
 }
 
