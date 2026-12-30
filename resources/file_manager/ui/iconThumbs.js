@@ -142,6 +142,8 @@ export function getThumbCacheState(entry) {
 }
 
 export function resetThumbCache() {
+  queue.length = 0;
+  active.clear();
   thumbCache.clear();
   if (typeof document !== "undefined") {
     for (const item of loadedThumbFonts.values()) {
@@ -203,6 +205,17 @@ function pumpQueue() {
     queue.length = 0;
     active.clear();
     return;
+  }
+  for (const j of [...active]) {
+    const pst = paneStates.get(j.pane);
+    if (
+      !pst ||
+      pst.gen !== j.gen ||
+      !j.iconEl?.isConnected ||
+      j.iconEl.ownerDocument !== document
+    ) {
+      active.delete(j);
+    }
   }
   while (active.size < MAX_THUMB_CONCURRENCY && queue.length > 0) {
     const job = queue.shift();

@@ -206,6 +206,7 @@ describe("Track 5A: Icons view video badge & live font glyph previews + Quick Lo
   });
 
   test("marks video & font extensions eligible and mounts ▶ badge and Aa font tile with 48-entry LRU", async () => {
+    iconThumbs.resetThumbCache();
     state.settings.view = "icons";
     const fakePane = {
       side: "right",
