@@ -2713,7 +2713,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
           { iface: "en0", ifaceName: "en0", default: true, ip4: "192.168.1.*** (Masked)", ip4subnet: "255.255.255.0", ip6: "fe80::*** (Masked)", mac: "🔒 [Protected / Masked]", internal: false, virtual: false, operstate: "up", type: "wireless", speed: 1200, mtu: 1500 }
         ],
         memLayout: [{ size: memTotal, bank: "Unified Bank 0", type: "LPDDR5", ecc: false, clockSpeed: 6400, formFactor: "SOC", manufacturer: "Studio Memory" }],
-        diskLayout: [{ device: "disk0", type: "NVMe", name: "STUDIO NVME 1TB", vendor: "Studio Storage", size: 1000000000000, interfaceType: "PCIe", smartStatus: "Ok", serialNum: "🔒 [Protected / Masked]" }],
+        diskLayout: [{ device: "disk0", type: "NVMe", name: "STUDIO NVME 1TB", vendor: "Studio Storage", size: 1000000000000, interfaceType: "PCIe", smartStatus: "Ok", wearPercent: 3, serialNum: "🔒 [Protected / Masked]" }],
         audio: [{ id: "0", name: "Studio Reference Speakers", manufacturer: "Studio Audio", channel: "Stereo", default: true, in: false, out: true, type: "Built-in", status: "online" }],
         bluetooth: [{ device: "0x2001", name: "Studio Wireless Headphones", manufacturer: "Studio Audio", macDevice: "🔒 [Protected / Masked]", connected: true, type: "Headphones", batteryPercent: 88 }],
         usb: [{ id: 1, bus: 1, deviceId: 1, name: "Studio USB-C Hub", type: "Hub", removable: false, vendor: "Studio", serial: "🔒 [Protected / Masked]" }],
@@ -2751,12 +2751,12 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
             { pid: 1003, parentPid: 1, name: "system-telemetry", cpu: 0.9, mem: 0.6, user: "system", state: "running", command: "/usr/libexec/telemetryd" }
           ]
         },
-        currentLoad: { avgLoad: 0.72, currentLoad: loadVal, currentLoadUser: userLoad, currentLoadSystem: sysLoad, currentLoadIdle: Number((100 - loadVal).toFixed(1)), cpus: [{ load: loadVal }, { load: userLoad }] },
+        currentLoad: { avgLoad: 0.72, currentLoad: loadVal, currentLoadUser: userLoad, currentLoadSystem: sysLoad, currentLoadIdle: Number((100 - loadVal).toFixed(1)), pressure: null, cpus: [{ load: loadVal }, { load: userLoad }] },
         temp: { main: 44 + (demoTick % 4), cores: [43, 45, 44, 46], max: 46, socket: [44], chipset: 39 },
         fans: [{ name: "System Fan 1", rpm: 1450 + demoTick * 10, min: 1200, max: 4800 }],
         networkStats: [{ iface: "en0", operstate: "up", rx_bytes: 124500000 + demoTick * 4096, rx_packets: 98000, rx_dropped: 0, rx_errors: 0, tx_bytes: 64200000 + demoTick * 2048, tx_packets: 54000, tx_dropped: 0, tx_errors: 0, rx_sec: 12400, tx_sec: 5200 }],
         networkConnections: [{ protocol: "tcp4", localAddress: "127.0.0.1", localPort: "4567", peerAddress: "127.0.0.1", peerPort: "58012", state: "ESTABLISHED", pid: 1001, process: "bun" }],
-        mem: { total: memTotal, free: memTotal - memUsed, used: memUsed, active: memUsed, available: memTotal - memUsed, buffers: 0, cached: 4294967296, slab: 0, swaptotal: 2147483648, swapused: 0, swapfree: 2147483648 },
+        mem: { total: memTotal, free: memTotal - memUsed, used: memUsed, active: memUsed, available: memTotal - memUsed, buffers: 0, cached: 4294967296, compressed: 268435456, pressure: null, slab: 0, swaptotal: 2147483648, swapused: 0, swapfree: 2147483648 },
         battery: [{ cycleCount: 42, isCharging: true, designedCapacity: 99600, maxCapacity: 98400, currentCapacity: 94500, voltage: 12.6, capacityUnit: "mWh", percent: 96, timeRemaining: null, acConnected: true, type: "Li-ion", model: "Studio Cell", manufacturer: "Studio Power", serial: "🔒 [Protected / Masked]" }],
         services: [{ name: "com.studio.telemetry", running: true, startmode: "auto", pids: [1001], cpu: 0.4, mem: 0.2 }],
         fsSize: [{ fs: "/dev/disk1s1", type: "APFS", size: 1000000000000, used: 420000000000, available: 580000000000, use: 42.0, mount: "/", rw: true, inodes: 10000000, inodesUsed: 1250000, inodesUse: 12.5 }],
