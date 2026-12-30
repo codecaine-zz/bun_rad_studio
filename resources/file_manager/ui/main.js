@@ -37,7 +37,7 @@ import "./vault.js";
 import "./toolCatalog.js";
 import { applyAtmosphere } from "./atmosphereBoot.js";
 import { wireCommandPalette } from "./commandPaletteBoot.js";
-import { warmDeferredStylesheets } from "./cssLoader.js";
+import { ensureStylesheet, warmDeferredStylesheets } from "./cssLoader.js";
 import { wireQuickbar } from "./quickbar.js";
 import { wireTabs } from "./tabs.js";
 import { wireTerminal } from "./terminal.js";
@@ -185,6 +185,7 @@ async function start() {
       emit("term-max-collapse");
       document.getElementById("app")?.classList?.remove("term-max");
     }
+    await ensureStylesheet("/ui/power.css");
     openPower(startTool, startGame ? { game: startGame } : undefined);
     if (urlParams.get("max") === "1") setPowerExpanded(true);
   }

@@ -989,6 +989,7 @@ export function concealPower() {
 /** Opens the tools (on `tabId`, or the one used last). `opts` is passed to that tab's show() hook. */
 export function openPower(tabId, opts) {
   if (!$("#power-panel")) return;
+  ensureStylesheet("/ui/power.css").catch(() => {});
   if (powerIsOpen()) {
     // Already visible (the Tools or Split view): just change tab.
     selectTab(tabs.some((t) => t.id === tabId) ? tabId : activeId, opts);

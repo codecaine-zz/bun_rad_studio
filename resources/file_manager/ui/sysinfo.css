@@ -7,6 +7,13 @@
   gap: 10px;
   min-width: 0;
   max-width: 100%;
+  overflow-x: clip;
+  box-sizing: border-box;
+}
+
+.sys-root > .pw-card {
+  min-width: 0;
+  max-width: 100%;
   box-sizing: border-box;
 }
 
@@ -69,6 +76,9 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--bg);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .sys-kpi-top {
@@ -174,6 +184,8 @@
 
 .sys-table-block {
   margin-top: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .sys-table-wrap {
