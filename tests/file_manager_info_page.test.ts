@@ -306,7 +306,10 @@ describe("opening the window", () => {
     await closeAll();
     extras.showProperties([photo]);
     const more = await waitFor(
-      () => button("More info…"),
+      () => {
+        const modal = q(".modal-backdrop");
+        return modal ? button("More info…", modal) : null;
+      },
       3000,
       "the Properties window",
     );

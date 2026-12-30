@@ -485,6 +485,7 @@ export function showMoreInfo(paths) {
         slots.exiftool.replaceChildren(exiftoolSection(file));
       applySearch();
     } catch (err) {
+      if (!alive || typeof document === "undefined") return;
       sub.textContent = "";
       slots.general.replaceChildren(
         h(
@@ -494,7 +495,7 @@ export function showMoreInfo(paths) {
         ),
       );
     } finally {
-      body.dataset.state = "ready";
+      if (typeof document !== "undefined") body.dataset.state = "ready";
     }
   }
 
