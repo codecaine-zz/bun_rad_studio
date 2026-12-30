@@ -115,12 +115,10 @@ export function createPopup(box, ta, id) {
       selected = keep ? Math.min(selected, items.length - 1) : 0;
       list.onmousedown = (e) => e.preventDefault();
       list.onclick = (e) => {
-        const row =
-          e.target instanceof Element
-            ? /** @type {HTMLElement | null} */ (
-                e.target.closest("[role=option]")
-              )
-            : null;
+        const targetEl = /** @type {Element | null} */ (e.target);
+        const row = /** @type {HTMLElement | null} */ (
+          targetEl?.closest?.("[role=option]") ?? null
+        );
         if (row) onPick?.(Number(row.dataset.index));
       };
       list.hidden = false;

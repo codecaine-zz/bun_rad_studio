@@ -231,10 +231,10 @@ export function createTable({
         );
         if (r.onclick)
           tr.addEventListener("click", (e) => {
+            const targetEl = /** @type {Element | null} */ (e.target);
             if (
-              e.target !== tr &&
-              e.target instanceof Element &&
-              e.target.closest("button, a, input, select, label")
+              targetEl !== tr &&
+              targetEl?.closest?.("button, a, input, select, label")
             )
               return;
             r.onclick(tr);

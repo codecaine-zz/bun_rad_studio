@@ -254,8 +254,10 @@ function mount(root) {
         if (done.kind === "scan") {
           S.lastScan = done;
           S.scanId = done.id;
-          const csvOpt = ui.format.querySelector('option[value="csv"]');
-          if (csvOpt instanceof HTMLOptionElement) csvOpt.disabled = false;
+          const csvOpt = /** @type {HTMLOptionElement | null} */ (
+            ui.format.querySelector('option[value="csv"]')
+          );
+          if (csvOpt) csvOpt.disabled = false;
         }
         announce(done.summary || "Finished");
         toast(done.summary || "Finished.", {
@@ -422,8 +424,10 @@ function mount(root) {
     S.lastScan = null;
     S.scanId = null;
     ui.format.value = "text";
-    const csvOpt = ui.format.querySelector('option[value="csv"]');
-    if (csvOpt instanceof HTMLOptionElement) csvOpt.disabled = true;
+    const csvOpt = /** @type {HTMLOptionElement | null} */ (
+      ui.format.querySelector('option[value="csv"]')
+    );
+    if (csvOpt) csvOpt.disabled = true;
     show(view.renderWelcome([], null), "welcome");
     log("info", "Cleared.");
   }

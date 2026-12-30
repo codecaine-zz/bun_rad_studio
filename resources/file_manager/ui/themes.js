@@ -9396,8 +9396,8 @@ export function showQuickCycleHud(
       }
       return;
     }
-    const target = e.target;
-    if (target instanceof Node && !el.contains(target)) {
+    const target = /** @type {Node | null} */ (e.target);
+    if (target && !el.contains(target)) {
       hideQuickCycleHud();
     }
   };

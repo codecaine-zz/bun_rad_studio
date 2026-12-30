@@ -302,10 +302,15 @@ describe("Launcher Studio Pro - Application Auto-Detection", () => {
         process.kill(res1.pid, "SIGTERM");
       } catch {}
       let dead = false;
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 60; i++) {
         if (!isPidAlive(res1.pid)) {
           dead = true;
           break;
+        }
+        if (i === 20) {
+          try {
+            process.kill(res1.pid, "SIGKILL");
+          } catch {}
         }
         await new Promise((r) => setTimeout(r, 50));
       }

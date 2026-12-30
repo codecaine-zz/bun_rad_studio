@@ -367,8 +367,10 @@ registerPowerTab({
       else if (s.locked) cleanup = renderUnlock(screen, s);
       else cleanup = renderMain();
       if (canFocus()) {
-        const title = screen.querySelector(".sx-title");
-        if (title instanceof HTMLElement) title.focus();
+        const title = /** @type {HTMLElement | null} */ (
+          screen.querySelector(".sx-title")
+        );
+        title?.focus?.();
       }
     }
 

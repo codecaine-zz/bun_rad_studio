@@ -370,14 +370,16 @@ export function hashSection(path, { onChange } = {}) {
   }
 
   function applyMatchedHighlight() {
-    for (const tr of results.querySelectorAll("tr[data-hash-id]")) {
-      if (!(tr instanceof HTMLElement)) continue;
-      const isMatch = Boolean(matchedId && tr.dataset.hashId === matchedId);
+    for (const rawTr of results.querySelectorAll("tr[data-hash-id]")) {
+      const tr = /** @type {HTMLElement} */ (rawTr);
+      const isMatch = Boolean(matchedId && tr.dataset?.hashId === matchedId);
       tr.classList.toggle("fi-hash-row-match", isMatch);
       if (isMatch) tr.setAttribute("aria-current", "true");
       else tr.removeAttribute("aria-current");
-      const badge = tr.querySelector(".fi-hash-match-badge");
-      if (badge instanceof HTMLElement) badge.hidden = !isMatch;
+      const badge = /** @type {HTMLElement | null} */ (
+        tr.querySelector(".fi-hash-match-badge")
+      );
+      if (badge) badge.hidden = !isMatch;
     }
   }
 
@@ -405,8 +407,10 @@ export function hashSection(path, { onChange } = {}) {
     );
     if (hit) {
       ticked.add(hit.id);
-      const box = kindsBox.querySelector(`input[data-kind-id="${hit.id}"]`);
-      if (box instanceof HTMLInputElement) box.checked = true;
+      const box = /** @type {HTMLInputElement | null} */ (
+        kindsBox.querySelector(`input[data-kind-id="${hit.id}"]`)
+      );
+      if (box) box.checked = true;
       return hit.id;
     }
     return null;

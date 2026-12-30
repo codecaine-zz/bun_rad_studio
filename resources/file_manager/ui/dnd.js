@@ -70,8 +70,8 @@ export function attachDropTarget(el, { getPath, trash = false }) {
     }
   });
   el.addEventListener("dragleave", (e) => {
-    if (!(e.relatedTarget instanceof Node) || !el.contains(e.relatedTarget))
-      el.classList.remove("drop-target");
+    const rel = /** @type {Node | null} */ (e.relatedTarget);
+    if (!rel || !el.contains(rel)) el.classList.remove("drop-target");
   });
   el.addEventListener("drop", async (e) => {
     el.classList.remove("drop-target");
