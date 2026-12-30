@@ -1437,6 +1437,7 @@ button.crumb-sep:focus-visible {
 
 /* -------------------------------------------------------------------- status */
 #status {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1446,6 +1447,7 @@ button.crumb-sep:focus-visible {
   max-width: 100%;
   box-sizing: border-box;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
   background: linear-gradient(
     180deg,

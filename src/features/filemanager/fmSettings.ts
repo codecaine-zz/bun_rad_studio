@@ -223,6 +223,12 @@ export interface Settings {
   sessionTabs: SessionTab[];
   /** Index of the active tab within `sessionTabs` (clamped non-negative integer). */
   activeTabIndex: number;
+  /** Saved Dual right-pane folder tabs from the previous session for automatic restore on startup. */
+  dualSessionTabs: SessionTab[];
+  /** Index of the active tab within `dualSessionTabs` (clamped non-negative integer). */
+  dualActiveTabIndex: number;
+  /** User-saved smart folders shown in the sidebar. */
+  smartFolders: SmartFolderSetting[];
 }
 
 /** A single persisted folder or Recycle Bin tab entry in `sessionTabs`. */
@@ -234,8 +240,24 @@ export interface SessionTab {
   scrollTop?: number;
 }
 
+/** A single user-saved smart folder query in `smartFolders`. */
+export interface SmartFolderSetting {
+  id: string;
+  label: string;
+  preset?: string;
+  query?: string;
+  mode?: "name" | "contents";
+  minBytes?: number;
+  maxAgeHours?: number;
+  ext?: string;
+  showHidden?: boolean;
+}
+
 /** Maximum number of persisted session tabs stored in settings (`24`). */
 export const MAX_SESSION_TABS = 24;
+
+/** Maximum number of saved smart folders stored in settings (`32`). */
+export const MAX_SMART_FOLDERS = 32;
 
 export const PHONON_MASTER_PRESET_SETTINGS = [
   "none",
@@ -930,6 +952,9 @@ export const DEFAULT_SETTINGS: Settings = {
   phononMasterPreset: "none",
   sessionTabs: [],
   activeTabIndex: 0,
+  dualSessionTabs: [],
+  dualActiveTabIndex: 0,
+  smartFolders: [],
 };
 
 /** Maximum number of pinned favorite folders stored in settings (`100`). */
@@ -1149,6 +1174,86 @@ export function sanitizeSettings(raw: unknown, ctx: FmContext): Settings {
     sessionTabs.length > 0
       ? Math.min(rawActiveTabIndex, sessionTabs.length - 1)
       : 0;
+  const dualSessionTabs: SessionTab[] = [];
+  for (const rawTab of Array.isArray(r.dualSessionTabs)
+    ? r.dualSessionTabs
+    : []) {
+    if (dualSessionTabs.length >= MAX_SESSION_TABS) break;
+    if (!rawTab || typeof rawTab !== "object" || Array.isArray(rawTab))
+      continue;
+    const t = rawTab as Record<string, unknown>;
+    if (t.kind !== "folder" || !isPath(t.path)) continue;
+    dualSessionTabs.push({ kind: "folder", path: p.resolve(t.path) });
+  }
+  const rawDualActiveTabIndex =
+    typeof r.dualActiveTabIndex === "number" &&
+    Number.isFinite(r.dualActiveTabIndex)
+      ? Math.max(0, Math.floor(r.dualActiveTabIndex))
+      : DEFAULT_SETTINGS.dualActiveTabIndex;
+  const dualActiveTabIndex =
+    dualSessionTabs.length > 0
+      ? Math.min(rawDualActiveTabIndex, dualSessionTabs.length - 1)
+      : 0;
+  const smartFolders: SmartFolderSetting[] = [];
+  const seenSfIds = new Set<string>();
+  for (const rawSf of Array.isArray(r.smartFolders) ? r.smartFolders : []) {
+    if (smartFolders.length >= MAX_SMART_FOLDERS) break;
+    if (!rawSf || typeof rawSf !== "object" || Array.isArray(rawSf)) continue;
+    const sf = rawSf as Record<string, unknown>;
+    if (typeof sf.id !== "string" || typeof sf.label !== "string") continue;
+    // eslint-disable-next-line no-control-regex
+    const id = sf.id
+      .replace(/[\x00-\x1f\x7f]/g, "")
+      .trim()
+      .slice(0, 80);
+    // eslint-disable-next-line no-control-regex
+    const label = sf.label
+      .replace(/[\x00-\x1f\x7f]/g, " ")
+      .trim()
+      .slice(0, 120);
+    if (!id || !label || seenSfIds.has(id)) continue;
+    seenSfIds.add(id);
+    const item: SmartFolderSetting = { id, label };
+    if (typeof sf.preset === "string") {
+      // eslint-disable-next-line no-control-regex
+      const preset = sf.preset
+        .replace(/[\x00-\x1f\x7f]/g, "")
+        .trim()
+        .slice(0, 60);
+      if (preset) item.preset = preset;
+    }
+    if (typeof sf.query === "string") {
+      // eslint-disable-next-line no-control-regex
+      const query = sf.query
+        .replace(/[\x00-\x1f\x7f]/g, " ")
+        .trim()
+        .slice(0, 200);
+      if (query) item.query = query;
+    }
+    if (sf.mode === "name" || sf.mode === "contents") {
+      item.mode = sf.mode;
+    }
+    if (
+      typeof sf.minBytes === "number" &&
+      Number.isFinite(sf.minBytes) &&
+      sf.minBytes >= 0
+    ) {
+      item.minBytes = Math.round(sf.minBytes);
+    }
+    if (
+      typeof sf.maxAgeHours === "number" &&
+      Number.isFinite(sf.maxAgeHours) &&
+      sf.maxAgeHours > 0
+    ) {
+      item.maxAgeHours = sf.maxAgeHours;
+    }
+    if (typeof sf.ext === "string") {
+      const ext = sf.ext.replace(/[^a-zA-Z0-9,._-]/g, "").slice(0, 100);
+      if (ext) item.ext = ext;
+    }
+    if (sf.showHidden === true) item.showHidden = true;
+    smartFolders.push(item);
+  }
   return {
     favorites,
     favoriteNames: names,
@@ -1522,6 +1627,9 @@ export function sanitizeSettings(raw: unknown, ctx: FmContext): Settings {
     ),
     sessionTabs,
     activeTabIndex,
+    dualSessionTabs,
+    dualActiveTabIndex,
+    smartFolders,
   };
 }
 

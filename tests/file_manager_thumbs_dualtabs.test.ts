@@ -375,7 +375,7 @@ describe("Part A: live visual thumbnails in Icons view", () => {
       makeEntry(`lru-${i}.png`, { mtimeMs: 2000 + i, size: 500 + i }),
     );
     for (let i = 0; i < entries.length; i++) {
-      const e = entries[i];
+      const e = entries[i]!;
       const row = doc.createElement("div");
       row.className = "row";
       row.dataset.key = e.path;

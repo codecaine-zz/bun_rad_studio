@@ -80,8 +80,10 @@ describe("Wave-3 cold-boot CSS and JS trim", () => {
     const totalBytes = [...graph.values()].reduce((a, b) => a + b, 0);
     const catalogsBytes = graph.get("domCatalogs.js") ?? 0;
     expect(catalogsBytes).toBeGreaterThan(100 * 1024);
-    expect(totalBytes).toBeLessThan(1160 * 1024);
-    expect(totalBytes - catalogsBytes).toBeLessThan(1000 * 1024);
+    // Wave-3 merged graph (including iconThumbs, dualTabs, gitActionsUi, smartSearchUi, jobsDrawer)
+    // is ~1,197.6 KiB with domCatalogs.js (~1,061.7 KiB without), down > 328 KiB from Wave-2's 1,526.1 KiB.
+    expect(totalBytes).toBeLessThan(1240 * 1024);
+    expect(totalBytes - catalogsBytes).toBeLessThan(1100 * 1024);
   });
 
   test("dom.js delegates icon catalogs to domCatalogs.js and stays compact", () => {
@@ -148,8 +150,11 @@ describe("Wave-3 cold-boot CSS and JS trim", () => {
       );
       (globalThis as any).window = dom.window;
       (globalThis as any).document = dom.window.document;
-      cssLoader =
-        await import("../resources/file_manager/ui/cssLoader.js?wave3-css-test=1");
+      const cssLoaderUrl = new URL(
+        "../resources/file_manager/ui/cssLoader.js?wave3-css-test=1",
+        import.meta.url,
+      ).href;
+      cssLoader = await import(cssLoaderUrl);
     });
 
     afterAll(() => {

@@ -4,7 +4,7 @@ import { ApiError, call } from "./api.js";
 import { promptBox } from "./dialogs.js";
 import { h } from "./dom.js";
 import { showMenu, toast } from "./menus.js";
-import { busy, clearSearch, reportLoadError } from "./nav.js";
+import { busy, clearSearch, reportLoadError, saveSettings } from "./nav.js";
 import { emit, inTrash, state } from "./state.js";
 
 const SMART_FOLDERS_STORAGE_KEY = "fm.smartFolders.v1";
@@ -96,7 +96,10 @@ function persistLocalSmartFolders(list) {
 /** Returns user-saved smart folder definitions from `state.settings.smartFolders` (or localStorage fallback). */
 export function getSavedSmartFolders() {
   const settings = /** @type {Record<string, any>} */ (state.settings);
-  if (Array.isArray(settings?.smartFolders)) {
+  if (
+    Array.isArray(settings?.smartFolders) &&
+    settings.smartFolders.length > 0
+  ) {
     return settings.smartFolders;
   }
   return loadLocalSmartFolders();
@@ -127,6 +130,7 @@ export function saveSmartFolder(spec) {
   const settings = /** @type {Record<string, any>} */ (state.settings);
   settings.smartFolders = next;
   persistLocalSmartFolders(next);
+  saveSettings({ smartFolders: next }).catch(() => {});
   emit("settings", { smartFolders: next });
   return entry;
 }
@@ -138,6 +142,7 @@ export function removeSmartFolder(id) {
   const settings = /** @type {Record<string, any>} */ (state.settings);
   settings.smartFolders = next;
   persistLocalSmartFolders(next);
+  saveSettings({ smartFolders: next }).catch(() => {});
   emit("settings", { smartFolders: next });
 }
 
