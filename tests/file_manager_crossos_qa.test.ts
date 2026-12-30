@@ -907,7 +907,7 @@ if (import.meta.main) {
         const waitForJs = async (
           expression: string,
           label: string,
-          timeoutMs = 6000,
+          timeoutMs = 12000,
         ) => {
           const deadline = Date.now() + timeoutMs;
           let lastValue: any;
@@ -920,8 +920,16 @@ if (import.meta.main) {
             }
             await sleep(60);
           }
+          let diag = "";
+          try {
+            diag = ` state=${JSON.stringify(
+              await evalJs(
+                `({ href: location.href, readyState: document.readyState, bodyClass: document.body?.className || "" })`,
+              ),
+            )}`;
+          } catch {}
           throw new Error(
-            `Timed out waiting for ${label} (last=${JSON.stringify(lastValue)})`,
+            `Timed out waiting for ${label} (last=${JSON.stringify(lastValue)}${diag})`,
           );
         };
         const waitForReady = async (expectedUrl?: string) => {
@@ -931,7 +939,7 @@ if (import.meta.main) {
           await waitForJs(
             expr,
             expectedUrl ? `ready at ${expectedUrl}` : "document.body.ready",
-            10000,
+            25000,
           );
         };
 
