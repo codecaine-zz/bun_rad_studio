@@ -931,7 +931,7 @@ function maskSysinfoValue(
     if (k === "uri") return "ipp://printer.local/ipp/print";
     if (k === "ssid") return "Studio-WiFi-Demo";
     if (
-      /^(ip|ip4|ip4subnet|gateway|destination|localaddress|peeraddress|v4)$/.test(
+      /^(ip|ip4|ip4subnet|gateway|destination|localaddress|peeraddress|v4|dnsservers)$/.test(
         k,
       )
     ) {

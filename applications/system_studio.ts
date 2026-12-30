@@ -953,7 +953,7 @@ export function sanitizeTelemetryForScreenshot<T = any>(
         return "developer";
       }
       if (
-        /^(ip4|ip|gateway|netgateway|localaddress|peeraddress|externalip)$/i.test(
+        /^(ip4|ip|gateway|netgateway|localaddress|peeraddress|externalip|dnsservers)$/i.test(
           keyName,
         ) ||
         methodName === "networkGatewayDefault"
@@ -963,9 +963,16 @@ export function sanitizeTelemetryForScreenshot<T = any>(
           !t ||
           t === "127.0.0.1" ||
           t === ["0", "0", "0", "0"].join(".") ||
+          t === "::1" ||
+          t === "::" ||
           t === "*"
         )
           return val;
+        if (t.includes(":")) {
+          return methodName === "inetPublicIp"
+            ? "2001:db8::*** (Masked)"
+            : "fe80::*** (Masked)";
+        }
         if (methodName === "inetPublicIp") return "203.0.113.*** (Masked)";
         return "192.168.1.*** (Masked)";
       }
@@ -2655,9 +2662,10 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
           const t = val.trim();
           return (!t || /^(root|system|nobody|daemon)$/i.test(t) || t.startsWith("_")) ? val : "developer";
         }
-        if (/^(ip4|ip|gateway|netgateway|localaddress|peeraddress|externalip)$/i.test(k) || methodName === "networkGatewayDefault") {
+        if (/^(ip4|ip|gateway|netgateway|localaddress|peeraddress|externalip|dnsservers)$/i.test(k) || methodName === "networkGatewayDefault") {
           const t = val.trim();
-          if (!t || t === "127.0.0.1" || t === ["0", "0", "0", "0"].join(".") || t === "*") return val;
+          if (!t || t === "127.0.0.1" || t === ["0", "0", "0", "0"].join(".") || t === "::1" || t === "::" || t === "*") return val;
+          if (t.includes(":")) return methodName === "inetPublicIp" ? "2001:db8::*** (Masked)" : "fe80::*** (Masked)";
           return methodName === "inetPublicIp" ? "203.0.113.*** (Masked)" : "192.168.1.*** (Masked)";
         }
         if (/^ip6$/i.test(k)) {
@@ -2702,7 +2710,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         bios: { vendor: "Studio Firmware", version: "2.4.0", releaseDate: "2026-01-15", revision: "2.4" },
         baseboard: { manufacturer: "Studio Hardware", model: "RAD-B650", version: "1.0", serial: "🔒 [Protected / Masked]", assetTag: "🔒 [Protected / Masked]", memMax: 137438953472, memSlots: 4 },
         chassis: { manufacturer: "Studio Hardware", model: "Workstation Pro", type: "Desktop", version: "1.0", serial: "🔒 [Protected / Masked]", assetTag: "🔒 [Protected / Masked]", sku: "RAD-WORKSTATION" },
-        os: { platform: "darwin", distro: "Studio OS", release: "15.0", codename: "Demo", kernel: "25.0.0", arch: "arm64", hostname: "studio-workstation.local", fqdn: "studio-workstation.local", codepage: "UTF-8", logofile: "studio", serial: "🔒 [Protected / Masked]", build: "25A100", uefi: true, displayServer: "quartz" },
+        os: { platform: "darwin", distro: "Studio OS", release: "15.0", codename: "Demo", kernel: "25.0.0", arch: "arm64", hostname: "studio-workstation.local", fqdn: "studio-workstation.local", codepage: "UTF-8", logofile: "studio", serial: "🔒 [Protected / Masked]", build: "25A100", uefi: true, displayServer: "quartz", rebootRequired: false },
         uuid: { os: "🔒 [Protected / Masked]", hardware: "🔒 [Protected / Masked]", macs: ["🔒 [Protected / Masked]"], disks: ["🔒 [Protected / Masked]"] },
         versions: { kernel: "25.0.0", openssl: "3.3.0", bun: STUDIO_BUN_VERSION, node: "22.12.0", v8: "13.0", git: "2.47.0" },
         cpu: { manufacturer: "Studio Silicon", brand: "Workstation M-Series", vendor: "Studio", family: "ARMv9", model: "Pro", stepping: "1", speed: 3.5, speedMin: 0.6, speedMax: 4.1, governor: "schedutil", cores: 12, physicalCores: 12, performanceCores: 8, efficiencyCores: 4, processors: 1, socket: "SOC", virtualization: true, cache: { l1d: 65536, l1i: 131072, l2: 4194304, l3: 25165824 } },
@@ -2710,7 +2718,7 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         displays: [{ vendor: "Studio Display", model: "Pro Display 5K", main: true, builtin: true, connection: "Internal", resolutionX: 3024, resolutionY: 1964, currentResX: 1512, currentResY: 982, currentRefreshRate: 120, serial: "🔒 [Protected / Masked]" }],
         net: [
           { iface: "lo0", ifaceName: "lo0", default: false, ip4: "127.0.0.1", ip4subnet: "255.0.0.0", ip6: "::1", mac: "00:00:00:00:00:00", internal: true, virtual: false, operstate: "unknown", type: "wired", mtu: 16384 },
-          { iface: "en0", ifaceName: "en0", default: true, ip4: "192.168.1.*** (Masked)", ip4subnet: "255.255.255.0", ip6: "fe80::*** (Masked)", mac: "🔒 [Protected / Masked]", internal: false, virtual: false, operstate: "up", type: "wireless", speed: 1200, mtu: 1500 }
+          { iface: "en0", ifaceName: "en0", default: true, ip4: "192.168.1.*** (Masked)", ip4subnet: "255.255.255.0", ip6: "fe80::*** (Masked)", mac: "🔒 [Protected / Masked]", internal: false, virtual: false, operstate: "up", type: "wireless", speed: 1200, mtu: 1500, dnsServers: ["192.168.1.*** (Masked)"] }
         ],
         memLayout: [{ size: memTotal, bank: "Unified Bank 0", type: "LPDDR5", ecc: false, clockSpeed: 6400, formFactor: "SOC", manufacturer: "Studio Memory" }],
         diskLayout: [{ device: "disk0", type: "NVMe", name: "STUDIO NVME 1TB", vendor: "Studio Storage", size: 1000000000000, interfaceType: "PCIe", smartStatus: "Ok", wearPercent: 3, serialNum: "🔒 [Protected / Masked]" }],
