@@ -1,6 +1,27 @@
 # Changelog
 
-All notable changes. Version 1.6.20 is the forty-seventh release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15, 1.6.16, 1.6.17, 1.6.18 and 1.6.19 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.21 is the forty-eighth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15, 1.6.16, 1.6.17, 1.6.18, 1.6.19 and 1.6.20 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.21 (30 December 2026)
+
+### Added
+
+- **Persistent Video Poster Thumbnails, Live Font `"Aa"` Tiles & Quick Look Glyph Map (`src/features/filemanager/fmQuickLook.ts`, `fmServer.ts`, `resources/file_manager/ui/iconThumbs.js`, `quicklookFormat.js`, `quicklookFont.css`, `views.css`).**
+  - Added disk-cached video poster-frame PNG generation (`ffmpeg` argv-only + macOS `qlmanage` fallback, private `dataDir/thumb-cache/` capped at `200` entries) with `▶` corner badges in `Icons` view.
+  - Added live `.ttf`/`.otf`/`.woff`/`.woff2` `"Aa"` + format tag preview tiles backed by a bounded 48-entry `FontFace` LRU, plus an interactive click-to-copy Quick Look **Glyph Map Inspector** (`U+XXXX` tooltips, lazy `/ui/quicklookFont.css` keeping blocking CSS `< 190 KiB`).
+
+### Changed
+
+- **Theme & Atmosphere Catalog Chunking + Zero-Load Cached Named-Theme Cold Boot (`resources/file_manager/ui/themesBoot.js`, `themes.js`, `themeDialogsLazy.js`, `atmosphereFx.js`, `atmosphereShaders.js`, `atmosphereDialog.js`).**
+  - Upgraded `themesBoot.js` `BOOT_PALETTE_CACHE_KEY` so cached named themes paint CSS variables, `#fm-theme-effects`, and `data-fx-*` attributes on cold boot without importing `themes.js`.
+  - Split interactive theme dialogs/HUDs into lazy `themeDialogsLazy.js` (`themes.js` `-39.9%`) and split `atmosphereFx.js` (`-76.9%`) into lazy `atmosphereShaders.js` and `atmosphereDialog.js`.
+- **Upgraded `systeminformation` to `^6.7.1`** with `dnsServers` privacy masking in `SCREENSHOT_MODE=1`.
+
+### Fixed
+
+- **Zero UI `checkJs` Errors (`135 → 0`) & Cross-OS CI Stability (`scripts/typecheck_ui_baseline.json`, `tsconfig.ui.json`, `resources/file_manager/ui/vendor.d.ts`, `iconThumbs.js`).**
+  - Burned down all 135 remaining UI `checkJs` errors to `0` and locked `scripts/typecheck_ui_baseline.json` at `{ "total": 0, "files": {} }`.
+  - Hardened `iconThumbs.js` to prune detached/stale-document active jobs from its 4-slot concurrency queue and stabilized cross-OS JSDOM/CDP CI tests across macOS, Linux, and Windows.
 
 ## 1.6.20 (29 December 2026)
 
