@@ -1022,6 +1022,10 @@ if (import.meta.main) {
                   url: toolUrl,
                 });
                 await waitForReady(toolUrl);
+                await waitForJs(
+                  `[...(document.getElementById("power-pane-${toolId}")?.querySelectorAll('[role="tablist"]') || [])].every(tl => tl.querySelectorAll('[role="tab"]').length > 0)`,
+                  `${platform} ${vp.width}x${vp.height} tool=${toolId} tablist`,
+                );
                 await sleep(180);
 
                 const studio = await evalJs(`(() => {
