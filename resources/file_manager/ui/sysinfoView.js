@@ -45,6 +45,21 @@ export function renderSysinfoKpis(kpiEl, overview) {
 
   const tempStr =
     overview.cpu.tempMainC !== null ? ` · ${overview.cpu.tempMainC}°C` : "";
+  const cpuPressure =
+    typeof overview.cpu.pressurePercent === "number" &&
+    Number.isFinite(overview.cpu.pressurePercent)
+      ? overview.cpu.pressurePercent
+      : null;
+  const memCompressedStr =
+    typeof overview.memory.compressedBytes === "number" &&
+    overview.memory.compressedBytes > 0
+      ? ` · Compressed: ${formatBytesCompact(overview.memory.compressedBytes)}`
+      : "";
+  const memPressure =
+    typeof overview.memory.pressurePercent === "number" &&
+    Number.isFinite(overview.memory.pressurePercent)
+      ? overview.memory.pressurePercent
+      : null;
   const bat = overview.battery;
   const batTitle = bat?.hasBattery
     ? `${bat.percent}% (${bat.isCharging ? "Charging" : bat.acConnected ? "AC Power" : "On Battery"})`
@@ -66,6 +81,20 @@ export function renderSysinfoKpis(kpiEl, overview) {
         { class: "sys-kpi-sub" },
         `${overview.cpu.brand} (${overview.cpu.physicalCores}P/${overview.cpu.logicalCores}L)${tempStr}`,
       ),
+      cpuPressure !== null
+        ? h(
+            "div",
+            { class: "sys-kpi-meta" },
+            h(
+              "span",
+              {
+                class: "sys-kpi-pill",
+                title: "CPU stall pressure (10s PSI)",
+              },
+              `PSI ${cpuPressure.toFixed(1)}%`,
+            ),
+          )
+        : null,
     ),
     h(
       "div",
@@ -80,8 +109,22 @@ export function renderSysinfoKpis(kpiEl, overview) {
       h(
         "span",
         { class: "sys-kpi-sub" },
-        `${formatBytesCompact(overview.memory.usedBytes)} / ${formatBytesCompact(overview.memory.totalBytes)}`,
+        `${formatBytesCompact(overview.memory.usedBytes)} / ${formatBytesCompact(overview.memory.totalBytes)}${memCompressedStr}`,
       ),
+      memPressure !== null
+        ? h(
+            "div",
+            { class: "sys-kpi-meta" },
+            h(
+              "span",
+              {
+                class: "sys-kpi-pill",
+                title: "Memory stall pressure (10s PSI)",
+              },
+              `PSI ${memPressure.toFixed(1)}%`,
+            ),
+          )
+        : null,
     ),
     h(
       "div",

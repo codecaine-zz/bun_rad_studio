@@ -1,15 +1,20 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import * as fs from "fs";
+import { JSDOM } from "jsdom";
 import { tmpdir } from "os";
 import { join } from "path";
+import * as si from "systeminformation";
 import { startFileManagerServer } from "../src/features/filemanager/fmServer";
 import {
   SYSINFO_PROBE_CATALOG,
   buildPlatformHighlights,
+  collectSysinfoOverview,
+  collectSysinfoSection,
   diffSysinfoSnapshots,
   formatBytes,
   formatDurationSec,
   formatSysinfoReport,
+  runSysinfoProbe,
   type SysinfoOverview,
 } from "../src/features/filemanager/fmSysinfo";
 
@@ -165,6 +170,7 @@ describe("File Manager System Information API operations", () => {
       loadAvg15m: 1.5,
       tempMainC: 54.2,
       tempMaxC: 61.0,
+      pressurePercent: 1.4,
       perCoreLoads: [20, 30, 15, 40],
     },
     memory: {
@@ -173,6 +179,8 @@ describe("File Manager System Information API operations", () => {
       freeBytes: 20 * 1024 * 1024 * 1024,
       availableBytes: 20 * 1024 * 1024 * 1024,
       activeBytes: 12 * 1024 * 1024 * 1024,
+      compressedBytes: 268435456,
+      pressurePercent: 0.8,
       usedPercent: 37.5,
       swapTotalBytes: 8 * 1024 * 1024 * 1024,
       swapUsedBytes: 1 * 1024 * 1024 * 1024,
@@ -357,5 +365,306 @@ describe("File Manager System Information API operations", () => {
     expect(save2.status).toBe(200);
     expect(save1.json.name).toBe("my-sys-report.md");
     expect(save2.json.name).toBe("my-sys-report (2).md");
+  });
+});
+
+describe("systeminformation v6.6.2 parity (wearPercent, compressed, pressure)", () => {
+  test("probe catalog descriptions document NVMe wear %, compressed RAM, and PSI stall pressure", () => {
+    const byMethod = new Map(SYSINFO_PROBE_CATALOG.map((c) => [c.method, c]));
+    expect(byMethod.get("diskLayout")?.description.toLowerCase()).toContain(
+      "wear %",
+    );
+    expect(byMethod.get("mem")?.description.toLowerCase()).toContain(
+      "compressed ram",
+    );
+    expect(byMethod.get("mem")?.description.toLowerCase()).toContain("psi");
+    expect(byMethod.get("cpuCurrentLoad")?.description.toLowerCase()).toContain(
+      "psi",
+    );
+    expect(byMethod.get("currentLoad")?.description.toLowerCase()).toContain(
+      "psi",
+    );
+  });
+
+  test("collectSysinfoOverview and section collectors normalize v6.6.2 telemetry fields", async () => {
+    const prevShot = process.env.SCREENSHOT_MODE;
+    delete process.env.SCREENSHOT_MODE;
+    const spies = [
+      spyOn(si, "cpuCurrentLoad").mockResolvedValue({
+        avgLoad: 1.2,
+        currentLoad: 25.4,
+        currentLoadUser: 18.2,
+        currentLoadSystem: 7.2,
+        pressure: 2.34,
+        cpus: [{ load: 25.4, loadUser: 18.2, loadSystem: 7.2 }],
+      } as any),
+      spyOn(si, "mem").mockResolvedValue({
+        total: 32 * 1024 * 1024 * 1024,
+        free: 16 * 1024 * 1024 * 1024,
+        used: 16 * 1024 * 1024 * 1024,
+        active: 14 * 1024 * 1024 * 1024,
+        available: 16 * 1024 * 1024 * 1024,
+        buffcache: 2 * 1024 * 1024 * 1024,
+        compressed: 536870912,
+        pressure: 1.76,
+        swaptotal: 4 * 1024 * 1024 * 1024,
+        swapused: 0,
+        swapfree: 4 * 1024 * 1024 * 1024,
+      } as any),
+      spyOn(si, "memLayout").mockResolvedValue([] as any),
+      spyOn(si, "cpuTemperature").mockResolvedValue({
+        main: 52,
+        max: 60,
+      } as any),
+      spyOn(si, "cpuCurrentSpeed").mockResolvedValue({
+        avg: 3.4,
+        cores: [3.4],
+      } as any),
+      spyOn(si, "npu").mockResolvedValue([] as any),
+      spyOn(si, "fans").mockResolvedValue([] as any),
+      spyOn(si, "battery").mockResolvedValue({ hasBattery: false } as any),
+      spyOn(si, "fsSize").mockResolvedValue([] as any),
+      spyOn(si, "blockDevices").mockResolvedValue([] as any),
+      spyOn(si, "disksIO").mockResolvedValue({
+        rIO: 10,
+        wIO: 5,
+        rIO_sec: 1,
+        wIO_sec: 1,
+      } as any),
+      spyOn(si, "networkInterfaces").mockResolvedValue([] as any),
+      spyOn(si, "diskLayout").mockResolvedValue([
+        {
+          device: "/dev/nvme0n1",
+          name: "NVMe SSD 1TB",
+          vendor: "Samsung",
+          type: "NVMe",
+          interfaceType: "PCIe",
+          size: 1000 * 1024 * 1024 * 1024,
+          smartStatus: "Ok",
+          wearPercent: 7,
+        },
+        {
+          device: "/dev/sda",
+          name: "SATA Disk",
+          vendor: "WD",
+          type: "HD",
+          interfaceType: "SATA",
+          size: 2000 * 1024 * 1024 * 1024,
+          smartStatus: "Ok",
+          wearPercent: null,
+        },
+      ] as any),
+    ];
+
+    try {
+      const ov = await collectSysinfoOverview("linux");
+      expect(ov.cpu.pressurePercent).toBe(2.3);
+      expect(ov.memory.compressedBytes).toBe(536870912);
+      expect(ov.memory.pressurePercent).toBe(1.8);
+
+      const ovSec = await collectSysinfoSection("overview", "linux");
+      expect(ovSec.facts).toContainEqual(["CPU Pressure (10s PSI)", "2.3%"]);
+      expect(ovSec.facts).toContainEqual(["Compressed Memory", "512 MB"]);
+      expect(ovSec.facts).toContainEqual(["Memory Pressure (10s PSI)", "1.8%"]);
+
+      const cpuSec = await collectSysinfoSection("cpu", "linux");
+      expect(cpuSec.facts).toContainEqual(["CPU Pressure (10s PSI)", "2.3%"]);
+
+      const memSec = await collectSysinfoSection("memory", "linux");
+      expect(memSec.facts).toContainEqual(["Compressed Memory", "512 MB"]);
+      expect(memSec.facts).toContainEqual([
+        "Memory Pressure (10s PSI)",
+        "1.8%",
+      ]);
+      expect((memSec.raw.mem as any).compressed).toBe(536870912);
+      expect((memSec.raw.mem as any).pressure).toBe(1.8);
+
+      const disksSec = await collectSysinfoSection("disks", "linux");
+      expect(disksSec.facts).toContainEqual([
+        "Drive Wear (Max Life Used)",
+        "7% used",
+      ]);
+      const physicalTable = disksSec.tables.find(
+        (t) => t.title === "Physical Drives",
+      );
+      expect(physicalTable?.columns).toContain("Wear / Life Used");
+      expect(physicalTable?.rows[0]?.at(-1)).toBe("7% used");
+      expect(physicalTable?.rows[1]?.at(-1)).toBe("—");
+      expect((disksSec.raw.diskLayout as any[])[0].wearPercent).toBe(7);
+      expect((disksSec.raw.diskLayout as any[])[1].wearPercent).toBeNull();
+    } finally {
+      for (const s of spies) s.mockRestore();
+      if (prevShot === undefined) delete process.env.SCREENSHOT_MODE;
+      else process.env.SCREENSHOT_MODE = prevShot;
+    }
+  });
+
+  test("SCREENSHOT_MODE=1 sets synthetic wearPercent=3 and compressed=268435456", async () => {
+    const prevShot = process.env.SCREENSHOT_MODE;
+    process.env.SCREENSHOT_MODE = "1";
+    const spies = [
+      spyOn(si, "cpuCurrentLoad").mockResolvedValue({
+        currentLoad: 12,
+        pressure: null,
+        cpus: [{ load: 12 }],
+      } as any),
+      spyOn(si, "mem").mockResolvedValue({
+        total: 16 * 1024 * 1024 * 1024,
+        free: 8 * 1024 * 1024 * 1024,
+        available: 8 * 1024 * 1024 * 1024,
+        compressed: null,
+        pressure: null,
+        swaptotal: 0,
+        swapused: 0,
+        swapfree: 0,
+      } as any),
+      spyOn(si, "memLayout").mockResolvedValue([] as any),
+      spyOn(si, "cpuTemperature").mockResolvedValue({
+        main: null,
+        max: null,
+      } as any),
+      spyOn(si, "battery").mockResolvedValue({ hasBattery: false } as any),
+      spyOn(si, "fsSize").mockResolvedValue([] as any),
+      spyOn(si, "blockDevices").mockResolvedValue([] as any),
+      spyOn(si, "disksIO").mockResolvedValue({} as any),
+      spyOn(si, "networkInterfaces").mockResolvedValue([] as any),
+      spyOn(si, "diskLayout").mockResolvedValue([
+        {
+          device: "disk0",
+          name: "NVMe Drive",
+          vendor: "Studio",
+          type: "NVMe",
+          interfaceType: "PCIe",
+          size: 1000000000000,
+          smartStatus: "Ok",
+          wearPercent: null,
+          serialNum: "REAL-SERIAL-1234",
+        },
+      ] as any),
+    ];
+
+    try {
+      const ov = await collectSysinfoOverview("darwin");
+      expect(ov.memory.compressedBytes).toBe(268435456);
+      expect(ov.memory.pressurePercent).toBeNull();
+      expect(ov.cpu.pressurePercent).toBeNull();
+
+      const memSec = await collectSysinfoSection("memory", "darwin");
+      expect(memSec.facts).toContainEqual(["Compressed Memory", "256 MB"]);
+      expect((memSec.raw.mem as any).compressed).toBe(268435456);
+
+      const disksSec = await collectSysinfoSection("disks", "darwin");
+      expect(disksSec.facts).toContainEqual([
+        "Drive Wear (Max Life Used)",
+        "3% used",
+      ]);
+      const physicalTable = disksSec.tables.find(
+        (t) => t.title === "Physical Drives",
+      );
+      expect(physicalTable?.rows[0]?.at(-1)).toBe("3% used");
+      expect((disksSec.raw.diskLayout as any[])[0].wearPercent).toBe(3);
+      expect(JSON.stringify(disksSec.raw)).not.toContain("REAL-SERIAL-1234");
+
+      const diskProbe = await runSysinfoProbe("diskLayout", "", "darwin", {
+        runProbe: async () => [
+          { device: "disk0", wearPercent: null, serialNum: "SN-999" },
+        ],
+      });
+      expect((diskProbe.data as any[])[0].wearPercent).toBe(3);
+      expect(JSON.stringify(diskProbe.data)).not.toContain("SN-999");
+
+      const memProbe = await runSysinfoProbe("mem", "", "darwin", {
+        runProbe: async () => ({ total: 1024, compressed: null }),
+      });
+      expect((memProbe.data as any).compressed).toBe(268435456);
+    } finally {
+      for (const s of spies) s.mockRestore();
+      if (prevShot === undefined) delete process.env.SCREENSHOT_MODE;
+      else process.env.SCREENSHOT_MODE = prevShot;
+    }
+  });
+
+  test("sysinfoView renders compressed RAM, PSI pills, and Wear / Life Used table cells", async () => {
+    const dom = new JSDOM("<!doctype html><html><body></body></html>");
+    const prevDocument = globalThis.document;
+    const prevNode = globalThis.Node;
+    globalThis.document = dom.window.document as any;
+    globalThis.Node = dom.window.Node as any;
+
+    try {
+      const { renderSectionContent, renderSysinfoKpis } =
+        await import("../resources/file_manager/ui/sysinfoView.js");
+
+      const kpiEl = dom.window.document.createElement("div");
+      const baseOverview = {
+        platform: "linux",
+        cpu: {
+          brand: "Test CPU",
+          physicalCores: 8,
+          logicalCores: 16,
+          loadPercent: 32.5,
+          tempMainC: 50,
+          pressurePercent: 0,
+        },
+        memory: {
+          totalBytes: 32 * 1024 * 1024 * 1024,
+          usedBytes: 16 * 1024 * 1024 * 1024,
+          usedPercent: 50,
+          compressedBytes: 268435456,
+          pressurePercent: 1.5,
+        },
+        disks: [],
+        network: [],
+        battery: { hasBattery: false },
+      };
+
+      renderSysinfoKpis(kpiEl, baseOverview);
+      const cards = kpiEl.querySelectorAll(".sys-kpi-card");
+      expect(cards[0]?.textContent).toContain("PSI 0.0%");
+      expect(cards[1]?.textContent).toContain("Compressed: 256 MB");
+      expect(cards[1]?.textContent).toContain("PSI 1.5%");
+
+      renderSysinfoKpis(kpiEl, {
+        ...baseOverview,
+        cpu: { ...baseOverview.cpu, pressurePercent: null },
+        memory: {
+          ...baseOverview.memory,
+          compressedBytes: 0,
+          pressurePercent: null,
+        },
+      });
+      const nullCards = kpiEl.querySelectorAll(".sys-kpi-card");
+      expect(nullCards[0]?.textContent).not.toContain("PSI");
+      expect(nullCards[1]?.textContent).not.toContain("Compressed:");
+      expect(nullCards[1]?.textContent).not.toContain("PSI");
+
+      const hostEl = dom.window.document.createElement("div");
+      renderSectionContent(
+        hostEl,
+        {
+          section: "disks",
+          facts: [["Drive Wear (Max Life Used)", "3% used"]],
+          tables: [
+            {
+              title: "Physical Drives",
+              columns: ["Device", "Name", "SMART Status", "Wear / Life Used"],
+              rows: [
+                ["disk0", "NVMe 1TB", "Ok", "3% used"],
+                ["disk1", "HDD 2TB", "Ok", "—"],
+              ],
+            },
+          ],
+        },
+        baseOverview,
+        "",
+      );
+      expect(hostEl.textContent).toContain("Wear / Life Used");
+      expect(hostEl.textContent).toContain("3% used");
+      expect(hostEl.textContent).toContain("—");
+    } finally {
+      globalThis.document = prevDocument;
+      globalThis.Node = prevNode;
+      dom.window.close();
+    }
   });
 });

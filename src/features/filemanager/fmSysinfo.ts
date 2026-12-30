@@ -172,7 +172,7 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
     category: "CPU",
     label: "CPU Load Breakdown",
     description:
-      "Overall and per-core user, system, idle, and IRQ CPU load percentages.",
+      "Overall and per-core user, system, idle, IRQ CPU load percentages, and 10s PSI stall pressure.",
   },
   {
     method: "cpuFullLoad",
@@ -185,7 +185,7 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
     category: "CPU",
     label: "CPU Load Breakdown (Legacy Alias)",
     description:
-      "Overall and per-core CPU load percentages (v5 alias for cpuCurrentLoad).",
+      "Overall and per-core CPU load percentages and 10s PSI stall pressure (v5 alias for cpuCurrentLoad).",
   },
   {
     method: "fullLoad",
@@ -200,7 +200,7 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
     category: "Memory",
     label: "Memory & Swap Usage",
     description:
-      "Total, free, used, active, available, buffered/cached, and swap RAM.",
+      "Total, free, used, active, available, buffered/cached, compressed RAM, 10s PSI stall pressure, and swap RAM.",
   },
   {
     method: "memLayout",
@@ -257,7 +257,7 @@ export const SYSINFO_PROBE_CATALOG: SysinfoProbeCatalogItem[] = [
     category: "Storage",
     label: "Physical Storage Drives",
     description:
-      "Physical SSD/NVMe/HDD drives, vendor, firmware, serial, interface, and SMART status.",
+      "Physical SSD/NVMe/HDD drives, vendor, firmware, serial, interface, SMART status, and NVMe wear %.",
   },
   {
     method: "diskSpeed",
@@ -717,6 +717,7 @@ export interface SysinfoOverview {
     loadAvg15m: number;
     tempMainC: number | null;
     tempMaxC: number | null;
+    pressurePercent?: number | null;
     perCoreLoads: number[];
   };
   memory: {
@@ -725,6 +726,8 @@ export interface SysinfoOverview {
     freeBytes: number;
     availableBytes: number;
     activeBytes: number;
+    compressedBytes?: number | null;
+    pressurePercent?: number | null;
     usedPercent: number;
     swapTotalBytes: number;
     swapUsedBytes: number;
@@ -855,6 +858,20 @@ export function platformLabel(platform: Platform): string {
 }
 
 const isScreenshotMode = (): boolean => process.env.SCREENSHOT_MODE === "1";
+
+function toFiniteNumberOrNull(value: unknown, decimals = 1): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  if (decimals <= 0) return Math.round(n);
+  const factor = Math.pow(10, decimals);
+  return Math.round(n * factor) / factor;
+}
+
+function toNonNegativeBytesOrNull(value: unknown): number | null {
+  const n = toFiniteNumberOrNull(value, 0);
+  return n !== null && n >= 0 ? n : null;
+}
 
 function maskHomePath(value: string): string {
   if (!isScreenshotMode() || !value) return value;
@@ -1179,8 +1196,13 @@ export async function collectSysinfoOverview(
   const availMem = showcaseMacUltra
     ? 156 * 1024 * 1024 * 1024
     : (mem?.available ?? freeMem);
+  const isShot = isScreenshotMode();
   const activeMem = mem?.active ?? Math.max(0, totalMem - availMem);
   const usedMem = Math.max(0, totalMem - availMem);
+  const compressedBytes = isShot
+    ? 268435456
+    : toNonNegativeBytesOrNull(mem?.compressed);
+  const memoryPressurePercent = toFiniteNumberOrNull(mem?.pressure, 1);
   const usedPercent =
     totalMem > 0 ? Math.round((usedMem / totalMem) * 1000) / 10 : 0;
   const swapTotal = mem?.swaptotal ?? 0;
@@ -1203,11 +1225,11 @@ export async function collectSysinfoOverview(
     load && Number.isFinite(load.currentLoadSystem)
       ? Math.round(load.currentLoadSystem * 10) / 10
       : 0;
+  const cpuPressurePercent = toFiniteNumberOrNull(load?.pressure, 1);
   const perCoreLoads = Array.isArray(load?.cpus)
     ? load.cpus.map((c: any) => Math.round((Number(c.load) || 0) * 10) / 10)
     : osCpus.map(() => loadPercent);
 
-  const isShot = process.env.SCREENSHOT_MODE === "1";
   const uptimeSec = Math.floor(os.uptime());
   let currentUser = "user";
   if (isShot) {
@@ -1319,6 +1341,7 @@ export async function collectSysinfoOverview(
         temp && Number.isFinite(Number(temp.max)) && Number(temp.max) > 0
           ? Math.round(Number(temp.max) * 10) / 10
           : null,
+      pressurePercent: cpuPressurePercent,
       perCoreLoads,
     },
     memory: {
@@ -1327,6 +1350,8 @@ export async function collectSysinfoOverview(
       freeBytes: freeMem,
       availableBytes: availMem,
       activeBytes: activeMem,
+      compressedBytes,
+      pressurePercent: memoryPressurePercent,
       usedPercent,
       swapTotalBytes: swapTotal,
       swapUsedBytes: swapUsed,
@@ -1432,10 +1457,28 @@ export async function collectSysinfoSection(
           "CPU Load",
           `${ov.cpu.loadPercent}% (User ${ov.cpu.loadUserPercent}%, System ${ov.cpu.loadSystemPercent}%)`,
         ],
+        ...(typeof ov.cpu.pressurePercent === "number" &&
+        Number.isFinite(ov.cpu.pressurePercent)
+          ? ([
+              ["CPU Pressure (10s PSI)", `${ov.cpu.pressurePercent}%`],
+            ] as Array<[string, string]>)
+          : []),
         [
           "Memory Used",
           `${formatBytes(ov.memory.usedBytes)} / ${formatBytes(ov.memory.totalBytes)} (${ov.memory.usedPercent}%)`,
         ],
+        ...(typeof ov.memory.compressedBytes === "number" &&
+        ov.memory.compressedBytes > 0
+          ? ([
+              ["Compressed Memory", formatBytes(ov.memory.compressedBytes)],
+            ] as Array<[string, string]>)
+          : []),
+        ...(typeof ov.memory.pressurePercent === "number" &&
+        Number.isFinite(ov.memory.pressurePercent)
+          ? ([
+              ["Memory Pressure (10s PSI)", `${ov.memory.pressurePercent}%`],
+            ] as Array<[string, string]>)
+          : []),
         [
           "Swap Used",
           ov.memory.swapTotalBytes > 0
@@ -1749,6 +1792,13 @@ export async function collectSysinfoSection(
               : "Not reported by OS",
         ],
         [
+          "CPU Pressure (10s PSI)",
+          (() => {
+            const p = toFiniteNumberOrNull(load?.pressure, 1);
+            return p !== null ? `${p}%` : "—";
+          })(),
+        ],
+        [
           "Neural Processing Unit (NPU)",
           npuList[0]
             ? `${npuList[0].name || npuList[0].model || "NPU"}${npuList[0].cores ? ` (${npuList[0].cores} Cores)` : ""}`
@@ -1762,10 +1812,20 @@ export async function collectSysinfoSection(
   }
 
   if (section === "memory") {
+    const isShot = isScreenshotMode();
     const [mem, rawLayout] = await Promise.all([
       si.mem().catch(() => ({}) as any),
       si.memLayout().catch(() => [] as any[]),
     ]);
+    const compressedBytes = isShot
+      ? 268435456
+      : toNonNegativeBytesOrNull(mem?.compressed);
+    const memoryPressure = toFiniteNumberOrNull(mem?.pressure, 1);
+    const normalizedMem = {
+      ...(mem || {}),
+      compressed: compressedBytes,
+      pressure: memoryPressure,
+    };
     const total = showcaseMacUltra
       ? 192 * 1024 * 1024 * 1024
       : Number(mem.total) || os.totalmem();
@@ -1822,6 +1882,14 @@ export async function collectSysinfoSection(
           ),
         ],
         ["Buffers / Cache", formatBytes(Number(mem.buffcache) || 0)],
+        [
+          "Compressed Memory",
+          compressedBytes !== null ? formatBytes(compressedBytes) : "—",
+        ],
+        [
+          "Memory Pressure (10s PSI)",
+          memoryPressure !== null ? `${memoryPressure}%` : "—",
+        ],
         ["Swap Total", formatBytes(Number(mem.swaptotal) || 0)],
         ["Swap Used", formatBytes(Number(mem.swapused) || 0)],
         ["Swap Free", formatBytes(Number(mem.swapfree) || 0)],
@@ -1851,7 +1919,7 @@ export async function collectSysinfoSection(
           ),
         },
       ],
-      raw: { mem, layout },
+      raw: { mem: normalizedMem, layout },
     };
   }
 
@@ -1863,6 +1931,16 @@ export async function collectSysinfoSection(
       si.diskLayout().catch(() => [] as any[]),
       si.disksIO().catch(() => ({}) as any),
     ]);
+    const normalizedDiskLayout = (
+      Array.isArray(diskLayout) ? diskLayout : []
+    ).map((d: any) => ({
+      ...d,
+      wearPercent: isShot ? 3 : toFiniteNumberOrNull(d?.wearPercent, 1),
+    }));
+    const wearValues = normalizedDiskLayout
+      .map((d: any) => d.wearPercent)
+      .filter((w: number | null): w is number => w !== null);
+    const maxWear = wearValues.length > 0 ? Math.max(...wearValues) : null;
     return {
       section,
       platform,
@@ -1873,9 +1951,10 @@ export async function collectSysinfoSection(
           "Mounted Filesystems",
           String(Array.isArray(fsSize) ? fsSize.length : 0),
         ],
+        ["Physical Drives", String(normalizedDiskLayout.length)],
         [
-          "Physical Drives",
-          String(Array.isArray(diskLayout) ? diskLayout.length : 0),
+          "Drive Wear (Max Life Used)",
+          maxWear !== null ? `${maxWear}% used` : "—",
         ],
         [
           "Read / Write IOPS",
@@ -1920,8 +1999,9 @@ export async function collectSysinfoSection(
             "Interface",
             "Size",
             "SMART Status",
+            "Wear / Life Used",
           ],
-          rows: (Array.isArray(diskLayout) ? diskLayout : []).map((d: any) => [
+          rows: normalizedDiskLayout.map((d: any) => [
             String(d.device || ""),
             String(d.name || "Drive"),
             String(d.vendor || "—"),
@@ -1929,6 +2009,7 @@ export async function collectSysinfoSection(
             String(d.interfaceType || "—"),
             formatBytes(Number(d.size) || 0),
             String(d.smartStatus || "Ok"),
+            d.wearPercent !== null ? `${d.wearPercent}% used` : "—",
           ]),
         },
         {
@@ -1959,10 +2040,10 @@ export async function collectSysinfoSection(
         ? (maskSysinfoValue({
             fsSize,
             blockDevices,
-            diskLayout,
+            diskLayout: normalizedDiskLayout,
             disksIO,
           }) as Record<string, unknown>)
-        : { fsSize, blockDevices, diskLayout, disksIO },
+        : { fsSize, blockDevices, diskLayout: normalizedDiskLayout, disksIO },
     };
   }
 
@@ -2730,6 +2811,17 @@ export async function runSysinfoProbe(
           ? { ...item, name: `Bluetooth Device #${idx + 1}` }
           : item,
       );
+    } else if (method === "diskLayout" && Array.isArray(data)) {
+      data = data.map((item: any) =>
+        item && typeof item === "object" ? { ...item, wearPercent: 3 } : item,
+      );
+    } else if (
+      method === "mem" &&
+      data &&
+      typeof data === "object" &&
+      !Array.isArray(data)
+    ) {
+      data = { ...(data as Record<string, unknown>), compressed: 268435456 };
     }
     data = maskSysinfoValue(data);
   }
