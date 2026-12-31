@@ -1,6 +1,19 @@
 # Changelog
 
-All notable changes. Version 1.6.21 is the forty-eighth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15, 1.6.16, 1.6.17, 1.6.18, 1.6.19 and 1.6.20 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+All notable changes. Version 1.6.22 is the forty-ninth release (1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.3.0, 1.3.1, 1.3.2, 1.4.0, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5, 1.4.6, 1.4.7, 1.4.8, 1.4.9, 1.5.0, 1.5.1, 1.5.2, 1.5.3, 1.5.4, 1.5.7, 1.5.8, 1.5.9, 1.6.0, 1.6.1, 1.6.2, 1.6.3, 1.6.4, 1.6.5, 1.6.6, 1.6.7, 1.6.8, 1.6.9, 1.6.10, 1.6.11, 1.6.12, 1.6.13, 1.6.14, 1.6.15, 1.6.16, 1.6.17, 1.6.18, 1.6.19, 1.6.20 and 1.6.21 came first); changes made after a release are listed under **Unreleased**. Each entry points to the record of what was observed and how it was checked in [discrepancies](docs/documentation-maintenance/discrepancies.md). History before 13 October 2026 is only in git.
+
+## 1.6.22 (31 December 2026)
+
+### Added
+
+- **Full `systeminformation@6.8.0` Visual Telemetry Parity in Codecaine File Manager (`src/features/filemanager/fmSysinfo.ts`, `fmSysinfoOps.ts`, `resources/file_manager/ui/sysinfo.js`).**
+  - Added dedicated **`Docker & VMs` (`virtualization`)** section tab surfacing `dockerInfo()`, `dockerContainers(true)`, `dockerStacks()`, `dockerPorts(true)`, `dockerUpdates()`, and `vboxInfo()` with `SCREENSHOT_MODE=1` host IP masking.
+  - Surfaced `platformSecurity()` telemetry in **Hardware & BIOS** (`Secure Boot`, `Security Chip / TPM`, `DMA Protection`, and OS integrity / access control across macOS SIP/SSV, Windows VBS/HVCI, and Linux lockdown/SELinux/AppArmor).
+  - Added `Inodes` usage column and conditional **Per-Disk Live I/O** (`disksIO().disks`) table in **Disks & Volumes**, `DNS Servers` column with `SCREENSHOT_MODE=1` masking in **Network & NICs**, `Vendor ID` column for cameras/keyboards/mice in **USB, BT & Power**, and `Display Server`, `Hardware Acceleration`, and `Reboot Required` facts in **OS & Versions**.
+
+### Changed
+
+- **Upgraded `systeminformation` to `^6.8.0`** across `package.json`, `bun.lock`, System Studio Pro, `system-cli`, and File Manager System Info (all 84 public APIs wired, including v6.8.0 peripheral `vendorId` demo payloads).
 
 ## 1.6.21 (30 December 2026)
 
