@@ -668,3 +668,254 @@ describe("systeminformation v6.6.2 parity (wearPercent, compressed, pressure)", 
     }
   });
 });
+
+describe("systeminformation v6.8.0 parity (platformSecurity, inodes, disksIO.disks, dnsServers, vendorId, rebootRequired, Docker & VMs)", () => {
+  test("hardware, disks, network, peripherals, software, and virtualization sections surface all v6.1-v6.8 telemetry cleanly", async () => {
+    const prevShot = process.env.SCREENSHOT_MODE;
+    process.env.SCREENSHOT_MODE = "1";
+    const spies = [
+      spyOn(si, "system").mockResolvedValue({
+        manufacturer: "Studio",
+        model: "Workstation",
+        version: "1.0",
+        serial: "REAL-SER",
+        uuid: "REAL-UUID",
+        virtual: false,
+      } as any),
+      spyOn(si, "bios").mockResolvedValue({
+        vendor: "Studio Firmware",
+        version: "2.4",
+        releaseDate: "2026-12-01",
+      } as any),
+      spyOn(si, "baseboard").mockResolvedValue({
+        manufacturer: "Studio",
+        model: "RAD-B650",
+        memSlots: 4,
+      } as any),
+      spyOn(si, "chassis").mockResolvedValue({ type: "Desktop" } as any),
+      spyOn(si, "uuid").mockResolvedValue({
+        os: "REAL-OS-UUID",
+        hardware: "REAL-HW-UUID",
+      } as any),
+      spyOn(si, "pci").mockResolvedValue([] as any),
+      spyOn(si, "thunderbolt").mockResolvedValue([] as any),
+      spyOn(si, "platformSecurity").mockResolvedValue({
+        secureBoot: { enabled: true, level: "full", ca2023: true },
+        securityChip: {
+          type: "apple-silicon",
+          vendor: "Apple",
+          model: "Apple M4 Pro",
+          firmwareVersion: "mBoot-1",
+        },
+        dmaProtection: true,
+        os: { sip: true, ssv: true, vbs: null, hvci: null, lockdown: "" },
+      } as any),
+      spyOn(si, "fsSize").mockResolvedValue([
+        {
+          fs: "/dev/disk1s1",
+          type: "APFS",
+          size: 1000000000000,
+          used: 420000000000,
+          available: 580000000000,
+          use: 42.0,
+          mount: "/",
+          rw: true,
+          inodes: 10000000,
+          inodesUsed: 1250000,
+          inodesUse: 12.5,
+        },
+      ] as any),
+      spyOn(si, "blockDevices").mockResolvedValue([] as any),
+      spyOn(si, "diskLayout").mockResolvedValue([] as any),
+      spyOn(si, "disksIO").mockResolvedValue({
+        rIO: 100,
+        wIO: 50,
+        rIO_sec: 10,
+        wIO_sec: 5,
+        disks: [
+          {
+            device: "disk0",
+            rIO: 100,
+            wIO: 50,
+            rIO_sec: 10,
+            wIO_sec: 5,
+            busyPercent: 2.4,
+          },
+        ],
+      } as any),
+      spyOn(si, "networkInterfaces").mockResolvedValue([
+        {
+          iface: "en0",
+          default: true,
+          ip4: "10.0.0.55",
+          ip6: "fe80::1234",
+          mac: "aa:bb:cc:dd:ee:ff",
+          internal: false,
+          type: "wireless",
+          speed: 1200,
+          mtu: 1500,
+          operstate: "up",
+          dnsServers: ["10.0.0.1", "127.0.0.1"],
+        },
+      ] as any),
+      spyOn(si, "networkStats").mockResolvedValue([] as any),
+      spyOn(si, "networkGatewayDefault").mockResolvedValue("10.0.0.1" as any),
+      spyOn(si, "networkRoutes").mockResolvedValue([] as any),
+      spyOn(si, "usb").mockResolvedValue([] as any),
+      spyOn(si, "bluetoothDevices").mockResolvedValue([] as any),
+      spyOn(si, "printer").mockResolvedValue([] as any),
+      spyOn(si, "battery").mockResolvedValue([] as any),
+      spyOn(si, "camera").mockResolvedValue([
+        {
+          name: "Studio Cam",
+          vendor: "Apple",
+          vendorId: "0x05ac",
+          connection: "internal",
+          serial: "CAM-SER-1",
+        },
+      ] as any),
+      spyOn(si, "keyboard").mockResolvedValue([
+        {
+          name: "Studio Keys",
+          vendor: "Logitech",
+          vendorId: "0x046d",
+          connection: "usb",
+          serial: "",
+        },
+      ] as any),
+      spyOn(si, "mouse").mockResolvedValue([] as any),
+      spyOn(si, "serialPorts").mockResolvedValue([] as any),
+      spyOn(si, "osInfo").mockResolvedValue({
+        distro: "Ubuntu",
+        release: "24.04",
+        kernel: "6.8",
+        arch: "x64",
+        hostname: "my-real-host",
+        displayServer: "wayland",
+        hwAcceleration: ["vulkan", "cuda"],
+        rebootRequired: true,
+      } as any),
+      spyOn(si, "versions").mockResolvedValue({ node: "22.0.0" } as any),
+      spyOn(si, "users").mockResolvedValue([] as any),
+      spyOn(si, "processFocused").mockResolvedValue(null as any),
+      spyOn(si, "npm").mockResolvedValue([] as any),
+      spyOn(si, "dockerInfo").mockResolvedValue({
+        serverVersion: "27.3.1",
+        operatingSystem: "Docker Desktop",
+        containers: 2,
+        containersRunning: 1,
+        images: 3,
+      } as any),
+      spyOn(si, "dockerContainers").mockResolvedValue([
+        {
+          id: "abcdef1234567890",
+          name: "studio-api",
+          image: "studio/api:latest",
+          state: "running",
+          status: "Up 2 hours",
+        },
+      ] as any),
+      spyOn(si, "dockerStacks").mockResolvedValue([
+        {
+          name: "studio",
+          workingDir: "/srv/studio",
+          services: ["api", "db"],
+          containersRunning: 2,
+          containersTotal: 2,
+        },
+      ] as any),
+      spyOn(si, "dockerPorts").mockResolvedValue([
+        {
+          containerName: "studio-api",
+          ip: "10.0.0.55",
+          port: 8080,
+          containerPort: 8080,
+          protocol: "tcp",
+          state: "running",
+        },
+      ] as any),
+      spyOn(si, "dockerUpdates").mockResolvedValue([
+        {
+          name: "studio-api",
+          image: "studio/api:latest",
+          updateAvailable: true,
+        },
+      ] as any),
+      spyOn(si, "vboxInfo").mockResolvedValue([] as any),
+    ];
+
+    try {
+      const hw = await collectSysinfoSection("hardware", "darwin");
+      expect(hw.facts).toContainEqual([
+        "Secure Boot",
+        "Enabled (full) · CA 2023",
+      ]);
+      expect(hw.facts).toContainEqual(["DMA Protection", "Enabled"]);
+      expect(hw.facts).toContainEqual([
+        "OS Integrity & Access Control",
+        "SIP · SSV",
+      ]);
+
+      const disks = await collectSysinfoSection("disks", "darwin");
+      const fsTable = disks.tables.find(
+        (t) => t.title === "Mounted Filesystems",
+      );
+      expect(fsTable?.columns).toContain("Inodes");
+      expect(fsTable?.rows[0]).toContain("12.50%");
+      const perDisk = disks.tables.find((t) => t.title === "Per-Disk Live I/O");
+      expect(perDisk).toBeDefined();
+      expect(perDisk?.rows[0]).toEqual([
+        "disk0",
+        "100",
+        "50",
+        "10",
+        "5",
+        "2.4%",
+      ]);
+
+      const net = await collectSysinfoSection("network", "darwin");
+      const nicTable = net.tables.find(
+        (t) => t.title === "Network Interfaces (NICs)",
+      );
+      expect(nicTable?.columns).toContain("DNS Servers");
+      expect(nicTable?.rows[0]?.[3]).toBe("192.168.1.*** (Masked), 127.0.0.1");
+      expect(JSON.stringify(net.raw)).not.toContain("10.0.0.1");
+
+      const periph = await collectSysinfoSection("peripherals", "darwin");
+      const hidTable = periph.tables.find(
+        (t) => t.title === "Cameras, Keyboards & Pointing Devices",
+      );
+      expect(hidTable?.columns).toContain("Vendor ID");
+      expect(hidTable?.rows[0]).toContain("0x05ac");
+      expect(hidTable?.rows[1]).toContain("0x046d");
+
+      const sw = await collectSysinfoSection("software", "linux");
+      expect(sw.facts).toContainEqual(["Display Server", "wayland"]);
+      expect(sw.facts).toContainEqual([
+        "Hardware Acceleration",
+        "vulkan, cuda",
+      ]);
+      expect(sw.facts).toContainEqual([
+        "Reboot Required",
+        "Yes (Reboot Pending)",
+      ]);
+
+      const virt = await collectSysinfoSection("virtualization", "linux");
+      expect(virt.facts).toContainEqual([
+        "Docker Engine",
+        "v27.3.1 (Docker Desktop)",
+      ]);
+      expect(virt.facts).toContainEqual(["Docker Stacks", "1"]);
+      expect(virt.facts).toContainEqual(["Published Docker Ports", "1"]);
+      expect(virt.facts).toContainEqual(["Pending Image Updates", "1"]);
+      const portsTable = virt.tables.find(
+        (t) => t.title === "Published Docker Port Bindings",
+      );
+      expect(portsTable?.rows[0]?.[1]).toBe("192.168.1.*** (Masked)");
+    } finally {
+      for (const s of spies) s.mockRestore();
+      if (prevShot === undefined) delete process.env.SCREENSHOT_MODE;
+      else process.env.SCREENSHOT_MODE = prevShot;
+    }
+  });
+});

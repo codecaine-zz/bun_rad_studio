@@ -39,6 +39,7 @@ export const SYSINFO_SECTIONS: Array<{
   { id: "network", label: "Network & NICs", icon: "🌐" },
   { id: "graphics", label: "GPUs & Displays", icon: "🖥️" },
   { id: "peripherals", label: "USB, BT & Power", icon: "🔌" },
+  { id: "virtualization", label: "Docker & VMs", icon: "🐳" },
   { id: "software", label: "OS & Versions", icon: "📦" },
 ];
 

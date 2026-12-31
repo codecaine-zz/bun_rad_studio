@@ -2727,9 +2727,9 @@ ${SYSTEM_STUDIO_EXTRA_OVERLAY_HTML}
         usb: [{ id: 1, bus: 1, deviceId: 1, name: "Studio USB-C Hub", type: "Hub", removable: false, vendor: "Studio", serial: "🔒 [Protected / Masked]" }],
         serialPorts: [{ device: "/dev/cu.studio-uart", name: "Studio UART Port", manufacturer: "Studio", serialNumber: "🔒 [Protected / Masked]" }],
         printer: [{ id: 1, name: "Studio PDF Printer", model: "Virtual PDF", local: true, default: true, status: "idle" }],
-        camera: [{ name: "Studio FaceTime HD Camera", vendor: "Studio", model: "1080p", serial: "", connection: "internal" }],
-        keyboard: [{ name: "Studio Mechanical Keyboard", vendor: "Studio", model: "0x01", serial: "🔒 [Protected / Masked]", connection: "internal" }],
-        mouse: [{ name: "Studio Precision Trackpad", type: "Trackpad", vendor: "Studio", model: "0x02", serial: "🔒 [Protected / Masked]", connection: "internal" }],
+        camera: [{ name: "Studio FaceTime HD Camera", vendor: "Studio", vendorId: "0x05ac", model: "1080p", serial: "", connection: "internal" }],
+        keyboard: [{ name: "Studio Mechanical Keyboard", vendor: "Studio", vendorId: "0x05ac", model: "0x01", serial: "🔒 [Protected / Masked]", connection: "internal" }],
+        mouse: [{ name: "Studio Precision Trackpad", type: "Trackpad", vendor: "Studio", vendorId: "0x05ac", model: "0x02", serial: "🔒 [Protected / Masked]", connection: "internal" }],
         pci: [{ slot: "PCIe-0", type: "NVMe Controller", vendor: "Studio", model: "PCIe Gen4 x4", driver: "nvme" }],
         thunderbolt: [{ name: "Thunderbolt USB4 Bus 0", uuid: "🔒 [Protected / Masked]", bus: 0, type: "hub", speed: 120 }],
         platformSecurity: {

@@ -48,6 +48,7 @@ export type SysinfoSectionId =
   | "network"
   | "graphics"
   | "peripherals"
+  | "virtualization"
   | "software";
 
 /** Metadata describing an individual `systeminformation` probe exposed in the probe catalog. */
@@ -1543,18 +1544,50 @@ export async function collectSysinfoSection(
 
   if (section === "hardware") {
     const isShot = process.env.SCREENSHOT_MODE === "1";
-    const [system, bios, baseboard, chassis, uuid, pci, thunderbolt] =
-      await Promise.all([
-        si.system().catch(() => ({}) as any),
-        si.bios().catch(() => ({}) as any),
-        si.baseboard().catch(() => ({}) as any),
-        si.chassis().catch(() => ({}) as any),
-        si.uuid().catch(() => ({}) as any),
-        si.pci().catch(() => [] as any[]),
-        si.thunderbolt().catch(() => [] as any[]),
-      ]);
+    const [
+      system,
+      bios,
+      baseboard,
+      chassis,
+      uuid,
+      pci,
+      thunderbolt,
+      platformSecurity,
+    ] = await Promise.all([
+      si.system().catch(() => ({}) as any),
+      si.bios().catch(() => ({}) as any),
+      si.baseboard().catch(() => ({}) as any),
+      si.chassis().catch(() => ({}) as any),
+      si.uuid().catch(() => ({}) as any),
+      si.pci().catch(() => [] as any[]),
+      si.thunderbolt().catch(() => [] as any[]),
+      si.platformSecurity().catch(() => null as any),
+    ]);
     const pciList = Array.isArray(pci) ? pci : [];
     const tbList = Array.isArray(thunderbolt) ? thunderbolt : [];
+    const psSecureBoot = platformSecurity?.secureBoot;
+    const psChip = platformSecurity?.securityChip;
+    const psOs = platformSecurity?.os;
+    const secureBootLabel =
+      psSecureBoot?.enabled === true
+        ? `Enabled${psSecureBoot.level ? ` (${psSecureBoot.level})` : ""}${psSecureBoot.ca2023 ? " · CA 2023" : ""}`
+        : psSecureBoot?.enabled === false
+          ? "Disabled"
+          : "—";
+    const securityChipLabel = psChip?.model
+      ? `${psChip.vendor ? `${psChip.vendor} ` : ""}${psChip.model}${psChip.firmwareVersion ? ` (${psChip.firmwareVersion})` : ""}`
+      : psChip?.type || "—";
+    const osSecBadges: string[] = [];
+    if (psOs?.sip === true) osSecBadges.push("SIP");
+    if (psOs?.ssv === true) osSecBadges.push("SSV");
+    if (psOs?.vbs === true) osSecBadges.push("VBS");
+    if (psOs?.hvci === true) osSecBadges.push("HVCI");
+    if (psOs?.lockdown) osSecBadges.push(`Lockdown: ${psOs.lockdown}`);
+    if (psOs?.accessControl?.module) {
+      osSecBadges.push(
+        `${psOs.accessControl.module}${psOs.accessControl.mode ? ` (${psOs.accessControl.mode})` : ""}`,
+      );
+    }
     const tables: SysinfoTable[] = [];
     if (pciList.length > 0) {
       tables.push({
@@ -1627,6 +1660,20 @@ export async function collectSysinfoSection(
         ["Chassis Type", String(chassis.type || "—")],
         ["PCI / PCIe Devices", String(pciList.length)],
         ["Thunderbolt / USB4 Buses", String(tbList.length)],
+        ["Secure Boot", secureBootLabel],
+        ["Security Chip / TPM", securityChipLabel],
+        [
+          "DMA Protection",
+          platformSecurity?.dmaProtection === true
+            ? "Enabled"
+            : platformSecurity?.dmaProtection === false
+              ? "Disabled"
+              : "—",
+        ],
+        [
+          "OS Integrity & Access Control",
+          osSecBadges.length > 0 ? osSecBadges.join(" · ") : "—",
+        ],
       ],
       tables,
       raw: isShot
@@ -1638,6 +1685,7 @@ export async function collectSysinfoSection(
             uuid,
             pci: pciList,
             thunderbolt: tbList,
+            platformSecurity,
           }) as Record<string, unknown>)
         : {
             system,
@@ -1647,6 +1695,7 @@ export async function collectSysinfoSection(
             uuid,
             pci: pciList,
             thunderbolt: tbList,
+            platformSecurity,
           },
     };
   }
@@ -1976,6 +2025,7 @@ export async function collectSysinfoSection(
             "Used",
             "Available",
             "Use %",
+            "Inodes",
             "Access",
           ],
           rows: (Array.isArray(fsSize) ? fsSize : []).map((d: any) => [
@@ -1986,9 +2036,39 @@ export async function collectSysinfoSection(
             formatBytes(Number(d.used) || 0),
             formatBytes(Number(d.available) || 0),
             `${(Number(d.use) || 0).toFixed(1)}%`,
+            Number.isFinite(Number(d.inodesUse)) && Number(d.inodes) > 0
+              ? `${Number(d.inodesUse).toFixed(2)}%`
+              : "—",
             d.rw === false ? "Read-only" : "Read/Write",
           ]),
         },
+        ...(Array.isArray(disksIO?.disks) && disksIO.disks.length > 0
+          ? [
+              {
+                title: "Per-Disk Live I/O",
+                columns: [
+                  "Device",
+                  "Read IOs",
+                  "Write IOs",
+                  "Read / sec",
+                  "Write / sec",
+                  "Busy %",
+                ],
+                rows: disksIO.disks
+                  .slice(0, 30)
+                  .map((dk: any) => [
+                    String(dk.device || dk.name || "—"),
+                    String(dk.rIO ?? 0),
+                    String(dk.wIO ?? 0),
+                    String(dk.rIO_sec ?? "—"),
+                    String(dk.wIO_sec ?? "—"),
+                    Number.isFinite(Number(dk.busyPercent))
+                      ? `${Number(dk.busyPercent).toFixed(1)}%`
+                      : "—",
+                  ]),
+              },
+            ]
+          : []),
         {
           title: "Physical Drives",
           columns: [
@@ -2065,30 +2145,49 @@ export async function collectSysinfoSection(
           "Interface",
           "IPv4",
           "IPv6",
+          "DNS Servers",
           "MAC",
           "Type",
           "Speed",
           "MTU",
           "State",
         ],
-        rows: ifaceList.map((n: any) => [
-          String(n.iface || "") + (n.default ? " ★" : ""),
-          isShot
-            ? n.internal
-              ? "127.0.0.1"
-              : "192.168.1.*** (Masked)"
-            : String(n.ip4 || "—"),
-          isShot ? (n.internal ? "::1" : "fe80::***") : String(n.ip6 || "—"),
-          isShot
-            ? n.internal
-              ? "00:00:00:00:00:00"
-              : "🔒 [Protected]"
-            : String(n.mac || "—"),
-          String(n.type || (n.internal ? "loopback" : "net")),
-          n.speed ? `${n.speed} Mbps` : "—",
-          n.mtu ? String(n.mtu) : "—",
-          String(n.operstate || "up"),
-        ]),
+        rows: ifaceList.map((n: any) => {
+          const rawDns = Array.isArray(n.dnsServers)
+            ? n.dnsServers.filter(Boolean).map(String)
+            : [];
+          const dnsText =
+            rawDns.length === 0
+              ? "—"
+              : rawDns
+                  .map((addr: string) =>
+                    !isShot || addr === "127.0.0.1" || addr === "::1"
+                      ? addr
+                      : addr.includes(":")
+                        ? "fe80::***"
+                        : "192.168.1.*** (Masked)",
+                  )
+                  .join(", ");
+          return [
+            String(n.iface || "") + (n.default ? " ★" : ""),
+            isShot
+              ? n.internal
+                ? "127.0.0.1"
+                : "192.168.1.*** (Masked)"
+              : String(n.ip4 || "—"),
+            isShot ? (n.internal ? "::1" : "fe80::***") : String(n.ip6 || "—"),
+            dnsText,
+            isShot
+              ? n.internal
+                ? "00:00:00:00:00:00"
+                : "🔒 [Protected]"
+              : String(n.mac || "—"),
+            String(n.type || (n.internal ? "loopback" : "net")),
+            n.speed ? `${n.speed} Mbps` : "—",
+            n.mtu ? String(n.mtu) : "—",
+            String(n.operstate || "up"),
+          ];
+        }),
       },
       {
         title: "Live Interface Traffic",
@@ -2394,6 +2493,7 @@ export async function collectSysinfoSection(
           "Camera",
           String(c.name || c.model || "Camera"),
           String(c.vendor || "—"),
+          String(c.vendorId || "—"),
           String(c.connection || "—"),
           isShot && c.serial
             ? "🔒 [Protected / Masked]"
@@ -2403,6 +2503,7 @@ export async function collectSysinfoSection(
           "Keyboard",
           String(k.name || k.model || "Keyboard"),
           String(k.vendor || "—"),
+          String(k.vendorId || "—"),
           String(k.connection || "—"),
           isShot && k.serial
             ? "🔒 [Protected / Masked]"
@@ -2412,6 +2513,7 @@ export async function collectSysinfoSection(
           "Mouse / Trackpad",
           String(m.name || m.model || "Pointing Device"),
           String(m.vendor || "—"),
+          String(m.vendorId || "—"),
           String(m.connection || "—"),
           isShot && m.serial
             ? "🔒 [Protected / Masked]"
@@ -2420,7 +2522,14 @@ export async function collectSysinfoSection(
       ];
       tables.push({
         title: "Cameras, Keyboards & Pointing Devices",
-        columns: ["Class", "Name / Model", "Vendor", "Connection", "Serial"],
+        columns: [
+          "Class",
+          "Name / Model",
+          "Vendor",
+          "Vendor ID",
+          "Connection",
+          "Serial",
+        ],
         rows: hidRows,
       });
     }
@@ -2488,6 +2597,173 @@ export async function collectSysinfoSection(
     };
   }
 
+  if (section === "virtualization") {
+    const isShot = isScreenshotMode();
+    const [
+      dockerInfo,
+      dockerContainers,
+      dockerStacks,
+      dockerPorts,
+      dockerUpdates,
+      vboxInfo,
+    ] = await Promise.all([
+      si.dockerInfo().catch(() => ({}) as any),
+      si.dockerContainers(true).catch(() => [] as any[]),
+      si.dockerStacks().catch(() => [] as any[]),
+      si.dockerPorts(true).catch(() => [] as any[]),
+      si.dockerUpdates().catch(() => [] as any[]),
+      si.vboxInfo().catch(() => [] as any[]),
+    ]);
+    const containerList = Array.isArray(dockerContainers)
+      ? dockerContainers
+      : [];
+    const stackList = Array.isArray(dockerStacks) ? dockerStacks : [];
+    const portList = Array.isArray(dockerPorts) ? dockerPorts : [];
+    const updateList = Array.isArray(dockerUpdates) ? dockerUpdates : [];
+    const vboxList = Array.isArray(vboxInfo) ? vboxInfo : [];
+    const pendingUpdates = updateList.filter(
+      (u: any) => u?.updateAvailable === true,
+    ).length;
+    const tables: SysinfoTable[] = [];
+    if (containerList.length > 0) {
+      tables.push({
+        title: "Docker Containers",
+        columns: ["Name", "Image", "State", "Status", "ID"],
+        rows: containerList
+          .slice(0, 40)
+          .map((c: any) => [
+            String(c.name || "—"),
+            String(c.image || "—"),
+            String(c.state || "—"),
+            String(c.status || "—"),
+            String(c.id || "").slice(0, 12) || "—",
+          ]),
+      });
+    }
+    if (stackList.length > 0) {
+      tables.push({
+        title: "Docker Compose & Swarm Stacks",
+        columns: ["Stack", "Services", "Running / Total", "Working Dir"],
+        rows: stackList
+          .slice(0, 30)
+          .map((st: any) => [
+            String(st.name || "—"),
+            Array.isArray(st.services) ? st.services.join(", ") : "—",
+            `${st.containersRunning ?? 0} / ${st.containersTotal ?? 0}`,
+            maskHomePath(String(st.workingDir || "—")),
+          ]),
+      });
+    }
+    if (portList.length > 0) {
+      tables.push({
+        title: "Published Docker Port Bindings",
+        columns: [
+          "Container",
+          "Host IP",
+          "Host Port",
+          "Container Port",
+          "Protocol",
+          "State",
+        ],
+        rows: portList.slice(0, 50).map((p: any) => {
+          const ip = String(p.ip || "");
+          const maskedIp =
+            !ip ||
+            !isShot ||
+            ip === "127.0.0.1" ||
+            ip === "0.0.0.0" ||
+            ip === "::" ||
+            ip === "::1"
+              ? ip || "—"
+              : ip.includes(":")
+                ? "fe80::***"
+                : "192.168.1.*** (Masked)";
+          return [
+            String(p.containerName || p.containerId || "—"),
+            maskedIp,
+            String(p.port ?? "—"),
+            String(p.containerPort ?? "—"),
+            String(p.protocol || "tcp"),
+            String(p.state || "—"),
+          ];
+        }),
+      });
+    }
+    if (updateList.length > 0) {
+      tables.push({
+        title: "Docker Image Updates",
+        columns: ["Container", "Image", "Update Available"],
+        rows: updateList
+          .slice(0, 40)
+          .map((u: any) => [
+            String(u.name || u.id || "—"),
+            String(u.image || "—"),
+            u.updateAvailable === true
+              ? "Update available"
+              : u.updateAvailable === false
+                ? "Up to date"
+                : "Unknown",
+          ]),
+      });
+    }
+    if (vboxList.length > 0) {
+      tables.push({
+        title: "VirtualBox Virtual Machines",
+        columns: ["Name", "Guest OS", "State", "CPUs", "RAM (MB)"],
+        rows: vboxList
+          .slice(0, 30)
+          .map((v: any) => [
+            String(v.name || "—"),
+            String(v.guestOS || "—"),
+            String(v.running ? "Running" : v.state || "Stopped"),
+            String(v.cpus ?? "—"),
+            String(v.memory ?? "—"),
+          ]),
+      });
+    }
+    return {
+      section,
+      platform,
+      osLabel,
+      timestamp,
+      facts: [
+        [
+          "Docker Engine",
+          dockerInfo?.serverVersion
+            ? `v${dockerInfo.serverVersion}${dockerInfo.operatingSystem ? ` (${dockerInfo.operatingSystem})` : ""}`
+            : "Not running / unavailable",
+        ],
+        [
+          "Docker Containers",
+          `${dockerInfo?.containersRunning ?? containerList.filter((c: any) => c?.state === "running").length} running / ${dockerInfo?.containers ?? containerList.length} total`,
+        ],
+        ["Docker Images", String(dockerInfo?.images ?? 0)],
+        ["Docker Stacks", String(stackList.length)],
+        ["Published Docker Ports", String(portList.length)],
+        ["Pending Image Updates", String(pendingUpdates)],
+        ["VirtualBox VMs", String(vboxList.length)],
+      ],
+      tables,
+      raw: isShot
+        ? (maskSysinfoValue({
+            dockerInfo,
+            dockerContainers: containerList,
+            dockerStacks: stackList,
+            dockerPorts: portList,
+            dockerUpdates: updateList,
+            vboxInfo: vboxList,
+          }) as Record<string, unknown>)
+        : {
+            dockerInfo,
+            dockerContainers: containerList,
+            dockerStacks: stackList,
+            dockerPorts: portList,
+            dockerUpdates: updateList,
+            vboxInfo: vboxList,
+          },
+    };
+  }
+
   // software
   const isShotSoftware = isScreenshotMode();
   const [osInfo, versions, users, focusedProc, npmPackages] = await Promise.all(
@@ -2534,6 +2810,24 @@ export async function collectSysinfoSection(
           : "—",
       ],
       ["Timezone", Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"],
+      [
+        "Display Server",
+        osInfo.displayServer ? String(osInfo.displayServer) : "—",
+      ],
+      [
+        "Hardware Acceleration",
+        Array.isArray(osInfo.hwAcceleration) && osInfo.hwAcceleration.length > 0
+          ? osInfo.hwAcceleration.join(", ")
+          : "—",
+      ],
+      [
+        "Reboot Required",
+        osInfo.rebootRequired === true
+          ? "Yes (Reboot Pending)"
+          : osInfo.rebootRequired === false
+            ? "No"
+            : "—",
+      ],
     ],
     tables: [
       {
